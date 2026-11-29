@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const WEB_APP_VERSION = '4.37';
+  const WEB_APP_VERSION = '4.38';
 
   const CATEGORY_META = {
     all: { label: '全部有效标签', short: '全部', colorVar: '--t-accent' },
@@ -216,6 +216,13 @@
       }
     })(),
     communityOverridesMeta: { count: 0, updatedAt: '', source: 'cache', canPublish: false },
+    submittedSuggestions: (() => {
+      try {
+        return JSON.parse(localStorage.getItem('pixez_submitted_suggestions_v1') || '{}') || {};
+      } catch (_) {
+        return {};
+      }
+    })(),
     userCategoryLists: JSON.parse(localStorage.getItem('pixez_cat_lists') || '{"character":[],"attribute_xp":[],"series_ip":[],"meta_general":[]}'),
     danbooruCache: (() => {
       try {
@@ -1021,6 +1028,73 @@
     return false;
   }
 
+  function getCommunityOverrideCat(tag) {
+    const clean = String(tag || '').trim();
+    if (!clean) return '';
+    const v = state.communityTagOverrides?.[clean];
+    return typeof v === 'string' ? v.trim() : String(v?.to || '').trim();
+  }
+
+  function persistSubmittedSuggestions() {
+    try {
+      localStorage.setItem('pixez_submitted_suggestions_v1', JSON.stringify(state.submittedSuggestions || {}));
+    } catch (_) {}
+  }
+
+  // Reconcile local corrections against live `communityTagOverrides`:
+  // Any local correction whose target category ALREADY matches `communityTagOverrides[tag]` has taken effect site-wide,
+  // so remove it from pending local corrections & submitted suggestions so it is NEVER re-submitted!
+  function reconcileEffectiveCorrections() {
+    let archived = 0;
+    let listsChanged = false;
+    let suggChanged = false;
+    for (const [tag, entry] of Object.entries(state.categoryCorrectionLog || {})) {
+      const targetCat = String(entry?.to || state.userCategoryOverrides?.[tag] || '').trim();
+      const commCat = getCommunityOverrideCat(tag);
+      if (commCat && targetCat && commCat === targetCat) {
+        delete state.categoryCorrectionLog[tag];
+        delete state.userCategoryOverrides[tag];
+        archived++;
+        if (state.submittedSuggestions?.[tag]) {
+          delete state.submittedSuggestions[tag];
+          suggChanged = true;
+        }
+      }
+    }
+    for (const [tag, targetCat] of Object.entries(state.userCategoryOverrides || {})) {
+      const commCat = getCommunityOverrideCat(tag);
+      if (commCat && targetCat && commCat === targetCat) {
+        delete state.userCategoryOverrides[tag];
+        archived++;
+      }
+    }
+    for (const cat of CATEGORY_CYCLE) {
+      if (Array.isArray(state.userCategoryLists?.[cat]) && state.userCategoryLists[cat].length > 0) {
+        const beforeLen = state.userCategoryLists[cat].length;
+        state.userCategoryLists[cat] = state.userCategoryLists[cat].filter((t) => getCommunityOverrideCat(t) !== cat);
+        if (state.userCategoryLists[cat].length !== beforeLen) listsChanged = true;
+      }
+    }
+    for (const [tag, sCat] of Object.entries(state.submittedSuggestions || {})) {
+      if (getCommunityOverrideCat(tag) === sCat) {
+        delete state.submittedSuggestions[tag];
+        suggChanged = true;
+      }
+    }
+    if (listsChanged) {
+      try {
+        localStorage.setItem('pixez_cat_lists', JSON.stringify(state.userCategoryLists));
+      } catch (_) {}
+    }
+    if (suggChanged) persistSubmittedSuggestions();
+    if (archived > 0 || listsChanged) {
+      persistCategoryCorrections();
+    } else {
+      refreshCorrectionBadge();
+    }
+    return archived;
+  }
+
   function persistCategoryCorrections() {
     try {
       localStorage.setItem('pixez_cat_overrides', JSON.stringify(state.userCategoryOverrides));
@@ -1029,8 +1103,28 @@
     refreshCorrectionBadge();
   }
 
+  function countPendingCorrections() {
+    const seen = new Set();
+    let cnt = 0;
+    for (const e of Object.values(state.categoryCorrectionLog || {})) {
+      if (e && e.tag && e.to && getCommunityOverrideCat(e.tag) !== e.to && !seen.has(e.tag)) {
+        seen.add(e.tag);
+        cnt++;
+      }
+    }
+    for (const cat of CATEGORY_CYCLE) {
+      for (const t of state.userCategoryLists?.[cat] || []) {
+        if (t && !seen.has(t) && getCommunityOverrideCat(t) !== cat) {
+          seen.add(t);
+          cnt++;
+        }
+      }
+    }
+    return cnt;
+  }
+
   function refreshCorrectionBadge() {
-    const cnt = Object.keys(state.categoryCorrectionLog || {}).length;
+    const cnt = countPendingCorrections();
     const badge = $('rulesCorrectionBadge');
     if (badge) {
       badge.textContent = String(cnt);
@@ -1055,6 +1149,10 @@
     if (!tag) return;
     delete state.userCategoryOverrides[tag];
     delete state.categoryCorrectionLog[tag];
+    if (state.submittedSuggestions?.[tag]) {
+      delete state.submittedSuggestions[tag];
+      persistSubmittedSuggestions();
+    }
     for (const cat of CATEGORY_CYCLE) {
       if (Array.isArray(state.userCategoryLists[cat])) {
         state.userCategoryLists[cat] = state.userCategoryLists[cat].filter((x) => x !== tag);
@@ -1069,19 +1167,52 @@
 
   function renderCorrectionLogList() {
     refreshCorrectionBadge();
+    const commEntries = Object.entries(state.communityTagOverrides || {});
     const badge = $('communityOverridesBadge');
     if (badge) {
       const m = state.communityOverridesMeta || {};
-      const cnt = Object.keys(state.communityTagOverrides || {}).length;
-      badge.textContent = `全站公共词表: ${cnt} 条${m.source === 'github-live' ? ' (在线同步)' : ''}`;
+      badge.textContent = `全站已生效词表: ${commEntries.length} 条${m.source === 'github-live' ? ' (在线同步)' : ''}`;
     }
+    const activeSum = $('communityActiveListSummary');
+    if (activeSum) activeSum.textContent = `查看全站已生效分类词表 (${commEntries.length} 条)`;
+    const activeBox = $('communityActiveListBox');
+    if (activeBox) {
+      if (!commEntries.length) {
+        activeBox.innerHTML = `<div class="empty-placeholder">全站公共词表暂无记录</div>`;
+      } else {
+        activeBox.innerHTML = commEntries
+          .map(([tag, rawV]) => {
+            const toCat = typeof rawV === 'string' ? rawV : rawV?.to;
+            const fromCat = typeof rawV === 'object' ? rawV?.from : '';
+            const toMeta = CATEGORY_META[toCat] || { short: toCat || '未知', badgeClass: 'badge-meta' };
+            const fromHtml = fromCat && CATEGORY_META[fromCat]
+              ? `<span class="cat-badge ${CATEGORY_META[fromCat].badgeClass}">${escapeHtml(CATEGORY_META[fromCat].short)}</span><span class="correction-log-row__arrow">→</span>`
+              : '';
+            return `
+              <div class="correction-log-row">
+                <div class="correction-log-row__main">
+                  <span class="correction-log-row__tag">${escapeHtml(tag)}</span>
+                  ${fromHtml}
+                  <span class="cat-badge ${toMeta.badgeClass}">${escapeHtml(toMeta.short)}</span>
+                  <span class="correction-log-row__time">全站已生效</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
     const box = $('correctionLogList');
     if (!box) return;
     const entries = Object.values(state.categoryCorrectionLog || {})
-      .filter((e) => e && e.tag && e.to)
+      .filter((e) => e && e.tag && e.to && getCommunityOverrideCat(e.tag) !== e.to)
       .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
     if (!entries.length) {
-      box.innerHTML = `<div class="empty-placeholder">暂无本地分类纠错记录。点击共现排行中任意标签的分类徽标进行改类后，系统会自动记录「原分类 → 现分类」并永久保存在本地。</div>`;
+      const hint = commEntries.length > 0
+        ? `当前没有待提交的新增纠错（全站已生效词表共 ${commEntries.length} 条已自动接管分类，不再重复提交）。点击共现排行中任意标签的分类徽标可继续纠错新词条。`
+        : `暂无待提交的本地分类纠错。点击共现排行中任意标签的分类徽标进行改类后，系统会自动记录并在发布生效后自动归档。`;
+      box.innerHTML = `<div class="empty-placeholder">${escapeHtml(hint)}</div>`;
       return;
     }
     box.innerHTML = entries
@@ -1089,6 +1220,8 @@
         const fromCat = e.from || classifyTagClient(e.tag, '', null, true);
         const fromMeta = CATEGORY_META[fromCat] || { short: fromCat || '默认', badgeClass: 'badge-meta' };
         const toMeta = CATEGORY_META[e.to] || { short: e.to, badgeClass: 'badge-meta' };
+        const alreadySuggested = state.submittedSuggestions?.[e.tag] === e.to;
+        const suggTag = alreadySuggested ? `<span class="correction-log-row__time" style="opacity:0.9;">[已提建议]</span>` : '';
         return `
           <div class="correction-log-row">
             <div class="correction-log-row__main">
@@ -1096,6 +1229,7 @@
               <span class="cat-badge ${fromMeta.badgeClass}">${escapeHtml(fromMeta.short)}</span>
               <span class="correction-log-row__arrow">→</span>
               <span class="cat-badge ${toMeta.badgeClass}">${escapeHtml(toMeta.short)}</span>
+              ${suggTag}
               <span class="correction-log-row__time">${escapeHtml(formatShortTime(e.updatedAt))}</span>
             </div>
             <button class="t-btn t-btn--sm" type="button" data-revert-tag="${escapeHtml(e.tag)}" title="还原为默认自动分类">还原</button>
@@ -1134,10 +1268,12 @@
         try {
           localStorage.setItem('pixez_community_tag_overrides_v1', JSON.stringify(d.overrides));
         } catch (_) {}
+        const archived = reconcileEffectiveCorrections();
         renderCorrectionLogList();
         if (state.rawDataset) recomputeAndRender();
         if (showFeedback) {
-          showToast(`已同步全站公共纠错词表 (${Object.keys(d.overrides).length} 条)`);
+          const archNote = archived > 0 ? `，已自动归档 ${archived} 条已生效本地记录` : '';
+          showToast(`已同步全站公共词表 (${Object.keys(d.overrides).length} 条${archNote})`);
         }
       }
     } catch (e) {
@@ -1183,6 +1319,14 @@
   // - Reusable L2-cache Int32Array accumulators -> >95% RAM reduction & zero main-thread freeze
   const CoOccurrenceEngine = (() => {
     const isR18TagName = (t) => /^r-?18g?$/i.test(String(t || '').trim());
+    const parseYmdInt = (str) => {
+      if (!str || str.length < 10) return 0;
+      const y = (str.charCodeAt(0) - 48) * 1000 + (str.charCodeAt(1) - 48) * 100 + (str.charCodeAt(2) - 48) * 10 + (str.charCodeAt(3) - 48);
+      const m = (str.charCodeAt(5) - 48) * 10 + (str.charCodeAt(6) - 48);
+      const d = (str.charCodeAt(8) - 48) * 10 + (str.charCodeAt(9) - 48);
+      if (str.charCodeAt(4) !== 45 || str.charCodeAt(7) !== 45 || y < 1990 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return 0;
+      return y * 10000 + m * 100 + d;
+    };
 
     // Worker kernel source (shared by both Web Workers and synchronous fallback!)
     const WORKER_SCRIPT = `
@@ -1207,10 +1351,11 @@
         if (!ds) return { seq: cfg.seq, rows: [] };
         const {
           seq, workerIdx, workerTotal, excludeAi, excludeR18, onlyR18,
+          minDayInt, maxDayInt,
           lockedTagIds, minCount, primaryTagId,
           tagVisibleMask, tagThirdAllowedMask, tagLockedMask
         } = cfg;
-        const { N, U, M, workFlags, workBookmarks, workAuthorIds, workTagOffsets, flatTagIds } = ds;
+        const { N, U, M, workFlags, workDayInts, workBookmarks, workAuthorIds, workTagOffsets, flatTagIds } = ds;
         ensureScratch(U, M);
 
         // Step 1: Filter active works
@@ -1223,6 +1368,13 @@
           if (excludeAi && (fl & 1)) continue;
           if (excludeR18 && (fl & 2)) continue;
           if (onlyR18 && !(fl & 2)) continue;
+          if (minDayInt > 0 || maxDayInt > 0) {
+            const di = workDayInts ? workDayInts[i] : 0;
+            if (di > 0) {
+              if (minDayInt > 0 && di < minDayInt) continue;
+              if (maxDayInt > 0 && di > maxDayInt) continue;
+            }
+          }
           if (lockedLen > 0) {
             const s = workTagOffsets[i];
             const e = workTagOffsets[i + 1];
@@ -1399,6 +1551,7 @@
             U: msg.U,
             M: msg.M,
             workFlags: msg.workFlags,
+            workDayInts: msg.workDayInts,
             workBookmarks: msg.workBookmarks,
             workAuthorIds: msg.workAuthorIds,
             workTagOffsets: msg.workTagOffsets,
@@ -1416,10 +1569,10 @@
     let syncScratch = { coCounts: null, touched: null, authorStamp: null, stampEpoch: 1 };
     function runShardSync(idx, cfg) {
       const {
-        excludeAi, excludeR18, onlyR18, lockedTagIds, minCount, primaryTagId,
+        excludeAi, excludeR18, onlyR18, minDayInt, maxDayInt, lockedTagIds, minCount, primaryTagId,
         tagVisibleMask, tagThirdAllowedMask, tagLockedMask
       } = cfg;
-      const { N, U, M, workFlags, workBookmarks, workAuthorIds, workTagOffsets, flatTagIds } = idx;
+      const { N, U, M, workFlags, workDayInts, workBookmarks, workAuthorIds, workTagOffsets, flatTagIds } = idx;
       if (!syncScratch.coCounts || syncScratch.coCounts.length < U) {
         syncScratch.coCounts = new Int32Array(Math.max(256, U));
         syncScratch.touched = new Int32Array(Math.max(256, U));
@@ -1438,6 +1591,13 @@
         if (excludeAi && (fl & 1)) continue;
         if (excludeR18 && (fl & 2)) continue;
         if (onlyR18 && !(fl & 2)) continue;
+        if (minDayInt > 0 || maxDayInt > 0) {
+          const di = workDayInts ? workDayInts[i] : 0;
+          if (di > 0) {
+            if (minDayInt > 0 && di < minDayInt) continue;
+            if (maxDayInt > 0 && di > maxDayInt) continue;
+          }
+        }
         if (lockedLen > 0) {
           const s = workTagOffsets[i];
           const e = workTagOffsets[i + 1];
@@ -1639,6 +1799,7 @@
       let authorCount = 0;
 
       const workFlags = new Uint8Array(N);
+      const workDayInts = new Int32Array(N);
       const workBookmarks = new Float64Array(N);
       const workAuthorIds = new Int32Array(N);
       const workTagOffsets = new Uint32Array(N + 1);
@@ -1656,6 +1817,7 @@
         let fl = 0;
         if (w.isAi) fl |= 1;
         let isR18 = Number(w.xRestrict || 0) > 0;
+        workDayInts[i] = parseYmdInt(String(w.createDate || ''));
         workBookmarks[i] = Number(w.bookmarkCount ?? w.totalBookmarks ?? 0) || 0;
 
         if (w.userId) {
@@ -1743,6 +1905,7 @@
         tagPoolTotal,
         tagPoolR18,
         workFlags,
+        workDayInts,
         workBookmarks,
         workAuthorIds,
         workTagOffsets,
@@ -1821,6 +1984,7 @@
           U: idx.U,
           M: idx.M,
           workFlags: idx.workFlags,
+          workDayInts: idx.workDayInts,
           workBookmarks: idx.workBookmarks,
           workAuthorIds: idx.workAuthorIds,
           workTagOffsets: idx.workTagOffsets,
@@ -1844,6 +2008,8 @@
               excludeAi: cfg.excludeAi,
               excludeR18: cfg.excludeR18,
               onlyR18: cfg.onlyR18,
+              minDayInt: cfg.minDayInt || 0,
+              maxDayInt: cfg.maxDayInt || 0,
               lockedTagIds: cfg.lockedTagIds,
               minCount: cfg.minCount,
               primaryTagId: cfg.primaryTagId,
@@ -1866,7 +2032,7 @@
       }
     }
 
-    return { buildIndex, computeShards, computeExactPairMatrix, getWorkerCount: () => targetWorkers };
+    return { buildIndex, computeShards, computeExactPairMatrix, parseYmdInt, getWorkerCount: () => targetWorkers };
   })();
 
   let _computeSeq = 0;
@@ -1889,6 +2055,18 @@
     const onlyR18Tags = Boolean($('onlyR18TagsCheck')?.checked);
     const hideR18Tags = Boolean($('hideR18TagCheck')?.checked);
     const hideMetaTags = $('hideMetaTagCheck').checked;
+    const rawViewStart = String($('viewStartDateInput')?.value || '').trim();
+    const rawViewEnd = String($('viewEndDateInput')?.value || '').trim();
+    let minDayInt = CoOccurrenceEngine.parseYmdInt(rawViewStart);
+    let maxDayInt = CoOccurrenceEngine.parseYmdInt(rawViewEnd);
+    if (minDayInt > 0 && maxDayInt > 0 && minDayInt > maxDayInt) {
+      const tmp = minDayInt;
+      minDayInt = maxDayInt;
+      maxDayInt = tmp;
+    }
+    if ($('clearViewDateBtn')) {
+      $('clearViewDateBtn').classList.toggle('hidden', !rawViewStart && !rawViewEnd);
+    }
     const minCount = Math.max(1, parseInt($('minCountInput').value, 10) || 1);
     const sortMode = $('tableSortSelect').value;
     const activeScope = state.activeCategoryScope;
@@ -1896,7 +2074,7 @@
 
     // Build / reuse flat integer index (0ms on checkbox/tab/sort changes!)
     const idx = CoOccurrenceEngine.buildIndex(ds, normPrimary);
-    const { N, U, tagTable, tagToId, primaryTagId, poolR18Works, tagPoolTotal, tagPoolR18, workFlags, workTagOffsets, flatTagIds } = idx;
+    const { N, U, tagTable, tagToId, primaryTagId, poolR18Works, tagPoolTotal, tagPoolR18, workFlags, workDayInts, workTagOffsets, flatTagIds } = idx;
     const poolR18Ratio = N > 0 ? poolR18Works / N : 0;
 
     // Resolve lockedSubTags -> lockedTagIds & filter activeWorks synchronously so Gallery/Inspector are immediately current
@@ -1921,6 +2099,13 @@
         if (excludeAiWorks && (fl & 1)) continue;
         if (excludeR18Works && (fl & 2)) continue;
         if (onlyR18Works && !(fl & 2)) continue;
+        if (minDayInt > 0 || maxDayInt > 0) {
+          const di = workDayInts ? workDayInts[i] : 0;
+          if (di > 0) {
+            if (minDayInt > 0 && di < minDayInt) continue;
+            if (maxDayInt > 0 && di > maxDayInt) continue;
+          }
+        }
         if (lockedLen > 0) {
           const s = workTagOffsets[i];
           const e = workTagOffsets[i + 1];
@@ -2114,6 +2299,8 @@
       excludeAi: excludeAiWorks,
       excludeR18: excludeR18Works,
       onlyR18: onlyR18Works,
+      minDayInt,
+      maxDayInt,
       lockedTagIds,
       minCount,
       primaryTagId,
@@ -4323,6 +4510,165 @@
     return `${String(source || 'pixiv').toLowerCase()}::${String(tag || '').trim().toLowerCase()}::${mode || 'all'}`;
   }
 
+  // Bidirectional Date-Interval Set Calculus for Local Cache (Forward 0ms Slice & Reverse Complement Gap Crawl)
+  function shiftYmdDate(ymd, deltaDays) {
+    if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return '';
+    const ts = Date.parse(`${ymd}T00:00:00Z`) + deltaDays * 86400000;
+    return Number.isFinite(ts) ? new Date(ts).toISOString().slice(0, 10) : '';
+  }
+
+  function normalizeDateIntervals(ranges) {
+    if (!Array.isArray(ranges) || !ranges.length) return [];
+    const valid = [];
+    for (const r of ranges) {
+      if (!Array.isArray(r) || r.length < 2) continue;
+      let [s, e] = [String(r[0] || '').slice(0, 10), String(r[1] || '').slice(0, 10)];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || !/^\d{4}-\d{2}-\d{2}$/.test(e)) continue;
+      if (s > e) { const t = s; s = e; e = t; }
+      valid.push([s, e]);
+    }
+    if (!valid.length) return [];
+    valid.sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
+    const merged = [valid[0].slice()];
+    for (let i = 1; i < valid.length; i++) {
+      const cur = merged[merged.length - 1];
+      const nxt = valid[i];
+      const curPlus1 = shiftYmdDate(cur[1], 1);
+      if (nxt[0] <= cur[1] || (curPlus1 && nxt[0] <= curPlus1)) {
+        if (nxt[1] > cur[1]) cur[1] = nxt[1];
+      } else {
+        merged.push(nxt.slice());
+      }
+    }
+    return merged;
+  }
+
+  function formatIntervalsLabel(ranges) {
+    const norm = normalizeDateIntervals(ranges);
+    if (!norm.length) return '';
+    return norm
+      .map(([s, e]) => (s <= '2007-09-01' ? `最早~${e}` : `${s}~${e}`))
+      .join(', ');
+  }
+
+  function inferCacheCoveredIntervals(rec) {
+    if (!rec || !Array.isArray(rec.artworks) || rec.artworks.length === 0) return [];
+    let actualMax = String(rec.newestDate || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(actualMax)) actualMax = '';
+    for (let i = 0; i < rec.artworks.length; i++) {
+      const d = String(rec.artworks[i]?.createDate || '').slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d) && (!actualMax || d > actualMax)) actualMax = d;
+    }
+    const intervals = Array.isArray(rec.coveredRanges) ? rec.coveredRanges.slice() : [];
+    const tot = Number(rec.pixivTotal || 0);
+    const ratioComplete = tot > 0 && !rec.dateRange && rec.artworks.length >= Math.floor(tot * 0.92);
+    if ((!rec.hasMore && !rec.dateRange) || (!rec.hasMore && ratioComplete)) {
+      if (actualMax) intervals.push(['2007-01-01', actualMax]);
+    } else if (!rec.hasMore && rec.dateRange && typeof rec.dateRange === 'string' && rec.dateRange.includes('~')) {
+      const [rs, re] = rec.dateRange.split('~');
+      const s = /^\d{4}-\d{2}-\d{2}$/.test(rs || '') ? rs : '2007-01-01';
+      const e = /^\d{4}-\d{2}-\d{2}$/.test(re || '') ? re : actualMax;
+      if (s && e) intervals.push([s, e]);
+    }
+    return normalizeDateIntervals(intervals);
+  }
+
+  function subtractDateIntervals(targetStart, targetEnd, coveredRanges, preferDesc = true) {
+    const tS = /^\d{4}-\d{2}-\d{2}$/.test(targetStart || '') ? targetStart : '2007-09-01';
+    const tE = /^\d{4}-\d{2}-\d{2}$/.test(targetEnd || '')
+      ? targetEnd
+      : new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+    if (tS > tE) return [];
+    const cov = normalizeDateIntervals(coveredRanges);
+    if (!cov.length) return [[tS, tE]];
+    const gaps = [];
+    let cur = tS;
+    for (const [cs, ce] of cov) {
+      if (ce < cur) continue;
+      if (cs > tE) break;
+      if (cs > cur) {
+        const gEnd = shiftYmdDate(cs, -1);
+        if (gEnd && cur <= gEnd) gaps.push([cur, gEnd < tE ? gEnd : tE]);
+      }
+      const nextCur = shiftYmdDate(ce, 1);
+      if (!nextCur || nextCur > tE) {
+        cur = '';
+        break;
+      }
+      cur = nextCur;
+    }
+    if (cur && cur <= tE) gaps.push([cur, tE]);
+    if (preferDesc && gaps.length > 1) gaps.reverse();
+    return gaps;
+  }
+
+  function filterWorksForQuerySlice(works, opts = {}) {
+    if (!Array.isArray(works) || !works.length) return [];
+    const { mode = 'all', type = 'all', startDate = '', endDate = '', order = 'date_d', limitWorks = 0 } = opts;
+    const out = [];
+    for (let i = 0; i < works.length; i++) {
+      const w = works[i];
+      if (!w || !w.id) continue;
+      if (mode === 'r18' || mode === 'safe') {
+        const isR18 = Number(w.xRestrict || 0) > 0 || (Array.isArray(w.tags) && w.tags.some((t) => /^r-?18g?$/i.test(String(t))));
+        if (mode === 'r18' && !isR18) continue;
+        if (mode === 'safe' && isR18) continue;
+      }
+      if (type && type !== 'all') {
+        const it = Number(w.illustType ?? 0);
+        if (type === 'illust' && it !== 0) continue;
+        if (type === 'manga' && it !== 1) continue;
+        if (type === 'ugoira' && it !== 2) continue;
+        if (type === 'illust_and_ugoira' && it !== 0 && it !== 2) continue;
+      }
+      if (startDate || endDate) {
+        const ymd = String(w.createDate || '').slice(0, 10);
+        if (ymd && /^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+          if (startDate && ymd < startDate) continue;
+          if (endDate && ymd > endDate) continue;
+        }
+      }
+      out.push(w);
+    }
+    if (order === 'popular_d') {
+      out.sort((a, b) => (Number(b.bookmarkCount || 0) - Number(a.bookmarkCount || 0)) || String(b.createDate || '').localeCompare(String(a.createDate || '')));
+    } else if (order === 'date') {
+      out.sort((a, b) => String(a.createDate || '').localeCompare(String(b.createDate || '')) || (Number(a.id) - Number(b.id)));
+    } else {
+      out.sort((a, b) => String(b.createDate || '').localeCompare(String(a.createDate || '')) || (Number(b.id) - Number(a.id)));
+    }
+    return limitWorks > 0 && out.length > limitWorks ? out.slice(0, limitWorks) : out;
+  }
+
+  async function findCompatibleCacheRecord(source, primaryTag, altTag, mode, sMode, type, requireR18Capable) {
+    const tagsToTry = [primaryTag];
+    if (altTag && altTag.trim().toLowerCase() !== String(primaryTag || '').trim().toLowerCase()) {
+      tagsToTry.push(altTag);
+    }
+    const modesToTry = mode === 'all' ? ['all'] : [mode, 'all'];
+    let best = null;
+    let bestScore = -1;
+    for (const t of tagsToTry) {
+      if (!t) continue;
+      for (const m of modesToTry) {
+        const rec = await PulseCacheDB.get(makeCacheKey(source, t, m));
+        if (!rec || !Array.isArray(rec.artworks) || !rec.artworks.length) continue;
+        const recSMode = rec.sMode || 's_tag';
+        const recType = rec.type || 'all';
+        if (recSMode !== sMode) continue;
+        if (recType !== type && recType !== 'all') continue;
+        if (requireR18Capable && Boolean(rec.totalBreakdown?.isSafeBaselineOnly)) continue;
+        const cov = inferCacheCoveredIntervals(rec);
+        const score = (cov.length > 0 ? 1000000 : 0) + rec.artworks.length + (m === mode ? 500 : 0);
+        if (score > bestScore) {
+          bestScore = score;
+          best = rec;
+        }
+      }
+    }
+    return best;
+  }
+
   async function refreshCacheBadge() {
     const records = await PulseCacheDB.getAll();
     if ($('cacheCountBadge')) $('cacheCountBadge').textContent = String(records.length);
@@ -4363,7 +4709,10 @@
         const cnt = (rec.artworks || []).length;
         const mb = ((rec.bytes || 0) / (1024 * 1024)).toFixed(2);
         const dt = rec.updatedAt ? new Date(rec.updatedAt).toLocaleString() : '';
-        const dateHint = rec.oldestDate ? ` · 最早至 ${rec.oldestDate}` : '';
+        const covLabel = formatIntervalsLabel(inferCacheCoveredIntervals(rec));
+        const dateHint = covLabel
+          ? ` · 已覆盖 ${covLabel}`
+          : (rec.oldestDate ? ` · 最早至 ${rec.oldestDate}` : '');
         const totalHint = rec.pixivTotal > 0 ? ` / 全站 ${Number(rec.pixivTotal).toLocaleString()}` : '';
         return `
           <div class="cache-record-card">
@@ -4819,6 +5168,69 @@
       state.authStatus?.loggedIn &&
       (state.chromeBridgeProfile || state.authStatus.mode === 'chrome_bridge' || state.authStatus.mode === 'cookie')
     );
+
+    // Fast 0-Network Local Superset Cache Slice:
+    // If the user queries a bounded date range [userStartDate, userEndDate] whose interval is ALREADY 100% covered
+    // by a local full/superset cache, slice & compute directly in 0ms without even touching the network!
+    let intervalSeedRec = null;
+    let intervalMissingGaps = null;
+    if (!opts.freshRestart && !opts.resumeFromCache && !opts.ignoreCacheReuse && isDateRangeDepth && userEndDate) {
+      const preCand = await findCompatibleCacheRecord(
+        source,
+        parsed.tag,
+        '',
+        mode,
+        sMode,
+        type,
+        mode !== 'safe' && hasVerifiedChromePixivSession
+      );
+      if (preCand) {
+        const preCov = inferCacheCoveredIntervals(preCand);
+        const preGaps = subtractDateIntervals(userStartDate || '2007-09-01', userEndDate, preCov, order !== 'date');
+        if (preCov.length > 0 && preGaps.length === 0) {
+          const slicedWorks = filterWorksForQuerySlice(preCand.artworks, {
+            mode,
+            type,
+            startDate: userStartDate,
+            endDate: userEndDate,
+            order
+          });
+          state.lockedSubTags.clear();
+          state.rawDataset = {
+            ...preCand,
+            mode,
+            type,
+            order,
+            dateRange: `${userStartDate}~${userEndDate}`,
+            pixivTotal: slicedWorks.length,
+            hasMore: false,
+            artworks: slicedWorks
+          };
+          if (preCand.danbooruMap) Object.assign(state.danbooruCache, preCand.danbooruMap);
+          if ($('engineSourceIndicator')) {
+            $('engineSourceIndicator').textContent = `LOCAL-CACHE-SLICE · 差集秒切 (${slicedWorks.length.toLocaleString()}/${preCand.artworks.length.toLocaleString()}作)`;
+            $('engineSourceIndicator').classList.remove('hidden');
+          }
+          state.pendingCacheHit = {
+            tag: preCand.primaryTag || parsed.tag,
+            source,
+            record: preCand,
+            preflightInfo: null,
+            overridePages: rawPagesChoice,
+            isSubsetSlice: true
+          };
+          recomputeAndRender();
+          showPreflightBanner(
+            `已从本地缓存 [${preCand.primaryTag || parsed.tag}]（原缓存共 ${preCand.artworks.length.toLocaleString()} 作）直接差集切出 [${userStartDate || '最早'} ~ ${userEndDate}] 区间内的 ${slicedWorks.length.toLocaleString()} 件作品（0 网络请求 · 原全量缓存完整保留）。`,
+            false,
+            false,
+            { showUse: false, showResume: false, forceLabel: '强制联网重抓该区间' }
+          );
+          showToast(`已从本地缓存差集秒切 ${slicedWorks.length.toLocaleString()} 件作品 (0 流量)`);
+          return;
+        }
+      }
+    }
     let preflightInfo = opts.preflightInfo || null;
     if (!preflightInfo) {
       showPreflightBanner(`正在探测 [${srcMeta.label}] 标签 [${parsed.tag}] 的全站作品总数...`, false);
@@ -4963,72 +5375,145 @@
           ? `[${srcMeta.label}] 标签 [${resolvedTagForCache}] 全站共 ${totalPosts.toLocaleString()} 件作品 (约 ${estPages.toLocaleString()} 页)`
           : `[${srcMeta.label}] 已连接 [${resolvedTagForCache}]`);
 
-      // Smart Cache Reuse: check local IndexedDB for this exact tag BEFORE crawling!
+      // Smart Bidirectional Cache Calculus:
+      // 1) Forward Slice (Superset -> Date Window / Mode / Type / Page-Cap Subset): 0 crawl pages, instant local slice!
+      // 2) Reverse Complement (Cached Sub-Windows -> Wider Window or Full Crawl): crawls ONLY missing date intervals!
       if (!opts.freshRestart && !opts.resumeFromCache && !opts.ignoreCacheReuse) {
-        let cachedRec = await PulseCacheDB.get(makeCacheKey(source, resolvedTagForCache, mode));
-        if (!cachedRec && resolvedTagForCache.toLowerCase() !== parsed.tag.toLowerCase()) {
-          cachedRec = await PulseCacheDB.get(makeCacheKey(source, parsed.tag, mode));
-        }
+        const needR18Cap = mode !== 'safe' && !Boolean(preflightInfo.totalBreakdown?.isSafeBaselineOnly);
+        const cachedRec = await findCompatibleCacheRecord(
+          source,
+          resolvedTagForCache,
+          parsed.tag,
+          mode,
+          sMode,
+          type,
+          needR18Cap
+        );
         if (cachedRec && Array.isArray(cachedRec.artworks) && cachedRec.artworks.length > 0) {
-          const recSMode = cachedRec.sMode || 's_tag';
+          const recMode = cachedRec.mode || 'all';
           const recType = cachedRec.type || 'all';
           const recOrder = cachedRec.order || 'date_d';
-          const recDateRange = cachedRec.dateRange || '';
-          const curDateRange = isDateRangeDepth ? `${userStartDate}~${userEndDate}` : '';
-          const paramsCompatible =
-            recSMode === sMode &&
-            recType === type &&
-            recDateRange === curDateRange;
+          const isExactPool = recMode === mode && recType === type && !cachedRec.dateRange;
           const baselineCompatible =
             Boolean(cachedRec.totalBreakdown?.isSafeBaselineOnly) ===
             Boolean(preflightInfo.totalBreakdown?.isSafeBaselineOnly);
+          const cachedWorksCount = cachedRec.artworks.length;
+          const cachedTotal = Number(cachedRec.pixivTotal || 0);
+          const sameTotalCount = isExactPool && totalPosts > 0 && cachedTotal > 0 && totalPosts === cachedTotal;
+          const pageSizeEst = Number(preflightInfo.pageSize || (source === 'pixiv' ? 60 : 100));
+          const requestedApproxWorks = isAllMode
+            ? totalPosts
+            : (targetWorksLimit > 0 ? targetWorksLimit : requestedMaxPages * pageSizeEst);
+          const sliceLimit = targetWorksLimit > 0
+            ? targetWorksLimit
+            : (!isAllMode ? requestedApproxWorks : 0);
+          const cov = inferCacheCoveredIntervals(cachedRec);
+          const todayJst = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+          const reqStart = userStartDate || '2007-09-01';
+          const reqEnd = userEndDate || (sameTotalCount && cachedRec.newestDate ? cachedRec.newestDate : todayJst);
+          const missingGaps = cov.length > 0
+            ? subtractDateIntervals(reqStart, reqEnd, cov, order !== 'date')
+            : [];
+          const cacheRatioOk = totalPosts <= 0 || cachedWorksCount >= Math.floor(totalPosts * 0.92);
+          const cacheIsComplete = isExactPool && ((!cachedRec.hasMore && cacheRatioOk) || (totalPosts > 0 && cachedWorksCount >= totalPosts));
+          const coversRequestedDepth =
+            (cov.length > 0 && missingGaps.length === 0) ||
+            (sameTotalCount && (cacheIsComplete || (recOrder === order && cachedWorksCount >= Math.min(totalPosts || Infinity, requestedApproxWorks))));
 
-          if (paramsCompatible && baselineCompatible) {
-            const cachedWorksCount = cachedRec.artworks.length;
-            const cachedTotal = Number(cachedRec.pixivTotal || 0);
-            const sameTotalCount = totalPosts > 0 && cachedTotal > 0 && totalPosts === cachedTotal;
-            const pageSizeEst = Number(preflightInfo.pageSize || (source === 'pixiv' ? 60 : 100));
-            const requestedApproxWorks = isAllMode
-              ? totalPosts
-              : (targetWorksLimit > 0 ? targetWorksLimit : requestedMaxPages * pageSizeEst);
-            const cacheRatioOk = totalPosts <= 0 || cachedWorksCount >= Math.floor(totalPosts * 0.92);
-            const cacheIsComplete = (!cachedRec.hasMore && cacheRatioOk) || (totalPosts > 0 && cachedWorksCount >= totalPosts);
-            const coversRequestedDepth =
-              cacheIsComplete ||
-              (recOrder === order && cachedWorksCount >= Math.min(totalPosts || Infinity, requestedApproxWorks));
-
-            if (sameTotalCount && coversRequestedDepth) {
-              // Exact same total works count & cache covers requested depth -> automatic zero-network reuse!
-              state.lockedSubTags.clear();
-              state.rawDataset = {
-                ...cachedRec,
-                pixivTotal: totalPosts,
-                totalBreakdown: preflightInfo.totalBreakdown || cachedRec.totalBreakdown || null
-              };
-              if (cachedRec.danbooruMap) Object.assign(state.danbooruCache, cachedRec.danbooruMap);
-              if ($('engineSourceIndicator')) {
-                $('engineSourceIndicator').textContent = `LOCAL-CACHE · 秒开复用 (${cachedWorksCount.toLocaleString()}作)`;
-                $('engineSourceIndicator').classList.remove('hidden');
-              }
-              state.pendingCacheHit = {
-                tag: resolvedTagForCache,
-                source,
-                record: cachedRec,
-                preflightInfo,
-                overridePages: rawPagesChoice
-              };
-              recomputeAndRender();
-              showPreflightBanner(
-                `${bannerNote} —— 核对全站作品数与本地缓存完全一致（${totalPosts.toLocaleString()} 作，无新增），已自动复用缓存（${cachedWorksCount.toLocaleString()} 作，0 流量秒开）。`,
-                false,
-                false,
-                { showUse: false, showResume: false, forceLabel: '强制重新抓取' }
-              );
-              showToast(`作品数一致 (${totalPosts.toLocaleString()} 作)，已自动复用本地缓存`);
-              return;
+          if (baselineCompatible && coversRequestedDepth) {
+            const slicedWorks = filterWorksForQuerySlice(cachedRec.artworks, {
+              mode,
+              type,
+              startDate: userStartDate,
+              endDate: userEndDate,
+              order,
+              limitWorks: sliceLimit
+            });
+            state.lockedSubTags.clear();
+            state.rawDataset = {
+              ...cachedRec,
+              mode,
+              type,
+              order,
+              dateRange: isDateRangeDepth ? `${userStartDate}~${userEndDate}` : '',
+              pixivTotal: isDateRangeDepth ? (totalPosts || slicedWorks.length) : (totalPosts || cachedTotal),
+              totalBreakdown: preflightInfo.totalBreakdown || cachedRec.totalBreakdown || null,
+              hasMore: false,
+              artworks: slicedWorks
+            };
+            if (cachedRec.danbooruMap) Object.assign(state.danbooruCache, cachedRec.danbooruMap);
+            if ($('engineSourceIndicator')) {
+              $('engineSourceIndicator').textContent = isDateRangeDepth || recMode !== mode || recType !== type || sliceLimit > 0
+                ? `LOCAL-CACHE-SLICE · 差集秒切 (${slicedWorks.length.toLocaleString()}/${cachedWorksCount.toLocaleString()}作)`
+                : `LOCAL-CACHE · 秒开复用 (${slicedWorks.length.toLocaleString()}作)`;
+              $('engineSourceIndicator').classList.remove('hidden');
             }
+            state.pendingCacheHit = {
+              tag: resolvedTagForCache,
+              source,
+              record: cachedRec,
+              preflightInfo,
+              overridePages: rawPagesChoice,
+              isSubsetSlice: Boolean(isDateRangeDepth || recMode !== mode || recType !== type || sliceLimit > 0)
+            };
+            recomputeAndRender();
+            const reuseMsg = isDateRangeDepth
+              ? `${bannerNote} —— 本地缓存已完整覆盖 [${userStartDate || '最早'} ~ ${userEndDate || '至今'}]，已直接从 ${cachedWorksCount.toLocaleString()} 件缓存中差集切出 ${slicedWorks.length.toLocaleString()} 件作品（0 翻页请求）。`
+              : `${bannerNote} —— 核对全站作品数与本地缓存一致，已直接复用缓存（${slicedWorks.length.toLocaleString()} / ${cachedWorksCount.toLocaleString()} 作，0 流量秒开）。`;
+            showPreflightBanner(
+              reuseMsg,
+              false,
+              false,
+              { showUse: false, showResume: false, forceLabel: isDateRangeDepth ? '强制联网重抓该区间' : '强制重新抓取' }
+            );
+            showToast(`已从本地缓存直接切出/复用 ${slicedWorks.length.toLocaleString()} 作`);
+            return;
+          }
 
-            // Cache exists for the same tag, but either total count changed or user now wants deeper depth -> prompt cleanly!
+          // Reverse Case: Cached sub-intervals cover PART of the requested wider range or full crawl!
+          if (baselineCompatible && cov.length > 0 && missingGaps.length > 0) {
+            const reusableSlice = filterWorksForQuerySlice(cachedRec.artworks, {
+              mode,
+              type,
+              startDate: userStartDate,
+              endDate: userEndDate,
+              order
+            });
+            if (reusableSlice.length > 0) {
+              if (isDateRangeDepth || opts.skipConfirm) {
+                // Directly preload cached sub-intervals and crawl ONLY the missing complement intervals!
+                intervalSeedRec = cachedRec;
+                intervalMissingGaps = missingGaps;
+                showToast(`已复用缓存区间 ${reusableSlice.length.toLocaleString()} 作，仅补抓差集区间 [${formatIntervalsLabel(missingGaps)}]`, 3800);
+              } else if (recMode === mode && (recType === type || recType === 'all')) {
+                const seedWithGaps = { ...cachedRec, _missingGaps: missingGaps };
+                state.pendingCacheHit = {
+                  tag: resolvedTagForCache,
+                  source,
+                  record: seedWithGaps,
+                  preflightInfo,
+                  overridePages: rawPagesChoice
+                };
+                showPreflightBanner(
+                  `${bannerNote} —— 检测到本地已缓存区间 [${formatIntervalsLabel(cov)}]（可直接复用 ${reusableSlice.length.toLocaleString()} 作），仅需补抓差集时间段 [${formatIntervalsLabel(missingGaps)}] 即可合并补全：`,
+                  false,
+                  false,
+                  {
+                    primaryAction: 'resume',
+                    showResume: true,
+                    resumeLabel: `差集补抓余下区间 (复用 ${reusableSlice.length.toLocaleString()} 作)`,
+                    showUse: true,
+                    useLabel: `仅查看已缓存区间 (${reusableSlice.length.toLocaleString()}作)`,
+                    forceLabel: '清空从零重采'
+                  }
+                );
+                return;
+              }
+            }
+          }
+
+          // Legacy / interrupted partial cache without finalized coveredRanges (exact pool match)
+          if (isExactPool && baselineCompatible && !intervalSeedRec) {
             state.pendingCacheHit = {
               tag: resolvedTagForCache,
               source,
@@ -5078,6 +5563,7 @@
       const isHugeAll =
         isAllModeRaw &&
         !isDateRangeDepth &&
+        !intervalSeedRec &&
         !opts.skipConfirm &&
         (totalPosts > 2400 || estPages > 40 || Boolean(preflightInfo.totalIsApproximate));
 
@@ -5103,21 +5589,38 @@
     const abortCtrl = new AbortController();
     state.activeStreamAbort = abortCtrl;
 
-    const resumeRec = opts.resumeFromCache || null;
+    const resumeRec = opts.resumeFromCache || intervalSeedRec || null;
+    const explicitMissingGaps =
+      (resumeRec && Array.isArray(resumeRec._missingGaps) && resumeRec._missingGaps.length > 0)
+        ? resumeRec._missingGaps
+        : intervalMissingGaps;
+    const wipeMasterCache = Boolean(opts.freshRestart && isAllModeRaw && !isDateRangeDepth && !opts.isSubsetSliceRefresh);
     const accumWorks = new Map();
     const accumTrans = { ...(resumeRec?.translations || {}) };
     const accumNativeCats = { ...(resumeRec?.nativeTagCategories || {}) };
     const accumDanbooru = { ...(resumeRec?.danbooruMap || {}) };
     if (resumeRec && Array.isArray(resumeRec.artworks)) {
-      for (const w of resumeRec.artworks) {
+      const seedFiltered = filterWorksForQuerySlice(resumeRec.artworks, {
+        mode,
+        type,
+        startDate: userStartDate,
+        endDate: userEndDate,
+        order
+      });
+      for (const w of seedFiltered) {
         if (w && w.id) accumWorks.set(String(w.id), w);
       }
     }
-    let totalPagesScanned = Number(resumeRec?.pagesScanned || 0);
-    let knownTotalPosts = Math.max(Number(preflightInfo?.totalPosts || 0), Number(resumeRec?.pixivTotal || 0));
-    let knownBreakdown = preflightInfo?.totalBreakdown || resumeRec?.totalBreakdown || null;
+    let totalPagesScanned = Number(explicitMissingGaps ? 0 : (resumeRec?.pagesScanned || 0));
+    let knownTotalPosts = isDateRangeDepth
+      ? Number(preflightInfo?.totalPosts || 0)
+      : Math.max(Number(preflightInfo?.totalPosts || 0), Number(resumeRec?.pixivTotal || 0));
+    let knownBreakdown = preflightInfo?.totalBreakdown || (!isDateRangeDepth ? resumeRec?.totalBreakdown : null) || null;
     let primaryResolvedTag = preflightInfo?.resolvedTag || resumeRec?.primaryTag || parsed.tag;
     let lastEngine = resumeRec?.engine || `${srcMeta.label.toUpperCase()}-API`;
+    const preExistingMasterCache = wipeMasterCache
+      ? null
+      : await PulseCacheDB.get(makeCacheKey(source, primaryResolvedTag, mode));
 
     const chunkSize = source === 'pixiv' ? 16 : 10;
     const reachedDepthCap = () =>
@@ -5278,30 +5781,74 @@
       return newest;
     };
 
-    const checkpointToIndexedDb = async (stillHasMore = false) => {
-      const worksArr = Array.from(accumWorks.values());
+    const checkpointToIndexedDb = async (stillHasMore = false, newlyCovered = null) => {
+      const curKey = makeCacheKey(source, primaryResolvedTag, mode);
+      const prevMaster = wipeMasterCache
+        ? null
+        : (preExistingMasterCache && preExistingMasterCache.key === curKey
+            ? preExistingMasterCache
+            : await PulseCacheDB.get(curKey));
+      const mergedMap = new Map();
+      if (prevMaster && Array.isArray(prevMaster.artworks) && (prevMaster.sMode || 's_tag') === sMode && ((prevMaster.type || 'all') === type || (prevMaster.type || 'all') === 'all')) {
+        for (const pw of prevMaster.artworks) {
+          if (pw && pw.id) mergedMap.set(String(pw.id), pw);
+        }
+      }
+      for (const [idStr, w] of accumWorks.entries()) {
+        mergedMap.set(idStr, w);
+      }
+      const worksArr = Array.from(mergedMap.values());
       if (!worksArr.length) return;
+
+      let mergedOldest = '';
+      let mergedNewest = '';
+      for (let i = 0; i < worksArr.length; i++) {
+        const d = String(worksArr[i].createDate || '').slice(0, 10);
+        if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) {
+          if (!mergedOldest || d < mergedOldest) mergedOldest = d;
+          if (!mergedNewest || d > mergedNewest) mergedNewest = d;
+        }
+      }
+      const prevCov = prevMaster ? inferCacheCoveredIntervals(prevMaster) : [];
+      const mergedCovered = normalizeDateIntervals([
+        ...prevCov,
+        ...(Array.isArray(newlyCovered) ? newlyCovered : [])
+      ]);
+      const prevWasFullComplete = Boolean(prevMaster && !prevMaster.hasMore && !prevMaster.dateRange);
+      const nowCoversFull = mergedCovered.some(([cs, ce]) => cs <= '2007-09-01' && ce >= (mergedNewest || '2007-09-01'));
+      const masterTotal = (!isDateRangeDepth && knownTotalPosts > 0)
+        ? Math.max(knownTotalPosts, Number(prevMaster?.pixivTotal || 0))
+        : (Number(prevMaster?.pixivTotal || 0) || (!isDateRangeDepth ? knownTotalPosts : 0));
+      const masterBreakdown = (!isDateRangeDepth && knownBreakdown)
+        ? knownBreakdown
+        : (prevMaster?.totalBreakdown || null);
+      const effectiveHasMore = prevWasFullComplete || nowCoversFull ? false : Boolean(stillHasMore);
+      const effectiveDateRange = (prevWasFullComplete || nowCoversFull || (prevMaster && !prevMaster.dateRange && (prevMaster.artworks?.length || 0) > accumWorks.size))
+        ? ''
+        : (isDateRangeDepth ? `${userStartDate}~${userEndDate}` : '');
+
       const cacheRecord = {
-        key: makeCacheKey(source, primaryResolvedTag, mode),
+        key: curKey,
         source,
         primaryTag: primaryResolvedTag,
         mode,
         sMode,
-        type,
+        type: (prevMaster && (prevMaster.type || 'all') === 'all' && worksArr.length > accumWorks.size) ? 'all' : type,
         order,
-        dateRange: isDateRangeDepth ? `${userStartDate}~${userEndDate}` : '',
-        pixivTotal: knownTotalPosts,
-        totalBreakdown: knownBreakdown,
-        pagesScanned: totalPagesScanned,
+        dateRange: effectiveDateRange,
+        coveredRanges: mergedCovered,
+        pixivTotal: masterTotal,
+        totalBreakdown: masterBreakdown,
+        pagesScanned: Math.max(totalPagesScanned, Number(prevMaster?.pagesScanned || 0)),
         engine: lastEngine,
-        hasMore: stillHasMore,
-        oldestDate: computeOldestDate(),
-        newestDate: computeNewestDate(),
+        hasMore: effectiveHasMore,
+        oldestDate: mergedOldest,
+        newestDate: mergedNewest,
         nextCursor: cursor,
         artworks: worksArr,
-        translations: accumTrans,
-        nativeTagCategories: accumNativeCats,
-        danbooruMap: accumDanbooru
+        translations: { ...(prevMaster?.translations || {}), ...accumTrans },
+        nativeTagCategories: { ...(prevMaster?.nativeTagCategories || {}), ...accumNativeCats },
+        danbooruMap: { ...(prevMaster?.danbooruMap || {}), ...accumDanbooru }
       };
       const maxBytes = state.cacheLimitMb > 0 ? state.cacheLimitMb * 1024 * 1024 : 0;
       await PulseCacheDB.putWithEviction(cacheRecord, maxBytes);
@@ -5317,7 +5864,8 @@
       const needCkpt = count - lastCheckpointSize >= 3000;
       $('engineSourceIndicator').textContent = `${lastEngine} · ${totalPagesScanned}P`;
       if (!needRender && !needCkpt) return;
-      const worksArr = Array.from(accumWorks.values());
+      const rawArr = Array.from(accumWorks.values());
+      const worksArr = isDateRangeDepth ? rawArr.filter(isWorkInDateRange) : rawArr;
       state.rawDataset = {
         source,
         primaryTag: primaryResolvedTag,
@@ -5333,7 +5881,7 @@
         danbooruMap: accumDanbooru
       };
       if (needCkpt) {
-        lastCheckpointSize = worksArr.length;
+        lastCheckpointSize = rawArr.length;
         checkpointToIndexedDb(stillHasMore);
       }
       if (needRender) {
@@ -5527,7 +6075,13 @@
           return null;
         };
 
-        const initialHollowGap = (!userStartDate && !userEndDate) ? detectHollowDateGap() : null;
+        const bridgeMissingGaps =
+          (typeof explicitMissingGaps !== 'undefined' && Array.isArray(explicitMissingGaps) && explicitMissingGaps.length > 0)
+            ? explicitMissingGaps
+            : ((resumeRec && Array.isArray(resumeRec._missingGaps) && resumeRec._missingGaps.length > 0)
+                ? resumeRec._missingGaps
+                : null);
+        const initialHollowGap = (!userStartDate && !userEndDate && !bridgeMissingGaps) ? detectHollowDateGap() : null;
         if (initialHollowGap) {
           if (webOrd === 'date_d') activeEndDate = initialHollowGap.gapHigh;
           else activeStartDate = initialHollowGap.gapLow;
@@ -6200,18 +6754,57 @@
           }
         }
 
-        // PASS 1: Primary chronological segmented crawl (e.g. date_d: newest -> oldest)
+        // PASS 1: Primary chronological segmented crawl (or surgical complement-gap sweep when `bridgeMissingGaps` is present!)
         const p1Before = accumWorks.size;
         const p1PagesBefore = totalPagesScanned;
         const skipPass1AlreadyComplete = Boolean(
           resumeRec &&
+          !bridgeMissingGaps &&
           !initialHollowGap &&
           knownTotalPosts > 0 &&
           accumWorks.size >= knownTotalPosts - Math.max(120, Math.round(knownTotalPosts * 0.05))
         );
-        const pass1Res = skipPass1AlreadyComplete
-          ? { segsDone: 0, pagesDone: 0, exitReason: 'complete_total_reached', oldest: computeOldestDate(), newest: computeNewestDate(), added: 0 }
-          : await runChronoSweep(webOrd, minStopBound, maxStopBound, activeStartDate, activeEndDate, '');
+        let pass1Res;
+        let anyGapCutShort = false;
+        if (skipPass1AlreadyComplete) {
+          pass1Res = { segsDone: 0, pagesDone: 0, exitReason: 'complete_total_reached', oldest: computeOldestDate(), newest: computeNewestDate(), added: 0 };
+        } else if (bridgeMissingGaps && bridgeMissingGaps.length > 0) {
+          let totalSegs = 0;
+          let totalPages = 0;
+          let lastReason = 'ok';
+          let gOldest = '';
+          let gNewest = '';
+          let gAdded = 0;
+          for (let gi = 0; gi < bridgeMissingGaps.length && !abortCtrl.signal.aborted && !reachedDepthCap(); gi++) {
+            const [rawGMin, rawGMax] = bridgeMissingGaps[gi];
+            const padMin = shiftYmd(rawGMin, -1);
+            const padMax = shiftYmd(rawGMax, 1);
+            const gMin = padMin && padMin > minStopBound ? padMin : (rawGMin > minStopBound ? rawGMin : minStopBound);
+            const gMax = padMax && padMax < maxStopBound ? padMax : (rawGMax < maxStopBound ? rawGMax : maxStopBound);
+            if (gMin > gMax) continue;
+            const gRes = await runChronoSweep(
+              webOrd,
+              gMin,
+              gMax,
+              webOrd === 'date' ? gMin : '',
+              webOrd === 'date_d' ? gMax : '',
+              `差集#${gi + 1}`
+            );
+            totalSegs += gRes.segsDone;
+            totalPages += gRes.pagesDone;
+            gAdded += gRes.added;
+            if (gRes.exitReason) lastReason = gRes.exitReason;
+            if (gRes.exitReason === 'logged_in_date_cutoff' || dateFilterStrategy === 'unsupported') {
+              anyGapCutShort = true;
+            }
+            if (gRes.oldest && (!gOldest || gRes.oldest < gOldest)) gOldest = gRes.oldest;
+            if (gRes.newest && (!gNewest || gRes.newest > gNewest)) gNewest = gRes.newest;
+            if (dateFilterStrategy === 'unsupported') break;
+          }
+          pass1Res = { segsDone: totalSegs, pagesDone: totalPages, exitReason: lastReason, oldest: gOldest, newest: gNewest, added: gAdded };
+        } else {
+          pass1Res = await runChronoSweep(webOrd, minStopBound, maxStopBound, activeStartDate, activeEndDate, '');
+        }
         const p1AddedDiag = accumWorks.size - p1Before;
         const p1PagesDiag = totalPagesScanned - p1PagesBefore;
         const p1ReasonDiag = pass1Res.exitReason || 'ok';
@@ -6233,6 +6826,7 @@
         if (
           bridgeWorked &&
           dateFilterStrategy !== 'unsupported' &&
+          (!bridgeMissingGaps || anyGapCutShort) &&
           !abortCtrl.signal.aborted &&
           !reachedDepthCap() &&
           (isAllMode || targetWorksLimit > 0) &&
@@ -6474,6 +7068,20 @@
               const sweepRanges = safeHoles.length > 0
                 ? safeHoles.map((h) => ({ high: h.gapHigh, low: h.gapLow > minStopBound ? h.gapLow : minStopBound }))
                 : [{ high: gapHigh || seg1OldestDate || todayYmd, low: (gapLow && gapLow > minStopBound) ? gapLow : minStopBound }];
+              // Also ensure an uncollected early tail [minStopBound, oldestSafeYmd] is appended when Pass 2 hit a date cutoff
+              // AND `safeHoles` only matched an interior dip inside [oldestSafeYmd, newestSafeYmd]!
+              if (safeHoles.length > 0) {
+                let oldestSafeYmd = '';
+                for (const w of accumWorks.values()) {
+                  if (w.xRestrict >= 1) continue;
+                  const y = String(w.createDate || '').slice(0, 10);
+                  if (y && /^\d{4}-\d{2}-\d{2}$/.test(y) && (!oldestSafeYmd || y < oldestSafeYmd)) oldestSafeYmd = y;
+                }
+                const tailLow = (gapLow && gapLow > minStopBound) ? gapLow : minStopBound;
+                if (oldestSafeYmd && oldestSafeYmd > tailLow && !sweepRanges.some((r) => r.low <= tailLow && r.high >= oldestSafeYmd)) {
+                  sweepRanges.push({ high: oldestSafeYmd, low: tailLow });
+                }
+              }
 
               for (const rng of sweepRanges) {
                 if (abortCtrl.signal.aborted || reachedDepthCap()) break;
@@ -6974,10 +7582,9 @@
       }
 
       flushDataset(true, false);
-      const savedRec = await checkpointToIndexedDb(false);
-      progressFill.style.width = '100%';
-      progressPct.textContent = '100%';
-      const finalCount = accumWorks.size;
+      const finalCount = isDateRangeDepth
+        ? Array.from(accumWorks.values()).filter(isWorkInDateRange).length
+        : accumWorks.size;
       // Pixiv's search `total` index normally includes ~1.5%-3% deleted/privated/MyPixiv-only ghost entries
       // that never appear in search pages. Treating >=95% (or within 120 works) as complete avoids false "interrupted" banners!
       const missingAllowance = Math.max(120, Math.round(knownTotalPosts * 0.05));
@@ -6987,6 +7594,17 @@
         finalCount < knownTotalPosts - missingAllowance &&
         !reachedDepthCap()
       );
+      const todayJstDone = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+      const newlyCoveredIntervals = (!incompleteCrawl && finalCount > 0)
+        ? (isDateRangeDepth
+            ? [[userStartDate || '2007-09-01', userEndDate || todayJstDone]]
+            : (isAllModeRaw && !reachedDepthCap()
+                ? [['2007-01-01', computeNewestDate() || todayJstDone]]
+                : []))
+        : [];
+      const savedRec = await checkpointToIndexedDb(incompleteCrawl, newlyCoveredIntervals);
+      progressFill.style.width = '100%';
+      progressPct.textContent = '100%';
       if (incompleteCrawl) {
         state.interruptedCrawl = {
           source,
@@ -8807,7 +9425,8 @@
         source: hit.source,
         overridePages: hit.overridePages,
         preflightInfo: hit.preflightInfo,
-        freshRestart: true,
+        freshRestart: !hit.isSubsetSlice,
+        isSubsetSliceRefresh: Boolean(hit.isSubsetSlice),
         ignoreCacheReuse: true,
         skipConfirm: true
       });
@@ -8942,8 +9561,14 @@
       }
       recomputeAndRender();
     });
-    ['hideBookmarkTagCheck', 'excludeAiWorksCheck', 'hideAiTagCheck', 'onlyR18TagsCheck', 'hideR18TagCheck', 'hideMetaTagCheck', 'minCountInput', 'tableSortSelect'].forEach((id) => {
+    ['hideBookmarkTagCheck', 'excludeAiWorksCheck', 'hideAiTagCheck', 'onlyR18TagsCheck', 'hideR18TagCheck', 'hideMetaTagCheck', 'minCountInput', 'tableSortSelect', 'viewStartDateInput', 'viewEndDateInput'].forEach((id) => {
       if ($(id)) $(id).addEventListener('change', recomputeAndRender);
+    });
+    $('clearViewDateBtn')?.addEventListener('click', () => {
+      if ($('viewStartDateInput')) $('viewStartDateInput').value = '';
+      if ($('viewEndDateInput')) $('viewEndDateInput').value = '';
+      recomputeAndRender();
+      showToast('已清除结果时间切片，恢复显示全部已采样本');
     });
     $('tableFilterInput').addEventListener('input', () => renderTable(state.computedCoTags));
     $('clearAllSubFiltersBtn').addEventListener('click', () => {
@@ -9200,11 +9825,13 @@
       el.classList.remove('hidden');
     }
 
-    function collectLocalCorrectionItems() {
+    function collectLocalCorrectionItems({ onlyPending = true, forSuggestion = false } = {}) {
       const note = ($('curationNoteInput')?.value || '').trim();
       const map = new Map();
       for (const e of Object.values(state.categoryCorrectionLog || {})) {
         if (e && e.tag && e.to) {
+          if (onlyPending && getCommunityOverrideCat(e.tag) === e.to) continue;
+          if (forSuggestion && state.submittedSuggestions?.[e.tag] === e.to) continue;
           map.set(e.tag, {
             tag: e.tag,
             from: e.from || classifyTagClient(e.tag, '', null, true),
@@ -9216,6 +9843,8 @@
       for (const cat of CATEGORY_CYCLE) {
         for (const t of state.userCategoryLists[cat] || []) {
           if (t && !map.has(t)) {
+            if (onlyPending && getCommunityOverrideCat(t) === cat) continue;
+            if (forSuggestion && state.submittedSuggestions?.[t] === cat) continue;
             map.set(t, {
               tag: t,
               from: classifyTagClient(t, '', null, true),
@@ -9229,6 +9858,7 @@
     }
 
     function populateRulesModal() {
+      reconcileEffectiveCorrections();
       $('ruleCharTextarea').value = (state.userCategoryLists.character || []).join(', ');
       $('ruleAttrTextarea').value = (state.userCategoryLists.attribute_xp || []).join(', ');
       $('ruleIpTextarea').value = (state.userCategoryLists.series_ip || []).join(', ');
@@ -9240,9 +9870,9 @@
     $('syncCommunityOverridesBtn')?.addEventListener('click', () => syncCommunityTagOverrides(true));
 
     $('exportCorrectionsBtn')?.addEventListener('click', () => {
-      const items = collectLocalCorrectionItems();
+      const items = collectLocalCorrectionItems({ onlyPending: true, forSuggestion: false });
       if (!items.length) {
-        showToast('暂无可导出的本地纠错记录');
+        showToast('暂无待导出的新增纠错记录（已生效词条已归入全站词表）');
         return;
       }
       const doc = {
@@ -9278,21 +9908,27 @@
                 }))
               : []);
         let imported = 0;
+        let skippedEffective = 0;
         const now = new Date().toISOString();
         for (const it of list) {
           const tag = String(it?.tag || '').trim();
           const to = String(it?.to || '').trim();
           if (!tag || !CATEGORY_META[to]) continue;
+          if (getCommunityOverrideCat(tag) === to) {
+            skippedEffective++;
+            continue;
+          }
           const from = String(it?.from || '').trim() || classifyTagClient(tag, '', null, true);
           state.userCategoryOverrides[tag] = to;
           state.categoryCorrectionLog[tag] = { tag, from, to, updatedAt: now };
           imported++;
         }
-        if (imported > 0) {
+        if (imported > 0 || skippedEffective > 0) {
           persistCategoryCorrections();
           renderCorrectionLogList();
           recomputeAndRender();
-          showToast(`已导入并合并 ${imported} 条分类纠错记录`);
+          const skipNote = skippedEffective > 0 ? `（跳过全站已生效 ${skippedEffective} 条）` : '';
+          showToast(`已导入 ${imported} 条新增分类纠错记录${skipNote}`);
         } else {
           showToast('未在 JSON 文件中找到有效的纠错条目');
         }
@@ -9302,14 +9938,22 @@
     });
 
     $('submitCommunitySuggestBtn')?.addEventListener('click', async () => {
-      const items = collectLocalCorrectionItems();
+      reconcileEffectiveCorrections();
+      const allPending = collectLocalCorrectionItems({ onlyPending: true, forSuggestion: false });
+      const items = collectLocalCorrectionItems({ onlyPending: true, forSuggestion: true });
       if (!items.length) {
-        showToast('请先在排行表中点击分类徽标纠错至少 1 个标签');
+        const msg = allPending.length > 0
+          ? `当前 ${allPending.length} 条纠错已提交过待审建议，无需重复提交（待站长合入后自动生效）`
+          : (Object.keys(state.communityTagOverrides || {}).length > 0
+              ? '当前没有新的待提交项（此前纠错均已在全站公共词表中生效）'
+              : '请先在排行表中点击分类徽标纠错至少 1 个标签');
+        setCurationStatus(escapeHtml(msg));
+        showToast(msg, 3400);
         return;
       }
       const btn = $('submitCommunitySuggestBtn');
       if (btn) btn.disabled = true;
-      setCurationStatus(`正在提交 ${items.length} 条待审纠错建议...`);
+      setCurationStatus(`正在增量提交 ${items.length} 条新增待审纠错建议...`);
       try {
         const r = await fetch(getTagOverridesEndpoint(), {
           method: 'POST',
@@ -9323,18 +9967,29 @@
         const d = await r.json().catch(() => ({ error: true, message: `HTTP ${r.status}` }));
         if (!r.ok || d.error) {
           setCurationStatus(escapeHtml(d.message || '提交失败'), true);
-        } else if (d.mode === 'issue_created' && d.issueUrl) {
-          setCurationStatus(
-            `${escapeHtml(d.message)} <a href="${escapeHtml(d.issueUrl)}" target="_blank" rel="noopener">查看待审单 #${escapeHtml(String(d.issueNumber || ''))} ↗</a>`
-          );
-          showToast(`已提交 ${items.length} 条待审纠错建议！`);
-        } else if (d.fallbackUrl) {
-          setCurationStatus(
-            `${escapeHtml(d.message)} <a href="${escapeHtml(d.fallbackUrl)}" target="_blank" rel="noopener">点此打开预填提交页 ↗</a>`
-          );
-          window.open(d.fallbackUrl, '_blank', 'noopener');
         } else {
-          setCurationStatus(escapeHtml(d.message || '已提交待审建议'));
+          if (d.overrides && typeof d.overrides === 'object') {
+            state.communityTagOverrides = d.overrides;
+            try { localStorage.setItem('pixez_community_tag_overrides_v1', JSON.stringify(d.overrides)); } catch (_) {}
+          }
+          for (const it of items) state.submittedSuggestions[it.tag] = it.to;
+          persistSubmittedSuggestions();
+          reconcileEffectiveCorrections();
+          renderCorrectionLogList();
+          if (d.mode === 'issue_created' && d.issueUrl) {
+            setCurationStatus(
+              `${escapeHtml(d.message)} <a href="${escapeHtml(d.issueUrl)}" target="_blank" rel="noopener">查看待审单 #${escapeHtml(String(d.issueNumber || ''))} ↗</a>`
+            );
+            showToast(`已增量提交 ${d.count ?? items.length} 条新增纠错建议！`);
+          } else if (d.fallbackUrl) {
+            setCurationStatus(
+              `${escapeHtml(d.message)} <a href="${escapeHtml(d.fallbackUrl)}" target="_blank" rel="noopener">点此打开预填提交页 ↗</a>`
+            );
+            window.open(d.fallbackUrl, '_blank', 'noopener');
+          } else {
+            setCurationStatus(escapeHtml(d.message || '已提交待审建议'));
+            showToast(d.message || '已处理纠错建议');
+          }
         }
       } catch (err) {
         setCurationStatus(`提交失败: ${escapeHtml(err.message)}`, true);
@@ -9344,9 +9999,15 @@
     });
 
     $('publishCommunityOverridesBtn')?.addEventListener('click', async () => {
-      const items = collectLocalCorrectionItems();
+      reconcileEffectiveCorrections();
+      const items = collectLocalCorrectionItems({ onlyPending: true, forSuggestion: false });
       if (!items.length) {
-        showToast('请先纠错至少 1 个标签再发布');
+        const msg = Object.keys(state.communityTagOverrides || {}).length > 0
+          ? `没有新的待发布纠错（此前词条均已在全站公共词表中生效，共 ${Object.keys(state.communityTagOverrides).length} 条）`
+          : '请先纠错至少 1 个新标签再发布';
+        renderCorrectionLogList();
+        setCurationStatus(escapeHtml(msg));
+        showToast(msg, 3400);
         return;
       }
       const passcode = ($('curationPasscodeInput')?.value || '').trim();
@@ -9357,7 +10018,7 @@
       }
       const btn = $('publishCommunityOverridesBtn');
       if (btn) btn.disabled = true;
-      setCurationStatus(`正在校验口令并合并发布 ${items.length} 条纠错至全站公共词表...`);
+      setCurationStatus(`正在校验口令并增量发布 ${items.length} 条新增纠错至全站公共词表...`);
       try {
         const r = await fetch(getTagOverridesEndpoint(), {
           method: 'POST',
@@ -9383,12 +10044,19 @@
               localStorage.setItem('pixez_community_tag_overrides_v1', JSON.stringify(d.overrides));
             } catch (_) {}
           }
+          reconcileEffectiveCorrections();
           renderCorrectionLogList();
+          if (state.rawDataset) recomputeAndRender();
           const linkHtml = d.commitUrl
             ? ` <a href="${escapeHtml(d.commitUrl)}" target="_blank" rel="noopener">查看提交记录 ↗</a>`
             : '';
           setCurationStatus(`${escapeHtml(d.message || '发布成功')}${linkHtml}`);
-          showToast(`已发布 ${d.applied || items.length} 条至全站公共词表！`);
+          const appliedCnt = d.applied !== undefined ? Number(d.applied) : items.length;
+          showToast(
+            appliedCnt > 0
+              ? `本次成功增量发布 ${appliedCnt} 条全站纠错（已生效记录已自动归档）！`
+              : (d.message || '当前纠错已在全站词表中生效')
+          );
         }
       } catch (err) {
         setCurationStatus(`发布失败: ${escapeHtml(err.message)}`, true);
@@ -9636,6 +10304,7 @@
   initQuickJumpRail();
   initEvents();
   renderRecentSearches();
+  reconcileEffectiveCorrections();
   refreshCorrectionBadge();
   syncCommunityTagOverrides(false);
   checkAuthStatus();

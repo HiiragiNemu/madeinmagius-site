@@ -95,6 +95,13 @@ function sanitizeNote(raw, maxLen = 120) {
   return String(raw || '').replace(/[\r\n\t\x00-\x1F]+/g, ' ').trim().slice(0, maxLen);
 }
 
+function extractOverrideCategory(entry) {
+  if (!entry) return '';
+  if (typeof entry === 'string') return entry.trim();
+  if (typeof entry === 'object' && entry.to) return String(entry.to).trim();
+  return '';
+}
+
 function validateItems(rawItems, maxItems, allowDelete = false) {
   if (!Array.isArray(rawItems) || rawItems.length === 0) return [];
   const out = [];
@@ -210,9 +217,31 @@ export async function onRequestPost(context) {
   const token = context.env?.TAG_CURATION_GITHUB_TOKEN || context.env?.GITHUB_RELEASES_TOKEN || '';
 
   if (action === 'suggest') {
-    const items = validateItems(payload?.items, 50, false);
-    if (!items.length) {
+    const rawValidated = validateItems(payload?.items, 100, false);
+    if (!rawValidated.length) {
       return jsonRes({ error: true, message: '请至少选择 1 条有效的分类纠错记录再提交' }, 400);
+    }
+    const { doc: liveDoc } = await loadLiveOverrides(context);
+    const liveOverrides = liveDoc && typeof liveDoc.overrides === 'object' && liveDoc.overrides ? liveDoc.overrides : {};
+    let unchanged = 0;
+    const items = [];
+    for (const it of rawValidated) {
+      if (extractOverrideCategory(liveOverrides[it.tag]) === it.to) {
+        unchanged += 1;
+      } else {
+        items.push(it);
+        if (items.length >= 50) break;
+      }
+    }
+    if (!items.length) {
+      return jsonRes({
+        ok: true,
+        mode: 'already_effective',
+        count: 0,
+        unchanged,
+        overrides: liveOverrides,
+        message: `所选 ${unchanged} 条分类纠错均已在全站公共词表中生效，无需重复提交（全站共 ${Object.keys(liveOverrides).length} 条）。`,
+      });
     }
     const submitter = sanitizeNote(payload?.submitter, 32);
     const comment = sanitizeNote(payload?.comment, 260);
@@ -221,6 +250,7 @@ export async function onRequestPost(context) {
     const body = buildSuggestIssueBody(items, submitter, comment);
     const fallbackUrl =
       `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body.slice(0, 3500))}`;
+    const skippedSuffix = unchanged > 0 ? `（已自动跳过 ${unchanged} 条全站已生效项）` : '';
 
     if (token) {
       try {
@@ -238,9 +268,11 @@ export async function onRequestPost(context) {
             ok: true,
             mode: 'issue_created',
             count: items.length,
+            unchanged,
+            overrides: liveOverrides,
             issueNumber: created.number,
             issueUrl: created.html_url,
-            message: `已提交 ${items.length} 条纠错建议至待审队列 (#${created.number})，审核合并后全站生效！`,
+            message: `已提交 ${items.length} 条新增纠错建议至待审队列 (#${created.number})${skippedSuffix}，审核合并后全站生效！`,
           });
         }
       } catch (_) {}
@@ -250,8 +282,10 @@ export async function onRequestPost(context) {
       ok: true,
       mode: 'prefilled_url',
       count: items.length,
+      unchanged,
+      overrides: liveOverrides,
       fallbackUrl,
-      message: `已生成 ${items.length} 条待审纠错建议单，点击确认即可在 GitHub 提交给站长审核。`,
+      message: `已生成 ${items.length} 条新增待审纠错建议单${skippedSuffix}，点击确认即可在 GitHub 提交给站长审核。`,
     });
   }
 
@@ -284,7 +318,7 @@ export async function onRequestPost(context) {
       );
     }
 
-    const items = validateItems(payload?.items, 200, true);
+    const items = validateItems(payload?.items, 300, true);
     if (!items.length) {
       return jsonRes({ error: true, message: '没有可发布的有效分类纠错条目' }, 400);
     }
@@ -312,38 +346,65 @@ export async function onRequestPost(context) {
 
     const nowIso = new Date().toISOString();
     const merged = { ...(currentDoc.overrides || {}) };
-    let applied = 0;
+    let added = 0;
+    let updated = 0;
+    let unchanged = 0;
     let removed = 0;
     for (const it of items) {
       if (it.to === null) {
         if (Object.prototype.hasOwnProperty.call(merged, it.tag)) {
           delete merged[it.tag];
           removed += 1;
+        } else {
+          unchanged += 1;
         }
       } else {
+        const existingCat = extractOverrideCategory(merged[it.tag]);
+        if (existingCat === it.to) {
+          unchanged += 1;
+          continue;
+        }
+        if (existingCat) updated += 1;
+        else added += 1;
         merged[it.tag] = {
           ...(it.from ? { from: it.from } : {}),
           to: it.to,
           ...(it.note ? { note: it.note } : {}),
           updatedAt: nowIso,
         };
-        applied += 1;
       }
     }
+    const applied = added + updated;
 
     const sortedOverrides = Object.fromEntries(
       Object.keys(merged)
         .sort((a, b) => a.localeCompare(b, 'ja'))
         .map((k) => [k, merged[k]]),
     );
+
+    if (applied === 0 && removed === 0) {
+      return jsonRes({
+        ok: true,
+        applied: 0,
+        added: 0,
+        updated: 0,
+        unchanged,
+        removed: 0,
+        totalCount: Object.keys(sortedOverrides).length,
+        updatedAt: currentDoc.updatedAt || nowIso,
+        commitUrl: null,
+        overrides: sortedOverrides,
+        message: `当前词条均已在全站公共词表中生效，无需重复发布（跳过已生效 ${unchanged} 条，全站共 ${Object.keys(sortedOverrides).length} 条）。`,
+      });
+    }
+
     const nextDoc = {
       schema: 'madeinmagius-tag-overrides/v1',
       updatedAt: nowIso,
       overrides: sortedOverrides,
     };
     const nextJson = JSON.stringify(nextDoc, null, 2) + '\n';
-    const sampleTags = items.slice(0, 4).map((x) => x.tag).join(', ');
-    const commitMsg = `chore(pixez): update community tag overrides (${applied} updated, ${removed} removed: ${sampleTags})`;
+    const commitMsg = `chore(pixez): update community tag overrides (+${added} added, ${updated} updated, ${removed} removed)`;
 
     const putBody = {
       message: commitMsg,
@@ -380,15 +441,19 @@ export async function onRequestPost(context) {
     }
 
     const putData = await putRes.json().catch(() => ({}));
+    const skippedNote = unchanged > 0 ? `，自动跳过已生效 ${unchanged} 条` : '';
     return jsonRes({
       ok: true,
       applied,
+      added,
+      updated,
+      unchanged,
       removed,
       totalCount: Object.keys(sortedOverrides).length,
       updatedAt: nowIso,
       commitUrl: putData?.commit?.html_url || null,
       overrides: sortedOverrides,
-      message: `已成功发布 ${applied} 条全站公共纠错（共 ${Object.keys(sortedOverrides).length} 条），所有网页端与 APK 用户将自动同步生效！`,
+      message: `本次新增/更新 ${applied} 条全站公共纠错（全站共 ${Object.keys(sortedOverrides).length} 条${skippedNote}），所有网页端与 APK 用户将自动同步生效！`,
     });
   }
 

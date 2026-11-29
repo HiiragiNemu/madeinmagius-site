@@ -8,14 +8,14 @@ const PUBLIC_APK_URL = 'https://madeinmagius-site.pages.dev/downloads/pixiv/andr
 const FALLBACK = Object.freeze({
   schema: 'madeinmagius-android-update/v1',
   packageName: EXPECTED_PACKAGE,
-  version: '2.2.3',
-  versionCode: 10010312,
+  version: '2.2.5',
+  versionCode: 10010314,
   minSdk: 23,
   apk_url: PUBLIC_APK_URL,
-  size: 55656108,
-  sha256: 'c31b83745026bce22724d116685a32bd809e46ef16905606ed5966d8fd77d52a',
+  size: 55711980,
+  sha256: 'a4d21a5069922a893715df4e087a5c44828ffb63562a0da278d3388e8b3d6766',
   releaseNotes:
-    'PixEz Pulse v2.2.3：新增三项 R-18 模式（快捷开关「仅采R-18」、「仅看R-18作品」、「仅看R-18词条」与分类页，对齐网页端 v4.37）；加固 5 万级大标签全量采集（稳态双路 50ms 控速、HTTP-200 隐性空页限流自检恢复、分批首败页重试、自动捕获 WebView 登录 Cookie，并修复 App API 在全年龄基准附近的提前停采）；支持限流冷却每秒实时倒计时与幽灵尾页防误触，顶部显示当前版本号 v2.2.3，访客看图页补充作品投稿时间。',
+    'PixEz Pulse v2.2.5 更新说明：\n1. 全面重构紧凑高密度 UI 布局：修复宽屏/手机端按钮与筛选开关整行拉伸浪费空白的问题，顶栏、参数栏、清洗开关与词表操作栏全面压缩为紧凑单行（宽屏）或紧凑双行（竖屏）。\n2. 新增「更多 → 检查更新」入口与启动新版本自动弹窗：除顶栏「更新」外，在侧栏/底栏「更多」菜单及「关于」页同步提供「检查更新」入口；启动应用检测到新版本时直接弹出交互式更新窗口，支持一键「立即下载更新」。\n3. 双向时间区间集合缓存引擎 + 采后实时时间切片（对齐网页端 v4.38）：全量缓存后查询任意子时间段支持 0 流量毫秒级差集秒切且不覆盖原缓存；先采子区间再采更大区间或全量时自动计算补集仅抓缺失时间段；筛选栏新增「时间切片」实时过滤。\n4. 词表纠错增量去重提交与已生效自动归档：每次「发布全站」或「提交建议」仅增量发送新增/改动词条，绝不重复提交旧记录；已在全站公共词表中生效的分类规则会自动识别并归档清零，同时支持展开查看全站已生效词表。',
 });
 
 function githubHeaders(token, accept = 'application/vnd.github+json') {

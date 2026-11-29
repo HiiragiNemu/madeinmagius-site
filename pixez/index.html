@@ -48,7 +48,7 @@
       root.style.colorScheme = (theme === 'dark' || theme === 'frost') ? 'dark' : 'light';
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=4.18" />
+  <link rel="stylesheet" href="./styles.css?v=4.19" />
   <link rel="stylesheet" href="./optics/reader-optics-v14.css?v=4.5" />
 </head>
 <body class="call-screen-host-v7">
@@ -76,7 +76,7 @@
             <span class="magi-madeinmagius-text"><span>MadeIn</span><strong>Magius</strong></span>
           </span>
         </span>
-        <span class="masthead-ver-badge" id="webVersionBadge" title="当前 PixEz Pulse 网页端运行版本">v4.37</span>
+        <span class="masthead-ver-badge" id="webVersionBadge" title="当前 PixEz Pulse 网页端运行版本">v4.38</span>
         <button class="ctrl-chip ctrl-chip--links" id="openAboutLinksBtn" type="button">我的其他工具和动态</button>
       </div>
       <div class="masthead__top-right">
@@ -240,6 +240,13 @@
           <label class="check-node"><input type="checkbox" id="hideMetaTagCheck" /><span>隐藏元标签</span></label>
           <label class="check-node" id="includePopularWrap"><input type="checkbox" id="includePopularCheck" checked /><span>含热门</span></label>
           <label class="threshold-node"><span>最低共现≥</span><input type="number" id="minCountInput" value="2" min="1" max="500" /></label>
+          <span class="threshold-node post-date-filter-node" id="viewDateSliceWrap" title="基于当前已采集样本直接做本地时间差集切片（0 流量秒算，清空即恢复全部已采作品）">
+            <span>时间切片</span>
+            <input type="date" id="viewStartDateInput" class="post-date-input" aria-label="结果筛选起始日期" />
+            <span>~</span>
+            <input type="date" id="viewEndDateInput" class="post-date-input" aria-label="结果筛选结束日期" />
+            <button class="t-btn t-btn--sm hidden" id="clearViewDateBtn" type="button" title="清除时间切片，恢复显示全部已采样本">×</button>
+          </span>
           <span class="panel-meta hidden" id="engineSourceIndicator"></span>
         </div>
       </div>
@@ -882,19 +889,23 @@
         <div class="curation-panel" id="correctionLogPanel">
           <div class="curation-panel__head">
             <div class="curation-panel__title">
-              我的分类纠错记录 (<span id="correctionLogCount">0</span> 条)
-              <span class="curation-sync-badge" id="communityOverridesBadge">全站公共词表: 加载中...</span>
+              待提交分类纠错 (<span id="correctionLogCount">0</span> 条)
+              <span class="curation-sync-badge" id="communityOverridesBadge">全站已生效词表: 加载中...</span>
             </div>
             <div class="curation-panel__btns">
-              <button class="t-btn t-btn--sm" id="syncCommunityOverridesBtn" type="button" title="立即从全站拉取最新公共纠错词表">刷新全站词表</button>
-              <button class="t-btn t-btn--sm" id="exportCorrectionsBtn" type="button" title="导出本地纠错记录为 JSON">导出JSON</button>
+              <button class="t-btn t-btn--sm" id="syncCommunityOverridesBtn" type="button" title="立即拉取全站最新词表并自动归档已生效项">刷新全站词表</button>
+              <button class="t-btn t-btn--sm" id="exportCorrectionsBtn" type="button" title="导出待提交纠错记录为 JSON">导出JSON</button>
               <button class="t-btn t-btn--sm" id="importCorrectionsBtn" type="button" title="从 JSON 导入纠错记录并合并">导入JSON</button>
               <input type="file" id="importCorrectionsFile" accept=".json,application/json" class="hidden" />
             </div>
           </div>
           <div class="correction-log-list" id="correctionLogList">
-            <div class="empty-placeholder">暂无本地分类纠错记录。点击共现排行中任意标签的分类徽标进行改类后，系统会自动记录「原分类 → 现分类」并永久保存在本地。</div>
+            <div class="empty-placeholder">暂无待提交的本地分类纠错。已在全站公共词表中生效的词条会自动归档，不再重复提交。</div>
           </div>
+          <details id="communityActiveListDetails" style="margin-top:6px;">
+            <summary id="communityActiveListSummary" style="cursor:pointer;font-size:12px;opacity:0.85;user-select:none;">查看全站已生效分类词表 (0 条)</summary>
+            <div class="correction-log-list" id="communityActiveListBox" style="margin-top:5px;max-height:150px;"></div>
+          </details>
           <div class="curation-actions-bar">
             <div class="curation-action-group">
               <input type="text" id="curationNoteInput" class="curation-input" placeholder="可选备注（例如：日语送假名动词非角色）..." maxlength="120" />
@@ -1162,6 +1173,6 @@
   <script src="./optics/reader-optics-v14.js?v=4.1"></script>
   <script src="./optics/reader-glass-cache-v12.js?v=4.1"></script>
   <script src="./optics/reader-glass-v12.js?v=4.1"></script>
-  <script src="./app.js?v=4.37"></script>
+  <script src="./app.js?v=4.38"></script>
 </body>
 </html>

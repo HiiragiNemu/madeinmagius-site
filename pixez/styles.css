@@ -3833,3 +3833,24 @@ a, a:hover, a:focus-visible {
   flex-direction: column;
   gap: 4px;
 }
+
+.post-date-filter-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.post-date-input {
+  height: 20px;
+  padding: 0 3px;
+  border: 1px solid var(--t-border);
+  background: var(--t-surface);
+  color: var(--t-text-strong);
+  font-family: var(--font-mono, Consolas, monospace);
+  font-size: 10.5px;
+  outline: none;
+}
+
+.post-date-input:focus {
+  border-color: var(--t-accent);
+}

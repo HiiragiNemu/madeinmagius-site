@@ -1,61 +1,86 @@
 {
   "schema": "madeinmagius-tag-overrides/v1",
-  "updatedAt": "2026-11-29T10:33:50.697Z",
+  "updatedAt": "2026-11-29T10:37:42.725Z",
   "overrides": {
+    "ガールフレンド(仮)": {
+      "from": "character",
+      "to": "series_ip",
+      "updatedAt": "2026-11-29T10:37:42.725Z"
+    },
+    "シーン配布(コイカツ!)": {
+      "from": "character",
+      "to": "attribute_xp",
+      "updatedAt": "2026-11-29T10:37:42.725Z"
+    },
+    "ヒロインピンチ": {
+      "from": "character",
+      "to": "series_ip",
+      "updatedAt": "2026-11-29T10:37:42.725Z"
+    },
     "脚なし": {
       "from": "character",
       "to": "attribute_xp",
-      "updatedAt": "2026-11-29T10:33:50.697Z"
+      "updatedAt": "2026-11-29T10:37:42.725Z"
     },
     "人体かばん": {
       "from": "character",
       "to": "attribute_xp",
-      "updatedAt": "2026-11-29T10:33:50.697Z"
+      "updatedAt": "2026-11-29T10:37:42.725Z"
     },
     "即堕ち2コマシリーズ": {
       "from": "series_ip",
       "to": "attribute_xp",
-      "updatedAt": "2026-11-29T10:33:50.697Z"
+      "updatedAt": "2026-11-29T10:37:42.725Z"
     },
     "足なし": {
       "from": "character",
       "to": "attribute_xp",
-      "updatedAt": "2026-11-29T10:33:50.697Z"
+      "updatedAt": "2026-11-29T10:37:42.725Z"
     },
     "乳首なし": {
       "from": "character",
       "to": "attribute_xp",
-      "updatedAt": "2026-11-29T10:33:50.697Z"
+      "updatedAt": "2026-11-29T10:37:42.725Z"
     },
     "脳みそ": {
       "from": "character",
       "to": "attribute_xp",
-      "updatedAt": "2026-11-29T10:33:50.697Z"
+      "updatedAt": "2026-11-29T10:37:42.725Z"
     },
     "箱入り娘(物理)": {
       "from": "character",
       "to": "attribute_xp",
-      "updatedAt": "2026-11-29T10:33:50.697Z"
+      "updatedAt": "2026-11-29T10:37:42.725Z"
     },
     "皮伸ばし": {
       "from": "character",
       "to": "attribute_xp",
       "updatedAt": "2026-11-26T07:55:25.593Z"
     },
+    "碧蓝航线": {
+      "from": "character",
+      "to": "series_ip",
+      "updatedAt": "2026-11-29T10:37:42.725Z"
+    },
+    "雄っぱい": {
+      "from": "character",
+      "to": "attribute_xp",
+      "updatedAt": "2026-11-29T10:37:42.725Z"
+    },
     "腕なし": {
       "from": "character",
       "to": "attribute_xp",
-      "updatedAt": "2026-11-29T10:33:50.697Z"
+      "updatedAt": "2026-11-29T10:37:42.725Z"
     },
     "孕ませ": {
       "from": "character",
       "to": "attribute_xp",
-      "updatedAt": "2026-11-29T10:33:50.697Z"
+      "updatedAt": "2026-11-29T10:37:42.725Z"
     },
     "鸣潮": {
       "from": "character",
       "to": "series_ip",
-      "updatedAt": "2026-11-29T10:33:50.697Z"
+      "updatedAt": "2026-11-29T10:37:42.725Z"
     }
   }
 }

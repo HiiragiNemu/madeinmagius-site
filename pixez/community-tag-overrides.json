@@ -1,11 +1,61 @@
 {
   "schema": "madeinmagius-tag-overrides/v1",
-  "updatedAt": "2026-11-26T07:55:25.593Z",
+  "updatedAt": "2026-11-29T10:33:50.697Z",
   "overrides": {
+    "脚なし": {
+      "from": "character",
+      "to": "attribute_xp",
+      "updatedAt": "2026-11-29T10:33:50.697Z"
+    },
+    "人体かばん": {
+      "from": "character",
+      "to": "attribute_xp",
+      "updatedAt": "2026-11-29T10:33:50.697Z"
+    },
+    "即堕ち2コマシリーズ": {
+      "from": "series_ip",
+      "to": "attribute_xp",
+      "updatedAt": "2026-11-29T10:33:50.697Z"
+    },
+    "足なし": {
+      "from": "character",
+      "to": "attribute_xp",
+      "updatedAt": "2026-11-29T10:33:50.697Z"
+    },
+    "乳首なし": {
+      "from": "character",
+      "to": "attribute_xp",
+      "updatedAt": "2026-11-29T10:33:50.697Z"
+    },
+    "脳みそ": {
+      "from": "character",
+      "to": "attribute_xp",
+      "updatedAt": "2026-11-29T10:33:50.697Z"
+    },
+    "箱入り娘(物理)": {
+      "from": "character",
+      "to": "attribute_xp",
+      "updatedAt": "2026-11-29T10:33:50.697Z"
+    },
     "皮伸ばし": {
       "from": "character",
       "to": "attribute_xp",
       "updatedAt": "2026-11-26T07:55:25.593Z"
+    },
+    "腕なし": {
+      "from": "character",
+      "to": "attribute_xp",
+      "updatedAt": "2026-11-29T10:33:50.697Z"
+    },
+    "孕ませ": {
+      "from": "character",
+      "to": "attribute_xp",
+      "updatedAt": "2026-11-29T10:33:50.697Z"
+    },
+    "鸣潮": {
+      "from": "character",
+      "to": "series_ip",
+      "updatedAt": "2026-11-29T10:33:50.697Z"
     }
   }
 }

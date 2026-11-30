@@ -12,13 +12,14 @@
 (function () {
   'use strict';
 
-  const WEB_APP_VERSION = '4.38';
+  const WEB_APP_VERSION = '4.39';
 
   const CATEGORY_META = {
     all: { label: '全部有效标签', short: '全部', colorVar: '--t-accent' },
     character: { label: '角色 / 人物', short: '角色', colorVar: '--t-cat-chr' },
     attribute_xp: { label: '服装 / 属性', short: '属性', colorVar: '--t-cat-atr' },
     r18_xp: { label: 'R-18 成人属性词条', short: 'R-18词条', colorVar: '--t-danger' },
+    r18g_xp: { label: 'R-18G 猎奇重口词条', short: 'R-18G词条', colorVar: '--t-danger' },
     series_ip: { label: '作品 / IP', short: '作品', colorVar: '--t-cat-ip' },
     meta_general: { label: '元标签 / 形式', short: '元标签', colorVar: '--t-cat-meta' },
     ai_meta: { label: 'AI 生成', short: 'AI', colorVar: '--t-cat-meta' },
@@ -1028,6 +1029,36 @@
     return false;
   }
 
+  // Dedicated R-18G (Guro / Gore / Extreme Violence) Tag Detector — operates 100% locally in 0ms without re-sampling!
+  const GURO_TAG_JP_RE =
+    /(^r-?18g$|グロ|リョナ|欠損|四肢欠損|部位欠損|単眼化|斬首|断頭|首切り|生首|ギロチン|内臓|臓物|腹裂き|割腹|解剖|解体|人体改造|肉塊|達磨|串刺し|磔|火刑|絞首|窒息|溺死|圧死|焼死|凍死|死体|^屍$|死姦|ネクロフィリア|食人|カニバリズム|丸呑み|丸呑|消化|溶解|血まみれ|大出血|吐血|拷問|処刑|虐殺|惨殺|切断|去勢|局部切断|目抉り|脳姦|蟲姦|寄生|スカトロ|脱糞|食糞)/i;
+
+  const GURO_TAG_EN_RE =
+    /\b(r-?18g|guro|gore|snuff|decapitat\w*|headless|severed_\w+|dismember\w*|amputee|amputat\w*|quadruple_amputee|triple_amputee|double_amputee|eviscerat\w*|intestines|internal_organs|organ_prolapse|disembowel\w*|impale\w*|crucifixion|hanging|strangulat\w*|asphyxiat\w*|suffocat\w*|drowning|corpse|dead_body|necrophilia|cannibalism|vore|hard_vore|digestion|torture|execution|guillotine|flaying|castration|enucleation|eye_penetration|brain_fuck|scat|coprophagia)\b/i;
+
+  const GURO_TAG_ZH_RE =
+    /(猎奇|血腥|断肢|残肢|人彘|斩首|断头|开膛|破腹|内脏|肠子|解剖|人体改造|穿刺|绞刑|窒息|尸体|奸尸|食人|同类相食|丸吞|消化|拷问|酷刑|处决|虐杀|去势|排泄|粪)/;
+
+  function isR18GEntryTag(tag, tr, dbTag, cat, r18gHits, totHits, poolR18GRatio, hideMetaR18) {
+    const clean = String(tag || '').trim();
+    if (!clean) return false;
+    if (cat === 'character' || cat === 'series_ip' || cat === 'bookmark_milestone' || cat === 'ai_meta') {
+      return false;
+    }
+    if (/^r-?18g$/i.test(clean)) return !hideMetaR18;
+    if (/^r-?18$/i.test(clean)) return false;
+    if (cat === 'meta_general') return false;
+    if (GURO_TAG_JP_RE.test(clean)) return true;
+    const dbStr = String(dbTag || '').trim();
+    if (dbStr && (GURO_TAG_EN_RE.test(dbStr) || GURO_TAG_EN_RE.test(dbStr.replace(/_/g, ' ')))) return true;
+    const trStr = String(tr || '').trim();
+    if (trStr && (GURO_TAG_ZH_RE.test(trStr) || GURO_TAG_EN_RE.test(trStr) || GURO_TAG_JP_RE.test(trStr))) return true;
+    if (poolR18GRatio > 0 && poolR18GRatio <= 0.80 && totHits >= 2 && (r18gHits / totHits) >= 0.65) {
+      return true;
+    }
+    return false;
+  }
+
   function getCommunityOverrideCat(tag) {
     const clean = String(tag || '').trim();
     if (!clean) return '';
@@ -1319,6 +1350,8 @@
   // - Reusable L2-cache Int32Array accumulators -> >95% RAM reduction & zero main-thread freeze
   const CoOccurrenceEngine = (() => {
     const isR18TagName = (t) => /^r-?18g?$/i.test(String(t || '').trim());
+    const isR18GTagName = (t) => /^r-?18g$/i.test(String(t || '').trim());
+    const CORE_WORK_GURO_RE = /^(r-?18g|guro|gore|snuff|decapitation|dismemberment|evisceration|amputee|cannibalism|necrophilia|torture|グロ|リョナ|欠損|四肢欠損|斬首|断頭|内臓|臓物|死姦|人体改造|串刺し|解体)$/i;
     const parseYmdInt = (str) => {
       if (!str || str.length < 10) return 0;
       const y = (str.charCodeAt(0) - 48) * 1000 + (str.charCodeAt(1) - 48) * 100 + (str.charCodeAt(2) - 48) * 10 + (str.charCodeAt(3) - 48);
@@ -1351,6 +1384,7 @@
         if (!ds) return { seq: cfg.seq, rows: [] };
         const {
           seq, workerIdx, workerTotal, excludeAi, excludeR18, onlyR18,
+          excludeR18G, onlyR18GWorks, splitR18G,
           minDayInt, maxDayInt,
           lockedTagIds, minCount, primaryTagId,
           tagVisibleMask, tagThirdAllowedMask, tagLockedMask
@@ -1367,7 +1401,9 @@
           const fl = workFlags[i];
           if (excludeAi && (fl & 1)) continue;
           if (excludeR18 && (fl & 2)) continue;
-          if (onlyR18 && !(fl & 2)) continue;
+          if (excludeR18G && (fl & 4)) continue;
+          if (onlyR18GWorks && !(fl & 4)) continue;
+          if (onlyR18 && (!(fl & 2) || (splitR18G && (fl & 4)))) continue;
           if (minDayInt > 0 || maxDayInt > 0) {
             const di = workDayInts ? workDayInts[i] : 0;
             if (di > 0) {
@@ -1569,7 +1605,8 @@
     let syncScratch = { coCounts: null, touched: null, authorStamp: null, stampEpoch: 1 };
     function runShardSync(idx, cfg) {
       const {
-        excludeAi, excludeR18, onlyR18, minDayInt, maxDayInt, lockedTagIds, minCount, primaryTagId,
+        excludeAi, excludeR18, onlyR18, excludeR18G, onlyR18GWorks, splitR18G,
+        minDayInt, maxDayInt, lockedTagIds, minCount, primaryTagId,
         tagVisibleMask, tagThirdAllowedMask, tagLockedMask
       } = cfg;
       const { N, U, M, workFlags, workDayInts, workBookmarks, workAuthorIds, workTagOffsets, flatTagIds } = idx;
@@ -1590,7 +1627,9 @@
         const fl = workFlags[i];
         if (excludeAi && (fl & 1)) continue;
         if (excludeR18 && (fl & 2)) continue;
-        if (onlyR18 && !(fl & 2)) continue;
+        if (excludeR18G && (fl & 4)) continue;
+        if (onlyR18GWorks && !(fl & 4)) continue;
+        if (onlyR18 && (!(fl & 2) || (splitR18G && (fl & 4)))) continue;
         if (minDayInt > 0 || maxDayInt > 0) {
           const di = workDayInts ? workDayInts[i] : 0;
           if (di > 0) {
@@ -1816,7 +1855,9 @@
         }
         let fl = 0;
         if (w.isAi) fl |= 1;
-        let isR18 = Number(w.xRestrict || 0) > 0;
+        const xr = Number(w.xRestrict || 0);
+        let isR18 = xr > 0;
+        let isR18G = xr === 2;
         workDayInts[i] = parseYmdInt(String(w.createDate || ''));
         workBookmarks[i] = Number(w.bookmarkCount ?? w.totalBookmarks ?? 0) || 0;
 
@@ -1833,12 +1874,15 @@
         }
 
         const tags = w.tags;
+        let sawCoreGuro = false;
         if (Array.isArray(tags) && tags.length > 0) {
           workEpoch++;
           for (let ti = 0; ti < tags.length; ti++) {
             const raw = tags[ti];
             if (!raw) continue;
             if (!isR18 && isR18TagName(raw)) isR18 = true;
+            if (!isR18G && isR18GTagName(raw)) isR18G = true;
+            if (!sawCoreGuro && CORE_WORK_GURO_RE.test(String(raw).trim())) sawCoreGuro = true;
             let tid = tagToId.get(raw);
             if (tid === undefined) {
               tid = tagTable.length;
@@ -1852,7 +1896,10 @@
             }
           }
         }
+        if (!isR18G && isR18 && xr !== 1 && sawCoreGuro) isR18G = true;
+        if (isR18G) isR18 = true;
         if (isR18) fl |= 2;
+        if (isR18G) fl |= 4;
         workFlags[i] = fl;
       }
       workTagOffsets[N] = flatTmp.length;
@@ -1879,16 +1926,21 @@
       const U = tagTable.length;
       const tagPoolTotal = new Int32Array(U);
       const tagPoolR18 = new Int32Array(U);
+      const tagPoolR18G = new Int32Array(U);
       let poolR18Works = 0;
+      let poolR18GWorks = 0;
       for (let i = 0; i < N; i++) {
         const isW18 = (workFlags[i] & 2) !== 0;
+        const isW18G = (workFlags[i] & 4) !== 0;
         if (isW18) poolR18Works++;
+        if (isW18G) poolR18GWorks++;
         const s = workTagOffsets[i];
         const e = workTagOffsets[i + 1];
         for (let p = s; p < e; p++) {
           const tid = flatTagIds[p];
           tagPoolTotal[tid]++;
           if (isW18) tagPoolR18[tid]++;
+          if (isW18G) tagPoolR18G[tid]++;
         }
       }
 
@@ -1902,8 +1954,10 @@
         tagTable,
         primaryTagId,
         poolR18Works,
+        poolR18GWorks,
         tagPoolTotal,
         tagPoolR18,
+        tagPoolR18G,
         workFlags,
         workDayInts,
         workBookmarks,
@@ -2008,6 +2062,9 @@
               excludeAi: cfg.excludeAi,
               excludeR18: cfg.excludeR18,
               onlyR18: cfg.onlyR18,
+              excludeR18G: Boolean(cfg.excludeR18G),
+              onlyR18GWorks: Boolean(cfg.onlyR18GWorks),
+              splitR18G: Boolean(cfg.splitR18G),
               minDayInt: cfg.minDayInt || 0,
               maxDayInt: cfg.maxDayInt || 0,
               lockedTagIds: cfg.lockedTagIds,
@@ -2051,10 +2108,26 @@
     const hideBookmarkTags = $('hideBookmarkTagCheck').checked;
     const hideAiTags = $('hideAiTagCheck').checked;
     const excludeR18Works = Boolean($('excludeR18WorksCheck')?.checked);
-    const onlyR18Works = Boolean($('onlyR18WorksCheck')?.checked) && !excludeR18Works;
+    const splitR18G = Boolean($('splitR18GCheck')?.checked);
+    const excludeR18G = Boolean($('excludeR18GCheck')?.checked);
+    const onlyR18GWorks = Boolean($('onlyR18GWorksCheck')?.checked) && !excludeR18Works && !excludeR18G;
+    const onlyR18Works = Boolean($('onlyR18WorksCheck')?.checked) && !excludeR18Works && !onlyR18GWorks;
+    const onlyR18GTags = Boolean($('onlyR18GTagsCheck')?.checked) && !excludeR18G;
     const onlyR18Tags = Boolean($('onlyR18TagsCheck')?.checked);
     const hideR18Tags = Boolean($('hideR18TagCheck')?.checked);
     const hideMetaTags = $('hideMetaTagCheck').checked;
+
+    const showR18GTab = splitR18G || onlyR18GTags || onlyR18GWorks;
+    if ($('catTabR18GXp')) {
+      $('catTabR18GXp').classList.toggle('hidden', !showR18GTab);
+    }
+    if (!showR18GTab && state.activeCategoryScope === 'r18g_xp') {
+      state.activeCategoryScope = 'r18_xp';
+      document.querySelectorAll('#categoryScopeTabs .cat-tab').forEach((b) => {
+        b.classList.toggle('active', b.dataset.catScope === state.activeCategoryScope);
+      });
+    }
+
     const rawViewStart = String($('viewStartDateInput')?.value || '').trim();
     const rawViewEnd = String($('viewEndDateInput')?.value || '').trim();
     let minDayInt = CoOccurrenceEngine.parseYmdInt(rawViewStart);
@@ -2074,8 +2147,9 @@
 
     // Build / reuse flat integer index (0ms on checkbox/tab/sort changes!)
     const idx = CoOccurrenceEngine.buildIndex(ds, normPrimary);
-    const { N, U, tagTable, tagToId, primaryTagId, poolR18Works, tagPoolTotal, tagPoolR18, workFlags, workDayInts, workTagOffsets, flatTagIds } = idx;
+    const { N, U, tagTable, tagToId, primaryTagId, poolR18Works, poolR18GWorks, tagPoolTotal, tagPoolR18, tagPoolR18G, workFlags, workDayInts, workTagOffsets, flatTagIds } = idx;
     const poolR18Ratio = N > 0 ? poolR18Works / N : 0;
+    const poolR18GRatio = N > 0 ? (poolR18GWorks || 0) / N : 0;
 
     // Resolve lockedSubTags -> lockedTagIds & filter activeWorks synchronously so Gallery/Inspector are immediately current
     const lockedIdsArr = [];
@@ -2098,7 +2172,9 @@
         const fl = workFlags[i];
         if (excludeAiWorks && (fl & 1)) continue;
         if (excludeR18Works && (fl & 2)) continue;
-        if (onlyR18Works && !(fl & 2)) continue;
+        if (excludeR18G && (fl & 4)) continue;
+        if (onlyR18GWorks && !(fl & 4)) continue;
+        if (onlyR18Works && (!(fl & 2) || (splitR18G && (fl & 4)))) continue;
         if (minDayInt > 0 || maxDayInt > 0) {
           const di = workDayInts ? workDayInts[i] : 0;
           if (di > 0) {
@@ -2134,6 +2210,7 @@
     const tagCats = new Array(U);
     const tagTrans = new Array(U);
     const tagIsR18Entry = new Uint8Array(U);
+    const tagIsR18GEntry = new Uint8Array(U);
     const tagVisibleMask = new Uint8Array(U);
     const tagThirdAllowedMask = new Uint8Array(U);
     const tagLockedMask = new Uint8Array(U);
@@ -2145,17 +2222,31 @@
       const cat = classifyTagClient(tag, tr);
       tagCats[u] = cat;
       const dbEntry = state.danbooruCache[tag] || (ds.danbooruMap && ds.danbooruMap[tag]) || null;
-      const isR18Ent = isR18EntryTag(
+      const trOrAlias = tr || (dbEntry && dbEntry.zhAlias) || '';
+      const dbName = dbEntry ? dbEntry.danbooruTag : '';
+      const isGuroEnt = isR18GEntryTag(
         tag,
-        tr || (dbEntry && dbEntry.zhAlias) || '',
-        dbEntry ? dbEntry.danbooruTag : '',
+        trOrAlias,
+        dbName,
+        cat,
+        tagPoolR18G ? tagPoolR18G[u] : 0,
+        tagPoolTotal[u],
+        poolR18GRatio,
+        hideR18Tags
+      );
+      const rawR18Ent = isGuroEnt || isR18EntryTag(
+        tag,
+        trOrAlias,
+        dbName,
         cat,
         tagPoolR18[u],
         tagPoolTotal[u],
         poolR18Ratio,
         hideR18Tags
       );
+      const isR18Ent = splitR18G ? (rawR18Ent && !isGuroEnt) : rawR18Ent;
       if (isR18Ent) tagIsR18Entry[u] = 1;
+      if (isGuroEnt) tagIsR18GEntry[u] = 1;
       const isLocked = state.lockedSubTags.has(tag);
       if (isLocked) tagLockedMask[u] = 1;
 
@@ -2165,6 +2256,8 @@
         else if (hideAiTags && cat === 'ai_meta') vis = 0;
         else if (hideR18Tags && isR18TagName(tag)) vis = 0;
         else if (hideMetaTags && (cat === 'meta_general' || cat === 'ai_meta')) vis = 0;
+        else if (excludeR18G && isGuroEnt) vis = 0;
+        else if (onlyR18GTags && !isGuroEnt) vis = 0;
         else if (onlyR18Tags && !isR18Ent) vis = 0;
       }
       tagVisibleMask[u] = vis;
@@ -2174,6 +2267,8 @@
       else if (hideBookmarkTags && cat === 'bookmark_milestone') thirdOk = 0;
       else if (hideAiTags && cat === 'ai_meta') thirdOk = 0;
       else if (hideR18Tags && isR18TagName(tag)) thirdOk = 0;
+      else if (excludeR18G && isGuroEnt) thirdOk = 0;
+      else if ((onlyR18GTags || activeScope === 'r18g_xp') && !isGuroEnt) thirdOk = 0;
       else if ((onlyR18Tags || activeScope === 'r18_xp') && !isR18Ent) thirdOk = 0;
       tagThirdAllowedMask[u] = thirdOk;
     }
@@ -2186,6 +2281,7 @@
         character: 0,
         attribute_xp: 0,
         r18_xp: 0,
+        r18g_xp: 0,
         series_ip: 0,
         meta_general: 0,
         bookmark_milestone: 0
@@ -2199,6 +2295,7 @@
         const cat = tagCats[u];
         const isLocked = tagLockedMask[u] === 1;
         const isR18Ent = tagIsR18Entry[u] === 1;
+        const isR18GEnt = tagIsR18GEntry[u] === 1;
         const dbInfo = state.danbooruCache[tag] || (ds.danbooruMap && ds.danbooruMap[tag]) || null;
         const thirdTags = new Array(r.tIds.length);
         for (let k = 0; k < r.tIds.length; k++) {
@@ -2211,6 +2308,7 @@
           danbooruTag: dbInfo ? dbInfo.danbooruTag : null,
           category: cat,
           isR18Entry: isR18Ent,
+          isR18GEntry: isR18GEnt,
           isPinnedLocked: isLocked,
           count: r.count,
           percentage: totalWorks > 0 ? Number(((r.count / totalWorks) * 100).toFixed(1)) : 0,
@@ -2222,6 +2320,7 @@
 
         categoryCounts.all++;
         if (isR18Ent) categoryCounts.r18_xp++;
+        if (isR18GEnt) categoryCounts.r18g_xp++;
         if (categoryCounts[cat] !== undefined) categoryCounts[cat]++;
         else if (cat === 'ai_meta') categoryCounts.meta_general++;
       }
@@ -2234,6 +2333,7 @@
       $('catCountCharacter').textContent = categoryCounts.character;
       $('catCountAttribute').textContent = categoryCounts.attribute_xp;
       if ($('catCountR18Xp')) $('catCountR18Xp').textContent = categoryCounts.r18_xp;
+      if ($('catCountR18GXp')) $('catCountR18GXp').textContent = categoryCounts.r18g_xp;
       $('catCountSeries').textContent = categoryCounts.series_ip;
       $('catCountMeta').textContent = categoryCounts.meta_general;
       $('catCountBookmark').textContent = categoryCounts.bookmark_milestone;
@@ -2244,6 +2344,9 @@
           if (r.isPinnedLocked) return true;
           if (activeScope === 'r18_xp') {
             return Boolean(r.isR18Entry);
+          }
+          if (activeScope === 'r18g_xp') {
+            return Boolean(r.isR18GEntry);
           }
           if (activeScope === 'meta_general') {
             return r.category === 'meta_general' || r.category === 'ai_meta';
@@ -2299,6 +2402,9 @@
       excludeAi: excludeAiWorks,
       excludeR18: excludeR18Works,
       onlyR18: onlyR18Works,
+      excludeR18G,
+      onlyR18GWorks,
+      splitR18G,
       minDayInt,
       maxDayInt,
       lockedTagIds,
@@ -3897,11 +4003,13 @@
       const thumbStrip = $('viewerThumbStrip');
       const pages = json.pages || [];
       if (pages.length > 1) {
+        thumbStrip.classList.remove('hidden');
         thumbStrip.innerHTML = pages
           .map(
             (p, idx) => `
-            <div class="viewer-thumb-item clean-optical-media ${idx === 0 ? 'active' : ''}" data-page-idx="${idx}">
-              <img class="clean-optical-media" src="${proxyImg(p.square_medium || p.thumb || p.medium || p.large || p.regular || p.original)}" alt="P${idx + 1}" />
+            <div class="viewer-thumb-item clean-optical-media ${idx === 0 ? 'active' : ''}" data-page-idx="${idx}" title="第 ${idx + 1} / ${pages.length} 页">
+              <img class="clean-optical-media" loading="lazy" src="${proxyImg(p.square_medium || p.thumb || p.medium || p.large || p.regular || p.original)}" alt="P${idx + 1}" />
+              <span class="viewer-thumb-item__idx">${idx + 1}</span>
             </div>
           `
           )
@@ -3914,6 +4022,7 @@
         });
       } else {
         thumbStrip.innerHTML = '';
+        thumbStrip.classList.add('hidden');
       }
 
       if (json.source === 'pixiv' && json.illustType === 2) {
@@ -3948,11 +4057,19 @@
 
     const total = pages.length || 1;
     $('viewerPageIndicator').textContent = `${state.viewer.pageIndex + 1} / ${total}`;
+    if ($('viewerPrevPageBtn')) $('viewerPrevPageBtn').disabled = total <= 1;
+    if ($('viewerNextPageBtn')) $('viewerNextPageBtn').disabled = total <= 1;
     $('viewerQualityToggleBtn').textContent = state.viewer.useOriginal ? '当前: 原图' : '切换原图';
 
+    let activeThumbEl = null;
     document.querySelectorAll('#viewerThumbStrip .viewer-thumb-item').forEach((el, idx) => {
-      el.classList.toggle('active', idx === state.viewer.pageIndex);
+      const isAct = idx === state.viewer.pageIndex;
+      el.classList.toggle('active', isAct);
+      if (isAct) activeThumbEl = el;
     });
+    if (activeThumbEl && typeof activeThumbEl.scrollIntoView === 'function') {
+      activeThumbEl.scrollIntoView({ block: 'nearest' });
+    }
 
     const regUrl = page.large || page.regular || page.medium || page.original || ill.regularUrl || ill.thumbUrl || '';
     const origUrl = page.original || regUrl;
@@ -9549,19 +9666,60 @@
         hidePreflightBanner();
       });
     }
+    $('toggleMoreFiltersBtn')?.addEventListener('click', () => {
+      const row = $('moreFiltersRow');
+      const btn = $('toggleMoreFiltersBtn');
+      if (!row || !btn) return;
+      const isHidden = row.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+      btn.textContent = isHidden ? '更多设置 ▼' : '收起设置 ▲';
+    });
     $('onlyR18WorksCheck')?.addEventListener('change', (e) => {
-      if (e.target.checked && $('excludeR18WorksCheck')) {
-        $('excludeR18WorksCheck').checked = false;
+      if (e.target.checked) {
+        if ($('excludeR18WorksCheck')) $('excludeR18WorksCheck').checked = false;
+        if ($('onlyR18GWorksCheck')) $('onlyR18GWorksCheck').checked = false;
       }
       recomputeAndRender();
     });
     $('excludeR18WorksCheck')?.addEventListener('change', (e) => {
-      if (e.target.checked && $('onlyR18WorksCheck')) {
-        $('onlyR18WorksCheck').checked = false;
+      if (e.target.checked) {
+        if ($('onlyR18WorksCheck')) $('onlyR18WorksCheck').checked = false;
+        if ($('onlyR18GWorksCheck')) $('onlyR18GWorksCheck').checked = false;
       }
       recomputeAndRender();
     });
-    ['hideBookmarkTagCheck', 'excludeAiWorksCheck', 'hideAiTagCheck', 'onlyR18TagsCheck', 'hideR18TagCheck', 'hideMetaTagCheck', 'minCountInput', 'tableSortSelect', 'viewStartDateInput', 'viewEndDateInput'].forEach((id) => {
+    $('splitR18GCheck')?.addEventListener('change', () => {
+      recomputeAndRender();
+    });
+    $('excludeR18GCheck')?.addEventListener('change', (e) => {
+      if (e.target.checked) {
+        if ($('onlyR18GWorksCheck')) $('onlyR18GWorksCheck').checked = false;
+        if ($('onlyR18GTagsCheck')) $('onlyR18GTagsCheck').checked = false;
+      }
+      recomputeAndRender();
+    });
+    $('onlyR18GWorksCheck')?.addEventListener('change', (e) => {
+      if (e.target.checked) {
+        if ($('excludeR18WorksCheck')) $('excludeR18WorksCheck').checked = false;
+        if ($('excludeR18GCheck')) $('excludeR18GCheck').checked = false;
+        if ($('onlyR18WorksCheck')) $('onlyR18WorksCheck').checked = false;
+      }
+      recomputeAndRender();
+    });
+    $('onlyR18GTagsCheck')?.addEventListener('change', (e) => {
+      if (e.target.checked) {
+        if ($('excludeR18GCheck')) $('excludeR18GCheck').checked = false;
+        if ($('onlyR18TagsCheck')) $('onlyR18TagsCheck').checked = false;
+      }
+      recomputeAndRender();
+    });
+    $('onlyR18TagsCheck')?.addEventListener('change', (e) => {
+      if (e.target.checked && $('onlyR18GTagsCheck')) {
+        $('onlyR18GTagsCheck').checked = false;
+      }
+      recomputeAndRender();
+    });
+    ['hideBookmarkTagCheck', 'excludeAiWorksCheck', 'hideAiTagCheck', 'hideR18TagCheck', 'hideMetaTagCheck', 'minCountInput', 'tableSortSelect', 'viewStartDateInput', 'viewEndDateInput'].forEach((id) => {
       if ($(id)) $(id).addEventListener('change', recomputeAndRender);
     });
     $('clearViewDateBtn')?.addEventListener('click', () => {
@@ -9624,6 +9782,25 @@
       const total = (state.viewer.illust.pages || []).length || 1;
       state.viewer.pageIndex = (state.viewer.pageIndex + 1) % total;
       updateViewerPage();
+    });
+    window.addEventListener('keydown', (e) => {
+      const m = $('illustViewerModal');
+      if (!m || m.classList.contains('hidden') || !state.viewer.illust) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const total = (state.viewer.illust.pages || []).length || 1;
+      if (total > 1 && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        state.viewer.pageIndex = (state.viewer.pageIndex - 1 + total) % total;
+        updateViewerPage();
+      } else if (total > 1 && e.key === 'ArrowRight') {
+        e.preventDefault();
+        state.viewer.pageIndex = (state.viewer.pageIndex + 1) % total;
+        updateViewerPage();
+      } else if (e.key === 'Escape') {
+        stopUgoiraTimer();
+        m.classList.add('hidden');
+      }
     });
     $('viewerQualityToggleBtn').addEventListener('click', () => {
       state.viewer.useOriginal = !state.viewer.useOriginal;

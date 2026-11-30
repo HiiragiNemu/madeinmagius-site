@@ -48,7 +48,7 @@
       root.style.colorScheme = (theme === 'dark' || theme === 'frost') ? 'dark' : 'light';
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=4.19" />
+  <link rel="stylesheet" href="./styles.css?v=4.20" />
   <link rel="stylesheet" href="./optics/reader-optics-v14.css?v=4.5" />
 </head>
 <body class="call-screen-host-v7">
@@ -76,7 +76,7 @@
             <span class="magi-madeinmagius-text"><span>MadeIn</span><strong>Magius</strong></span>
           </span>
         </span>
-        <span class="masthead-ver-badge" id="webVersionBadge" title="当前 PixEz Pulse 网页端运行版本">v4.38</span>
+        <span class="masthead-ver-badge" id="webVersionBadge" title="当前 PixEz Pulse 网页端运行版本">v4.39</span>
         <button class="ctrl-chip ctrl-chip--links" id="openAboutLinksBtn" type="button">我的其他工具和动态</button>
       </div>
       <div class="masthead__top-right">
@@ -227,19 +227,16 @@
           </div>
         </div>
 
-        <!-- Row 3: Compact Filter Switches -->
+        <!-- Row 3: Compact Filter Switches + Collapsible <=2-Row More Settings (with R-18G Split / Exclude / Rank) -->
         <div class="filter-switches-row" id="filterSwitchesRow">
           <label class="check-node check-node--r18" title="采样时仅抓取 R-18 / R-18G 作品（与上方「范围=仅R-18」双向同步，采集速度提升约 4 倍）"><input type="checkbox" id="crawlOnlyR18Check" /><span>仅采R-18</span></label>
-          <label class="check-node check-node--r18" title="在已采集样本中仅统计与展示 R-18 / R-18G 作品（0 流量秒切，全量采集后可随时切换）"><input type="checkbox" id="onlyR18WorksCheck" /><span>仅看R-18作品</span></label>
-          <label class="check-node check-node--r18" title="排行榜、伴生标签与拓扑图仅保留 R-18 成人属性/XP 词条（自动过滤角色、IP 与日常全年龄词条）"><input type="checkbox" id="onlyR18TagsCheck" /><span>仅看R-18词条</span></label>
+          <label class="check-node check-node--r18" title="在已采集样本中仅统计与展示 R-18 作品（默认含 R-18G；开启「更多设置 → 拆分R-18G」后仅显示纯普通 R-18）"><input type="checkbox" id="onlyR18WorksCheck" /><span>仅看R-18作品</span></label>
+          <label class="check-node check-node--r18" title="排行榜、伴生标签与拓扑图仅保留 R-18 成人属性词条（开启「拆分R-18G」后自动排除猎奇词条）"><input type="checkbox" id="onlyR18TagsCheck" /><span>仅看R-18词条</span></label>
           <label class="check-node" title="不计入 R-18 / R-18G 作品（画廊与共现统计仅计算全年龄作品）"><input type="checkbox" id="excludeR18WorksCheck" /><span>剔除R-18作品</span></label>
           <label class="check-node" title="保留 R-18 作品参与角色/属性共现计算，仅在排行榜与拓扑图中隐藏 R-18 / R-18G 元标签"><input type="checkbox" id="hideR18TagCheck" /><span>隐藏R-18标签</span></label>
           <label class="check-node"><input type="checkbox" id="hideBookmarkTagCheck" checked /><span>隐藏*users入り</span></label>
           <label class="check-node"><input type="checkbox" id="excludeAiWorksCheck" /><span>剔除AI作品</span></label>
           <label class="check-node"><input type="checkbox" id="hideAiTagCheck" /><span>隐藏AI标签</span></label>
-          <label class="check-node"><input type="checkbox" id="hideMetaTagCheck" /><span>隐藏元标签</span></label>
-          <label class="check-node" id="includePopularWrap"><input type="checkbox" id="includePopularCheck" checked /><span>含热门</span></label>
-          <label class="threshold-node"><span>最低共现≥</span><input type="number" id="minCountInput" value="2" min="1" max="500" /></label>
           <span class="threshold-node post-date-filter-node" id="viewDateSliceWrap" title="基于当前已采集样本直接做本地时间差集切片（0 流量秒算，清空即恢复全部已采作品）">
             <span>时间切片</span>
             <input type="date" id="viewStartDateInput" class="post-date-input" aria-label="结果筛选起始日期" />
@@ -247,7 +244,17 @@
             <input type="date" id="viewEndDateInput" class="post-date-input" aria-label="结果筛选结束日期" />
             <button class="t-btn t-btn--sm hidden" id="clearViewDateBtn" type="button" title="清除时间切片，恢复显示全部已采样本">×</button>
           </span>
+          <button class="t-btn t-btn--sm" id="toggleMoreFiltersBtn" type="button" aria-expanded="false" title="展开/收起 R-18G 拆分剔除与高级阈值设置">更多设置 ▼</button>
           <span class="panel-meta hidden" id="engineSourceIndicator"></span>
+        </div>
+        <div class="filter-switches-row filter-switches-row--more hidden" id="moreFiltersRow">
+          <label class="check-node check-node--r18" title="将 R-18G 从普通 R-18 中拆出（基于已采样本 0 流量秒算：普通 R-18 排除猎奇，并显示独立「R-18G词条」分类页）"><input type="checkbox" id="splitR18GCheck" /><span>拆分R-18G</span></label>
+          <label class="check-node" title="在已采集样本中一键剔除 R-18G 猎奇作品并隐藏 R-18G 词条（保留普通 R-18，0 流量无需重采）"><input type="checkbox" id="excludeR18GCheck" /><span>剔除R-18G</span></label>
+          <label class="check-node check-node--r18" title="在已采集样本中仅筛选并统计 R-18G 作品（0 流量本地直接计算，无需重新采样）"><input type="checkbox" id="onlyR18GWorksCheck" /><span>仅看R-18G作品</span></label>
+          <label class="check-node check-node--r18" title="在已采集样本中单独排列 R-18G 猎奇词条（0 流量本地直接计算，无需重新采样）"><input type="checkbox" id="onlyR18GTagsCheck" /><span>仅看R-18G词条</span></label>
+          <label class="check-node"><input type="checkbox" id="hideMetaTagCheck" /><span>隐藏元标签</span></label>
+          <label class="check-node" id="includePopularWrap"><input type="checkbox" id="includePopularCheck" checked /><span>含热门</span></label>
+          <label class="threshold-node"><span>最低共现≥</span><input type="number" id="minCountInput" value="2" min="1" max="500" /></label>
         </div>
       </div>
 
@@ -339,8 +346,11 @@
             <button class="cat-tab" data-cat-scope="attribute_xp" type="button">
               <span>属性</span><strong class="cat-tab__count" id="catCountAttribute">0</strong>
             </button>
-            <button class="cat-tab cat-tab--r18" data-cat-scope="r18_xp" type="button" title="仅显示 R-18 成人属性/XP 词条（过滤角色、IP 与日常全年龄词条）">
+            <button class="cat-tab cat-tab--r18" data-cat-scope="r18_xp" type="button" title="仅显示 R-18 成人属性/XP 词条（开启拆分R-18G后自动排除猎奇词条）">
               <span>R-18词条</span><strong class="cat-tab__count" id="catCountR18Xp">0</strong>
+            </button>
+            <button class="cat-tab cat-tab--r18 hidden" id="catTabR18GXp" data-cat-scope="r18g_xp" type="button" title="仅显示 R-18G 猎奇/重口词条（免重采本地直接单排）">
+              <span>R-18G词条</span><strong class="cat-tab__count" id="catCountR18GXp">0</strong>
             </button>
             <button class="cat-tab" data-cat-scope="series_ip" type="button">
               <span>作品</span><strong class="cat-tab__count" id="catCountSeries">0</strong>
@@ -784,12 +794,14 @@
             <div class="viewer-loading hidden" id="viewerLoadingOverlay">正在加载高清原图 / 合成 Ugoira 动图帧...</div>
           </div>
           <div class="viewer-bar" id="viewerPageControls">
-            <button class="t-btn t-btn--sm" id="viewerPrevPageBtn" type="button">&lt; 上一页</button>
-            <span id="viewerPageIndicator">1 / 1</span>
-            <button class="t-btn t-btn--sm" id="viewerNextPageBtn" type="button">下一页 &gt;</button>
+            <div class="viewer-bar__nav">
+              <button class="t-btn t-btn--sm" id="viewerPrevPageBtn" type="button">&lt; 上一页</button>
+              <span class="viewer-bar__indicator" id="viewerPageIndicator">1 / 1</span>
+              <button class="t-btn t-btn--sm" id="viewerNextPageBtn" type="button">下一页 &gt;</button>
+            </div>
             <button class="t-btn t-btn--sm" id="viewerQualityToggleBtn" type="button">切换原图</button>
           </div>
-          <div class="viewer-thumb-strip clean-optical-media" id="viewerThumbStrip"></div>
+          <div class="viewer-thumb-strip clean-optical-media hidden" id="viewerThumbStrip"></div>
         </div>
         <div class="viewer-info-col">
           <div class="viewer-meta-stats" id="viewerStatsBox"></div>
@@ -1173,6 +1185,6 @@
   <script src="./optics/reader-optics-v14.js?v=4.1"></script>
   <script src="./optics/reader-glass-cache-v12.js?v=4.1"></script>
   <script src="./optics/reader-glass-v12.js?v=4.1"></script>
-  <script src="./app.js?v=4.38"></script>
+  <script src="./app.js?v=4.39"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@ const BRANCH = 'main';
 const ALLOWED_CATEGORIES = new Set([
   'character',
   'attribute_xp',
+  'r18g_xp',
   'series_ip',
   'meta_general',
   'ai_meta',
@@ -17,6 +18,7 @@ const ALLOWED_CATEGORIES = new Set([
 const CATEGORY_LABELS = {
   character: '角色',
   attribute_xp: '属性',
+  r18g_xp: 'R-18G',
   series_ip: '作品',
   meta_general: '元标签',
   ai_meta: 'AI标签',

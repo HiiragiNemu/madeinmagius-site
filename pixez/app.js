@@ -12,21 +12,21 @@
 (function () {
   'use strict';
 
-  const WEB_APP_VERSION = '4.39';
+  const WEB_APP_VERSION = '4.40';
 
   const CATEGORY_META = {
-    all: { label: '全部有效标签', short: '全部', colorVar: '--t-accent' },
-    character: { label: '角色 / 人物', short: '角色', colorVar: '--t-cat-chr' },
-    attribute_xp: { label: '服装 / 属性', short: '属性', colorVar: '--t-cat-atr' },
-    r18_xp: { label: 'R-18 成人属性词条', short: 'R-18词条', colorVar: '--t-danger' },
-    r18g_xp: { label: 'R-18G 猎奇重口词条', short: 'R-18G词条', colorVar: '--t-danger' },
-    series_ip: { label: '作品 / IP', short: '作品', colorVar: '--t-cat-ip' },
-    meta_general: { label: '元标签 / 形式', short: '元标签', colorVar: '--t-cat-meta' },
-    ai_meta: { label: 'AI 生成', short: 'AI', colorVar: '--t-cat-meta' },
-    bookmark_milestone: { label: '收藏梯队', short: '收藏', colorVar: '--t-cat-bmk' }
+    all: { label: '全部有效标签', short: '全部', colorVar: '--t-accent', badgeClass: 'cat-meta_general' },
+    character: { label: '角色 / 人物', short: '角色', colorVar: '--t-cat-chr', badgeClass: 'cat-character' },
+    attribute_xp: { label: '服装 / 属性', short: '属性', colorVar: '--t-cat-atr', badgeClass: 'cat-attribute_xp' },
+    r18_xp: { label: 'R-18 成人属性词条', short: 'R-18词条', colorVar: '--t-danger', badgeClass: 'cat-r18_xp' },
+    r18g_xp: { label: 'R-18G 猎奇重口词条', short: 'R-18G词条', colorVar: '--t-danger', badgeClass: 'cat-r18g_xp' },
+    series_ip: { label: '作品 / IP', short: '作品', colorVar: '--t-cat-ip', badgeClass: 'cat-series_ip' },
+    meta_general: { label: '元标签 / 形式', short: '元标签', colorVar: '--t-cat-meta', badgeClass: 'cat-meta_general' },
+    ai_meta: { label: 'AI 生成', short: 'AI', colorVar: '--t-cat-meta', badgeClass: 'cat-ai_meta' },
+    bookmark_milestone: { label: '收藏梯队', short: '收藏', colorVar: '--t-cat-bmk', badgeClass: 'cat-bookmark_milestone' }
   };
 
-  const CATEGORY_CYCLE = ['character', 'attribute_xp', 'series_ip', 'meta_general'];
+  const CATEGORY_CYCLE = ['character', 'attribute_xp', 'r18_xp', 'r18g_xp', 'series_ip', 'meta_general'];
 
   const VISUAL_STORAGE_KEY = 'pixez_visual_v41';
   const RECENT_HISTORY_KEY = 'pixez_recent_searches_v1';
@@ -344,7 +344,9 @@
 
   function proxyImg(url) {
     if (!url) return '';
-    return apiUrl(`/api/pixiv/image?url=${encodeURIComponent(url)}`);
+    const s = String(url);
+    if (s.startsWith('data:') || s.startsWith('blob:')) return s;
+    return apiUrl(`/api/pixiv/image?url=${encodeURIComponent(s)}`);
   }
 
   function directFallbackImg(url) {
@@ -1013,6 +1015,7 @@
   function isR18EntryTag(tag, tr, dbTag, cat, r18Hits, totHits, poolR18Ratio, hideMetaR18) {
     const clean = String(tag || '').trim();
     if (!clean) return false;
+    if (cat === 'r18_xp' || cat === 'r18g_xp') return true;
     if (cat === 'character' || cat === 'series_ip' || cat === 'bookmark_milestone' || cat === 'ai_meta') {
       return false;
     }
@@ -1042,6 +1045,8 @@
   function isR18GEntryTag(tag, tr, dbTag, cat, r18gHits, totHits, poolR18GRatio, hideMetaR18) {
     const clean = String(tag || '').trim();
     if (!clean) return false;
+    if (cat === 'r18g_xp') return true;
+    if (cat === 'r18_xp') return false;
     if (cat === 'character' || cat === 'series_ip' || cat === 'bookmark_milestone' || cat === 'ai_meta') {
       return false;
     }
@@ -2094,7 +2099,27 @@
 
   let _computeSeq = 0;
 
+  function syncR18GTabVisibility() {
+    const excludeR18Works = Boolean($('excludeR18WorksCheck')?.checked);
+    const splitR18G = Boolean($('splitR18GCheck')?.checked);
+    const excludeR18G = Boolean($('excludeR18GCheck')?.checked);
+    const onlyR18GWorks = Boolean($('onlyR18GWorksCheck')?.checked) && !excludeR18Works && !excludeR18G;
+    const onlyR18GTags = Boolean($('onlyR18GTagsCheck')?.checked) && !excludeR18G;
+    const showR18GTab = splitR18G || onlyR18GTags || onlyR18GWorks;
+    if ($('catTabR18GXp')) {
+      $('catTabR18GXp').classList.toggle('hidden', !showR18GTab);
+    }
+    if (!showR18GTab && state.activeCategoryScope === 'r18g_xp') {
+      state.activeCategoryScope = 'r18_xp';
+      document.querySelectorAll('#categoryScopeTabs .cat-tab').forEach((b) => {
+        b.classList.toggle('active', b.dataset.catScope === state.activeCategoryScope);
+      });
+    }
+    return showR18GTab;
+  }
+
   function recomputeAndRender() {
+    syncR18GTabVisibility();
     if (!state.rawDataset) return;
 
     const seq = ++_computeSeq;
@@ -3803,7 +3828,13 @@
     modal.classList.remove('hidden');
     loading.classList.remove('hidden');
     mainImg.classList.remove('hidden');
+    mainImg.removeAttribute('src');
     canvas.classList.add('hidden');
+    if ($('viewerThumbStrip')) {
+      $('viewerThumbStrip').innerHTML = '';
+      $('viewerThumbStrip').classList.add('hidden');
+    }
+    if ($('viewerPageIndicator')) $('viewerPageIndicator').textContent = '… / …';
     clearViewerDownloadButton($('viewerDownloadCurrentBtn'), '正在解析原图...');
     clearViewerDownloadButton($('viewerDownloadUgoiraZipBtn'), '下载 Ugoira 动图帧 ZIP');
     $('viewerDownloadUgoiraZipBtn')?.classList.add('hidden');
@@ -3976,7 +4007,7 @@
         <div class="ins-stat-box"><span class="ins-stat-label">${json.source === 'pixiv' ? '收藏数' : '热度/评分'}</span><strong class="ins-stat-val">★ ${Number(json.totalBookmarks ?? json.bookmarkCount ?? 0).toLocaleString()}</strong></div>
         <div class="ins-stat-box"><span class="ins-stat-label">浏览量</span><strong class="ins-stat-val">${Number(json.totalView ?? json.viewCount ?? 0).toLocaleString()}</strong></div>
         <div class="ins-stat-box"><span class="ins-stat-label">投稿时间</span><strong class="ins-stat-val">${escapeHtml(formattedTime || '未知时间')}</strong></div>
-        <div class="ins-stat-box"><span class="ins-stat-label">页数 / 类型 / AI</span><strong class="ins-stat-val">${json.pageCount || 1}P · ${json.illustType === 2 ? '动图' : '插画'} · ${json.isAi ? 'AI' : '手绘'}</strong></div>
+        <div class="ins-stat-box"><span class="ins-stat-label">页数 / 类型 / AI</span><strong class="ins-stat-val">${json.pageCount || 1}P · ${json.illustType === 2 ? '动图' : (json.illustType === 1 ? '漫画' : '插画')} · ${json.isAi ? 'AI' : '手绘'}${json.xRestrict === 2 ? ' · R-18G' : (json.xRestrict === 1 ? ' · R-18' : '')}</strong></div>
       `;
 
       // Fire non-blocking comments loader immediately!
@@ -4088,7 +4119,15 @@
       }
     };
     if (targetUrl) {
-      mainImg.src = proxyImg(targetUrl);
+      const nextSrc = proxyImg(targetUrl);
+      if (mainImg.getAttribute('src') === nextSrc && mainImg.complete && mainImg.naturalWidth > 0) {
+        loading.classList.add('hidden');
+      } else {
+        mainImg.src = nextSrc;
+        if (mainImg.complete && mainImg.naturalWidth > 0) {
+          loading.classList.add('hidden');
+        }
+      }
     } else {
       mainImg.removeAttribute('src');
       loading.classList.add('hidden');

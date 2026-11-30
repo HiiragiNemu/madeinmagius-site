@@ -48,7 +48,7 @@
       root.style.colorScheme = (theme === 'dark' || theme === 'frost') ? 'dark' : 'light';
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=4.20" />
+  <link rel="stylesheet" href="./styles.css?v=4.21" />
   <link rel="stylesheet" href="./optics/reader-optics-v14.css?v=4.5" />
 </head>
 <body class="call-screen-host-v7">
@@ -76,7 +76,7 @@
             <span class="magi-madeinmagius-text"><span>MadeIn</span><strong>Magius</strong></span>
           </span>
         </span>
-        <span class="masthead-ver-badge" id="webVersionBadge" title="当前 PixEz Pulse 网页端运行版本">v4.39</span>
+        <span class="masthead-ver-badge" id="webVersionBadge" title="当前 PixEz Pulse 网页端运行版本">v4.40</span>
         <button class="ctrl-chip ctrl-chip--links" id="openAboutLinksBtn" type="button">我的其他工具和动态</button>
       </div>
       <div class="masthead__top-right">
@@ -250,11 +250,11 @@
         <div class="filter-switches-row filter-switches-row--more hidden" id="moreFiltersRow">
           <label class="check-node check-node--r18" title="将 R-18G 从普通 R-18 中拆出（基于已采样本 0 流量秒算：普通 R-18 排除猎奇，并显示独立「R-18G词条」分类页）"><input type="checkbox" id="splitR18GCheck" /><span>拆分R-18G</span></label>
           <label class="check-node" title="在已采集样本中一键剔除 R-18G 猎奇作品并隐藏 R-18G 词条（保留普通 R-18，0 流量无需重采）"><input type="checkbox" id="excludeR18GCheck" /><span>剔除R-18G</span></label>
-          <label class="check-node check-node--r18" title="在已采集样本中仅筛选并统计 R-18G 作品（0 流量本地直接计算，无需重新采样）"><input type="checkbox" id="onlyR18GWorksCheck" /><span>仅看R-18G作品</span></label>
-          <label class="check-node check-node--r18" title="在已采集样本中单独排列 R-18G 猎奇词条（0 流量本地直接计算，无需重新采样）"><input type="checkbox" id="onlyR18GTagsCheck" /><span>仅看R-18G词条</span></label>
-          <label class="check-node"><input type="checkbox" id="hideMetaTagCheck" /><span>隐藏元标签</span></label>
+          <label class="check-node check-node--r18" title="在已采集样本中仅筛选并统计 R-18G 作品（0 流量本地直接计算，无需重新采样）"><input type="checkbox" id="onlyR18GWorksCheck" /><span>仅R-18G作</span></label>
+          <label class="check-node check-node--r18" title="在已采集样本中单独排列 R-18G 猎奇词条（0 流量本地直接计算，无需重新采样）"><input type="checkbox" id="onlyR18GTagsCheck" /><span>仅R-18G词</span></label>
+          <label class="check-node"><input type="checkbox" id="hideMetaTagCheck" /><span>隐元标签</span></label>
           <label class="check-node" id="includePopularWrap"><input type="checkbox" id="includePopularCheck" checked /><span>含热门</span></label>
-          <label class="threshold-node"><span>最低共现≥</span><input type="number" id="minCountInput" value="2" min="1" max="500" /></label>
+          <label class="threshold-node"><span>共现≥</span><input type="number" id="minCountInput" value="2" min="1" max="500" /></label>
         </div>
       </div>
 
@@ -1185,6 +1185,6 @@
   <script src="./optics/reader-optics-v14.js?v=4.1"></script>
   <script src="./optics/reader-glass-cache-v12.js?v=4.1"></script>
   <script src="./optics/reader-glass-v12.js?v=4.1"></script>
-  <script src="./app.js?v=4.39"></script>
+  <script src="./app.js?v=4.40"></script>
 </body>
 </html>

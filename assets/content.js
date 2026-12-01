@@ -1,4 +1,4 @@
-import magirecoRelease from './magireco-release172.js';
+import magirecoRelease from './magireco-release173.js';
 // Static GitHub Pages has no Functions. Keep static files local, but route
 // release metadata and files to the existing Cloudflare download service.
 export function serviceUrl(path, page = typeof location === 'undefined' ? null : location) {
@@ -289,7 +289,8 @@ function magirecoClientHtml() {
   const release=magirecoRelease, source=release.corresponding_source;
   return '<p class="content-kicker">MAGIRECO / ANDROID</p><h2>魔法纪录中文化私服</h2>' +
     '<article class="download-card"><h3>正式客户端 '+release.version+'</h3>' +
-    '<p>覆盖安装保留现有存档与资源；无需卸载。本版配套累计脚本 JS93、最终补丁 Pack62。</p>' +
+    '<p>覆盖安装保留现有存档与资源；无需卸载。本版配套累计脚本 JS94、最终补丁 Pack63。</p>' +
+    '<p>修复巡逻页打开失败与普通借援时列表误显「不选择支援」。无援可用五名自有角色，保存后冷启动仍保留原支援位上的记忆；强制 NPC 关保留指定支援。</p>' +
     '<p class="meta-line">版本代码：'+release.version_code+' · APK：'+release.size+' 字节</p>' +
     '<a class="download-button" href="'+release.download+'" target="_blank" rel="noopener noreferrer">下载正式 APK ↗</a>' +
     '<p>APK SHA-256：<code>'+release.sha256+'</code></p>' +

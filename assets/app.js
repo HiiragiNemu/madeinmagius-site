@@ -41,7 +41,10 @@ const crt = setupCrtEffects({
   screen,
   noiseCanvas,
   warpImage,
-  reducedMotion
+  reducedMotion,
+  onStepChange() {
+    drawConnectors();
+  }
 });
 
 // Native scrolling on every platform. Retired query parameters have no effect.
@@ -173,6 +176,18 @@ function connectorKeyForSub(id) {
   return id;
 }
 
+function syncSubtreeActivePath() {
+  if (typeof subMenu.querySelectorAll !== 'function') return;
+  const trees = Array.from(subMenu.querySelectorAll('.sub-tree'));
+  for (const tree of trees) {
+    const items = Array.from(tree.children || []);
+    const activeIndex = items.findIndex(el => el.classList?.contains('is-active'));
+    items.forEach((el, idx) => {
+      el.classList?.toggle('is-active-path', activeIndex > 0 && idx < activeIndex);
+    });
+  }
+}
+
 function drawConnectors() {
   if (mobileMode.matches) {
     connectorSvg.innerHTML = '';
@@ -207,15 +222,44 @@ function drawConnectors() {
   const visibleTop = menuRect ? menuRect.top - stageRect.top + 2 : -Infinity;
   const visibleBottom = menuRect ? menuRect.bottom - stageRect.top - 2 : Infinity;
   const points = allPoints.filter(point => point.endY >= visibleTop && point.endY <= visibleBottom);
-  if (!points.length) {
+
+  const activeKey = connectorKeyForSub(subId);
+  const hotPoint = points.find(point => point.key === activeKey);
+
+  let activeChildPoint = null;
+  let activeFallbackY = null;
+  const activeLeafBtn = typeof subMenu.querySelector === 'function'
+    ? subMenu.querySelector('[data-sub="' + CSS.escape(subId) + '"]')
+    : null;
+  if (activeLeafBtn && !activeLeafBtn.closest?.('[hidden]') && typeof activeLeafBtn.getBoundingClientRect === 'function') {
+    const cRect = activeLeafBtn.getBoundingClientRect();
+    const cY = cRect.top + cRect.height / 2 - stageRect.top;
+    activeFallbackY = cY;
+    if (activeLeafBtn.classList?.contains('sub-node--child') && cY >= visibleTop && cY <= visibleBottom) {
+      activeChildPoint = {
+        endX: cRect.left - stageRect.left - 9.5,
+        dotX: cRect.left - stageRect.left - 12,
+        endY: cY,
+      };
+    }
+  } else {
+    const rawGroupPoint = allPoints.find(point => point.key === activeKey);
+    if (rawGroupPoint) activeFallbackY = rawGroupPoint.endY;
+  }
+
+  if (!points.length && !activeChildPoint) {
     connectorSvg.innerHTML = '';
     return;
   }
 
-  const firstEndX = Math.min(...points.map(point => point.endX));
+  const firstEndX = points.length
+    ? Math.min(...points.map(point => point.endX))
+    : Math.max(38, (menuRect ? menuRect.left - stageRect.left - 12 : activeChildPoint.dotX - 16));
   const trunkX = Math.max(14, firstEndX - 24);
-  const minY = Math.min(startY, ...points.map(point => point.endY));
-  const maxY = Math.max(startY, ...points.map(point => point.endY));
+  const yCandidates = [startY, ...points.map(point => point.endY)];
+  if (!hotPoint && activeChildPoint) yCandidates.push(activeChildPoint.endY);
+  const minY = Math.min(...yCandidates);
+  const maxY = Math.max(...yCandidates);
 
   const lines = [
     '<path class="connector-path" d="M ' + startX.toFixed(1) + ' ' + startY.toFixed(1) +
@@ -236,14 +280,34 @@ function drawConnectors() {
     );
   }
 
-  const activeKey = connectorKeyForSub(subId);
-  const hotPoint = points.find(point => point.key === activeKey);
   if (hotPoint) {
     lines.push(
       '<path class="connector-path is-hot" d="M ' + startX.toFixed(1) + ' ' + startY.toFixed(1) +
       ' H ' + trunkX.toFixed(1) +
       ' V ' + hotPoint.endY.toFixed(1) +
       ' H ' + hotPoint.endX.toFixed(1) + '"/>'
+    );
+  } else if (activeChildPoint) {
+    lines.push(
+      '<path class="connector-path is-hot" data-connector-sub="' + escapeHtml(activeKey) +
+      '" d="M ' + startX.toFixed(1) + ' ' + startY.toFixed(1) +
+      ' H ' + trunkX.toFixed(1) +
+      ' V ' + activeChildPoint.endY.toFixed(1) +
+      ' H ' + activeChildPoint.endX.toFixed(1) + '"/>' +
+      '<circle class="connector-dot is-hot" data-connector-sub="' + escapeHtml(activeKey) +
+      '" cx="' + activeChildPoint.endX.toFixed(1) +
+      '" cy="' + activeChildPoint.endY.toFixed(1) +
+      '" r="2.1"/>'
+    );
+  } else if (activeFallbackY !== null && Number.isFinite(visibleTop) && Number.isFinite(visibleBottom)) {
+    const clampedY = Math.max(visibleTop, Math.min(visibleBottom, activeFallbackY));
+    lines.push(
+      '<path class="connector-path is-hot" d="M ' + startX.toFixed(1) + ' ' + startY.toFixed(1) +
+      ' H ' + trunkX.toFixed(1) +
+      ' V ' + clampedY.toFixed(1) + '"/>' +
+      '<circle class="connector-dot is-hot" cx="' + trunkX.toFixed(1) +
+      '" cy="' + clampedY.toFixed(1) +
+      '" r="2.1"/>'
     );
   }
 
@@ -384,6 +448,7 @@ function buildSubMenu() {
     subMenu.append(button);
   });
 
+  syncSubtreeActivePath();
   placeContentPanel(false);
   requestAnimationFrame(drawConnectors);
 }
@@ -395,7 +460,7 @@ function scrollSubsystemIntoView() {
   });
 }
 
-function scrollSubNodeIntoView(target) {
+function scrollSubNodeIntoView(target, instant = false) {
   if (!target) return;
   if (mobileMode.matches) {
     scrollWithinTerminal(target);
@@ -405,13 +470,14 @@ function scrollSubNodeIntoView(target) {
   const view = subMenu.getBoundingClientRect();
   const box = target.getBoundingClientRect();
   const pad = 10;
+  const behavior = instant ? 'auto' : scrollBehavior();
   if (box.top < view.top + pad) {
     const top = Math.max(0, subMenu.scrollTop + (box.top - view.top) - pad);
-    subMenu.scrollTo({ top, behavior: scrollBehavior() });
+    subMenu.scrollTo({ top, behavior });
   } else if (box.bottom > view.bottom - pad) {
     const max = Math.max(0, subMenu.scrollHeight - subMenu.clientHeight);
     const top = Math.min(max, subMenu.scrollTop + (box.bottom - view.bottom) + pad);
-    subMenu.scrollTo({ top, behavior: scrollBehavior() });
+    subMenu.scrollTo({ top, behavior });
   }
 }
 
@@ -439,7 +505,7 @@ function revealActiveSub() {
   }
   requestAnimationFrame(() => {
     const activeButton = subMenu.querySelector('[data-sub="' + CSS.escape(subId) + '"]');
-    scrollSubNodeIntoView(activeButton);
+    scrollSubNodeIntoView(activeButton, true);
     drawConnectors();
   });
 }
@@ -513,6 +579,7 @@ function selectProgram(id, focusSub = false, mobileScroll = true) {
   programId = id;
   const firstLeaf = flattenSubs(id)[0];
   subId = firstLeaf ? firstLeaf.id : '';
+  hoverSubId = null;
   expandedGroups.clear();
   if (mobileMode.matches) mobileExpandedSub = null;
   syncProgramButtons();
@@ -568,6 +635,7 @@ function selectSub(id, focus = false) {
   Array.from(subMenu.querySelectorAll('.sub-node--group[data-group]')).forEach(toggle => {
     toggle.classList.toggle('has-active-child', found.parentGroup?.id === toggle.dataset.group);
   });
+  syncSubtreeActivePath();
 
   renderCurrentContent();
   placeContentPanel(mobileMode.matches);

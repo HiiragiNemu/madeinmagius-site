@@ -21,9 +21,11 @@ export async function versionStaticAssets(directory) {
   versions['styles.css'] = version(await readFile(path.join(assets, 'styles.css')));
   let html = await readFile(path.join(directory, 'index.html'), 'utf8');
   const htmlAssets = ['app.js', 'styles.css'];
-  if (existsSync(path.join(assets, 'submenu.css')) && html.includes('./assets/submenu.css')) {
-    versions['submenu.css'] = version(await readFile(path.join(assets, 'submenu.css')));
-    htmlAssets.push('submenu.css');
+  for (const extraCss of ['crt-controls.css', 'submenu.css']) {
+    if (existsSync(path.join(assets, extraCss)) && html.includes('./assets/' + extraCss)) {
+      versions[extraCss] = version(await readFile(path.join(assets, extraCss)));
+      htmlAssets.push(extraCss);
+    }
   }
   for (const name of htmlAssets) {
     const expression = new RegExp('\\./assets/' + name.replace('.', '\\.') + '(?:\\?[^\'\"\\s>]*)?', 'g');

@@ -1,9 +1,23 @@
-/* Keep the changing reader on its own paint layer inside the static tube.
-   Reserving a gutter fixes its text width, but by itself does not isolate
-   Chromium's repaint of the full-screen displacement when a scrollbar appears. */
+/* Keep interactive card columns (.folders, .subsystem, #content-panel) on their own
+   isolated paint/compositing layers, completely separated from sibling CRT overlay
+   effects (.tube-grain, .scanlines, .phosphor-grid). Avoids Chromium/Edge Linux Skia
+   cull-rect & RenderPass drops on .subsystem when the last mix-blend-mode overlay
+   (grain) is toggled off inside a filtered contain:strict ancestor. */
+html[data-crt-platform="standard"] .signal {
+  contain:layout style!important;
+}
+html[data-crt-platform="standard"] .terminal-ui,
+html[data-crt-platform="standard"] .subsystem {
+  isolation:isolate;
+}
 @media (min-width:761px) {
   #content-panel { scrollbar-gutter:stable; overscroll-behavior:contain; }
-  html[data-crt-platform="standard"] #content-panel { will-change:transform; }
+  #sub-menu { overscroll-behavior:contain; }
+  html[data-crt-platform="standard"] :is(.folders,.subsystem,#content-panel) {
+    will-change:transform;
+    isolation:isolate;
+    backface-visibility:hidden;
+  }
 }
 .masthead__bar { grid-template-columns:auto auto minmax(0,1fr) auto!important; }
 .masthead__bar .fx-control { min-width:0; justify-self:start; }
@@ -18,7 +32,14 @@ html[data-crt-platform="standard"][data-fx-off~="lens"] .signal {
 }
 html[data-fx-off~="raster"] :is(.scanlines,.boot__raster),
 html[data-fx-off~="phosphor"] .phosphor-grid,
-html[data-fx-off~="grain"] :is(.tube-grain,.boot__grain,.noise) { display:none!important; }
+html[data-fx-off~="grain"] :is(.tube-grain,.boot__grain,.noise) {
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  mix-blend-mode:normal!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+}
 html[data-fx-off~="fringe"] .signal,
 html[data-fx-off~="fringe"] .signal *,
 html[data-fx-off~="fringe"] .signal ::before,

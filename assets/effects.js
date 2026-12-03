@@ -50,8 +50,15 @@ export function setupCrtEffects(options) {
     }
   }
   function cycle() {
-    applyStep(nextStep());
+    const step = nextStep();
+    applyStep(step);
     try { localStorage.setItem('magius-fx-v1-' + root.dataset.crtPlatform, root.dataset.fxStep); } catch {}
+    // Commit the updated compositing layer tree cleanly (prevents Linux Chromium/Edge
+    // Skia stale RenderPass artifacts when disabling mix-blend-mode grain/raster layers).
+    void options.signal?.offsetHeight;
+    if (typeof options.onStepChange === 'function') {
+      requestAnimationFrame(() => options.onStepChange(step));
+    }
   }
   applyStep(+root.dataset.fxStep);
   control.addEventListener('click', cycle);

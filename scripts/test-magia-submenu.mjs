@@ -359,3 +359,42 @@ test('mobile collapsing EXEDRA group clears active mobile content panel inside s
   assert.equal(context.expandedGroups.has('exedra-group'), false);
   assert.equal(context.mobileExpandedSub, null);
 });
+
+test('active EXEDRA child highlights unbroken subtree stem and draws direct white SVG connector when parent scrolls out of view', async () => {
+  const { context, subMenu, svg } = await createAppHarness({ hash: '#home/integrity' });
+  const tree = subMenu.querySelector('.sub-tree');
+  const treeItems = tree.children;
+  const integrityBranchIdx = treeItems.findIndex(el => el.dataset.branchSub === 'integrity');
+  assert.ok(integrityBranchIdx > 0, 'integrity branch must exist in subtree');
+
+  // Every divider and sibling branch ABOVE the active child gets is-active-path; siblings BELOW do not.
+  for (let i = 0; i < treeItems.length; i++) {
+    if (i < integrityBranchIdx) {
+      assert.equal(treeItems[i].classList.contains('is-active-path'), true, 'item ' + i + ' above active child must carry is-active-path');
+    } else {
+      assert.equal(treeItems[i].classList.contains('is-active-path'), false, 'item ' + i + ' at/below active child must not carry is-active-path');
+    }
+  }
+  assert.equal(treeItems[integrityBranchIdx].classList.contains('is-active'), true);
+
+  // Simulate scrolling #sub-menu down so EXEDRA TW / JP parent card scrolls ABOVE visibleTop,
+  // while the active child card (integrity) sits visibly in the middle of #sub-menu.
+  const groupBtn = subMenu.querySelector('[data-group="exedra-group"]');
+  groupBtn._rect = () => ({ left: 300, right: 520, top: -180, bottom: -132, width: 220, height: 48 });
+  const integrityBtn = subMenu.querySelector('[data-sub="integrity"]');
+  integrityBtn._rect = () => ({ left: 316, right: 520, top: 240, bottom: 282, width: 204, height: 42 });
+  context.drawConnectors();
+
+  const hotPaths = svg.children.filter(n => n.classList.contains('connector-path') && n.classList.contains('is-hot'));
+  const hotDots = svg.children.filter(n => n.classList.contains('connector-dot') && n.classList.contains('is-hot'));
+  assert.ok(hotPaths.some(p => p.attrs.d.includes('V 261.0 H 306.5')), 'white SVG path must connect directly to visible active child when parent scrolled off-screen');
+  assert.ok(hotDots.some(d => d.attrs.cx === '306.5' && d.attrs.cy === '261.0'), 'white SVG dot must land at active child branch junction');
+});
+
+test('crt-controls isolates UI card columns from CRT overlay effects so toggling grain off never drops .subsystem', async () => {
+  const crtCss = await readFile(new URL('../assets/crt-controls.css', import.meta.url), 'utf8');
+  assert.match(crtCss, /html\[data-crt-platform="standard"\]\s+\.signal\s*\{[^}]*contain:\s*layout style!important/);
+  assert.match(crtCss, /:is\(\.folders,\s*\.subsystem,\s*#content-panel\)\s*\{[^}]*will-change:\s*transform/);
+  assert.match(crtCss, /html\[data-fx-off~="grain"\][^{]*\{[^}]*mix-blend-mode:\s*normal!important/);
+  assert.match(crtCss, /html\[data-fx-off~="grain"\][^{]*\{[^}]*filter:\s*none!important/);
+});

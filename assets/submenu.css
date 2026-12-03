@@ -61,8 +61,9 @@
 }
 
 .sub-node--group.has-active-child {
-  border-color: rgba(215, 255, 226, .88) !important;
+  border-color: #fff !important;
   background: rgba(0, 74, 26, .9) !important;
+  color: #fff;
 }
 
 .sub-node--group.has-active-child .sub-group__toggle {
@@ -110,6 +111,14 @@
   pointer-events: none;
 }
 
+.sub-tree__divider.is-active-path::before {
+  left: -9.5px;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, .38);
+  z-index: 1;
+}
+
 .sub-branch {
   position: relative;
   display: flex;
@@ -128,25 +137,45 @@
   pointer-events: none;
 }
 
+.sub-branch.is-active-path::before {
+  left: -9.5px;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, .38);
+  z-index: 1;
+}
+
 .sub-branch:last-child::before {
   bottom: auto;
-  height: 25px;
+  height: calc(50% + 5px);
 }
 
 .sub-branch::after {
   content: "";
   position: absolute;
   left: -9px;
-  top: 20px;
+  top: 50%;
   width: 9px;
   height: 1px;
   background: rgba(0, 244, 98, .55);
   pointer-events: none;
 }
 
-.sub-branch.is-active::after {
+.sub-branch:hover::after {
   background: #fff;
-  box-shadow: 0 0 4px rgba(255, 255, 255, .45);
+}
+
+.sub-branch.is-active::after {
+  left: -9.5px;
+  top: -5px;
+  width: 9.5px;
+  height: calc(50% + 6px);
+  background: transparent;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  box-sizing: border-box;
+  box-shadow: none;
+  z-index: 2;
 }
 
 .sub-menu .sub-node.sub-node--child {
@@ -217,6 +246,8 @@
   color: #fff;
 }
 
+html[data-fx-off~="fringe"] .sub-tree__divider::before,
+html[data-fx-off~="fringe"] .sub-branch::before,
 html[data-fx-off~="fringe"] .sub-branch::after,
 html[data-fx-off~="fringe"] .sub-group__toggle,
 html[data-fx-off~="fringe"] .sub-child__tag {
@@ -240,13 +271,25 @@ html[data-fx-off~="fringe"] .sub-child__tag {
     left: -8px;
   }
 
+  .sub-tree__divider.is-active-path::before,
+  .sub-branch.is-active-path::before,
+  .sub-branch.is-active::after {
+    left: -8.5px;
+  }
+
   .sub-branch::after {
     width: 8px;
-    top: 22px;
+    top: 50%;
+  }
+
+  .sub-branch.is-active::after {
+    top: -5px;
+    width: 8.5px;
+    height: calc(50% + 6px);
   }
 
   .sub-branch:last-child::before {
-    height: 27px;
+    height: calc(50% + 5px);
   }
 
   .sub-menu .sub-node.sub-node--child {

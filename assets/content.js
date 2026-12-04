@@ -1,4 +1,4 @@
-import magirecoRelease from './magireco-release174.js';
+import magirecoRelease from './magireco-release175.js';
 // Static GitHub Pages has no Functions. Keep static files local, but route
 // release metadata and files to the existing Cloudflare download service.
 export function serviceUrl(path, page = typeof location === 'undefined' ? null : location) {
@@ -289,8 +289,8 @@ function magirecoClientHtml() {
   const release=magirecoRelease, source=release.corresponding_source;
   return '<p class="content-kicker">MAGIRECO / ANDROID</p><h2>魔法纪录中文化私服</h2>' +
     '<article class="download-card"><h3>正式客户端 '+release.version+'</h3>' +
-    '<p>覆盖安装保留现有存档与资源；无需卸载。本版配套累计脚本 JS95、最终补丁 Pack63。</p>' +
-    '<p>本版更新任务与活动内容，并补充已有日语语音对应的中文字幕。</p>' +
+    '<p>覆盖安装保留现有存档与资源；无需卸载。本版配套累计脚本 JS96、最终补丁 Pack64。</p>' +
+    '<p>本版改进活动页面、记忆选材和存档编辑器；安装时保留原有存档。</p>' +
     '<p class="meta-line">版本代码：'+release.version_code+' · APK：'+release.size+' 字节</p>' +
     '<a class="download-button" href="'+release.download+'" target="_blank" rel="noopener noreferrer">下载正式 APK ↗</a>' +
     '<p>APK SHA-256：<code>'+release.sha256+'</code></p>' +

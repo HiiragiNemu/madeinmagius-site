@@ -1,5 +1,5 @@
-// Only the exact signature-checked 1.7.4 build snapshot is public.
-import release from './magireco-release174.js';
+// Only the exact signature-checked 1.7.5 build snapshot is public.
+import release from './magireco-release175.js';
 const versionParts = value => {
   if (typeof value !== 'string' || !/^[1-9]\d*\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(value)) return null;
   const parts = value.split('.').map(Number);

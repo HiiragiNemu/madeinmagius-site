@@ -37,5 +37,5 @@ const html=renderContent('home','magireco-private-server',{});
 for(const field of [snapshot.download,snapshot.sha256,snapshot.corresponding_source.url,snapshot.corresponding_source.sha256,snapshot.corresponding_source.source_commit]){assert(html.includes(field));checks++;}
 assert.ok(html.includes('JS100')&&html.includes('Pack67'));checks++;
 assert.equal(snapshot.download,'https://github.com/HiiragiNemu/ProgettoMagius-1/releases/download/v1.7.9/'+RELEASE179_PUBLIC.apkAsset);checks++;
-assert.equal((html.match(/<a\b/g)||[]).length,2);checks++;assert.equal(networkRequests,0);
+assert.equal((html.match(/<a\b/g)||[]).length,3);assert.deepEqual([...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(m=>m[1]),[snapshot.download,'https://github.com/HiiragiNemu/ProgettoMagius-1/releases/tag/v1.7.9',snapshot.corresponding_source.url]);checks++;assert.equal(networkRequests,0);
 console.log(JSON.stringify({status:'EXACT_PUBLIC179_SIGNATURE_AND_CARD_PASS',checks,networkRequests,signature:'original real RSA verifier',scope:'exact 1.7.9 only',providerAssets:'offline descriptors; actual public body/readback parent-owned'}));

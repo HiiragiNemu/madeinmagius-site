@@ -616,7 +616,7 @@ export function renderContent(programId, subId, data) {
         '<div class="download-stack">' +
         downloadCard(data, 'exedra', 'twXapk', 'TW ' + version('twXapk') + ' XAPK', '台服原版完整 XAPK', './downloads/exedra/tw-xapk') +
         downloadCard(data, 'exedra', 'jpXapk', 'JP ' + version('jpXapk') + ' XAPK', '日服原版完整 XAPK', './downloads/exedra/jp-xapk') +
-        downloadCard(data, 'exedra', 'tools', 'TW / JP TOOLS ' + version('tools'), separate ? '历史工具，内置清单早于以上原包' : '安装与升级工具', './downloads/exedra/tools') +
+        downloadCard(data, 'exedra', 'tools', 'TW / JP TOOLS ' + version('tools'), separate ? '历史工具，内置清单早于以上原包。1.4.4 尚未公开发布。' : '安装与升级工具', './downloads/exedra/tools') +
         '</div><div class="quick-links">' +
         '<a href="#home/tw-mumu">台服 MuMu 教程</a><a href="#home/tw-phone">台服手机教程</a>' +
         '<a href="#home/jp-android">日服教程</a><a href="#home/integrity">版本与校验</a>' +

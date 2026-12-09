@@ -118,13 +118,22 @@ function sync(dir, mode, tw, jp, oldTool) {
       const note=jpGuide
         ? '原包已完整下载并核对三个 APK 的签名。此版本尚未实测安装、启动或登录。'
         : en
-          ? 'The signed package was verified. A manual in-place upgrade on MuMu preserved the installation but opened Google Play before login. This was not a wizard test. Keep your data and do not uninstall.'
-          : '原包及三个 APK 的签名已核验。MuMu 手动覆盖安装保留了原应用，但启动时跳转 Google Play，尚未进入登录或资源更新。这次没有运行旧向导，手机也尚未实测。请保留原应用和账号资料，不要先卸载。';
-      if (!jpGuide) assert.equal(runtime.launch,'EXITED_TO_PLAY_ACQUISITION','Review TW runtime wording');
+          ? 'TW 1.2.3 completed the 501.6 MB update and reached the home screen on one MuMu emulator. An earlier manual upgrade opened Google Play. The installer version used for the successful run was not independently verified. Physical phones remain untested.'
+          : '台服 1.2.3 已在一台 MuMu 上完成 501.6 MB 资源更新并进入主页。首次手动覆盖安装曾跳转 Google Play。复测未独立确认所用向导版本，手机尚未实测。请保留原应用和账号资料。';
+      if (!jpGuide) {
+        assert.equal(runtime.launch,'EXITED_TO_PLAY_ACQUISITION','Review the first TW installation result');
+        const obs=proof.content.subsequentObservation;
+        assert.deepEqual(
+          [obs.versionName, String(obs.versionCode), obs.platform, obs.resourcePromptMB, obs.resourceUpdateCompleted,
+            obs.gameHomeReached, obs.installerVersionIndependentlyVerified, obs.physicalPhoneTested],
+          [versionName, String(versionCode), 'MuMu Android', 501.6, true, true, false, false],
+          'Review the TW follow-up before publishing the runtime note'
+        );
+      }
       else assert.equal(runtime.installation,'NOT_TESTED_FOR_THIS_VERSION','Review JP runtime wording');
       const warning=en
-        ? 'Tools '+v+' predates this package. The archived guide describes older files. Do not use its downloads, scripts or checksums for this release.'
-        : '公开工具 '+v+' 的内置清单早于这份原包。旧教程中的下载地址、脚本和校验值仅供历史对照，请按上方版本和校验页核对。';
+        ? 'Tools '+v+' predates this package. Version 1.4.4 has no public release. The archived guide describes older files. Do not use its downloads, scripts or checksums for this release.'
+        : '公开工具 '+v+' 的内置清单早于这份原包。1.4.4 尚未公开发布。旧教程中的下载地址、脚本和校验值仅供历史对照，请按上方版本和校验页核对。';
       const url=github+'/blob/'+rev+'/'+proof.path;
       d.content='# '+d.title+'\n\n'+note+'\n\n'+warning+'\n\n['+(en?'Verification record':'查看原包核验记录')+']('+url+')\n';
       if (client) { d.path=proof.path; delete d.archived; }

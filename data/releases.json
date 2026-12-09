@@ -116,21 +116,20 @@
     "exedra": {
       "tag": "mixed",
       "name": "Magia Exedra TW / JP",
-      "published_at": "2026-10-30T18:30:22Z",
+      "published_at": "2026-12-09T14:02:10Z",
       "release_url": "https://github.com/HiiragiNemu/MagiaExedraTWTools/releases",
       "assets": {
         "twXapk": {
-          "name": "tw.sonet.magiaexedra-1.1.4-26091812.xapk",
-          "size": 769647949,
-          "digest": "sha256:4cc19af8dbb8091f93e0252738b59e794b1ba8aa14aba15ee5a7cab93ec90e6a",
-          "browser_download_url": "https://github.com/HiiragiNemu/MagiaExedraTWTools/releases/download/v1.1.4/tw.sonet.magiaexedra-1.1.4-26091812.xapk"
+          "name": "tw.sonet.magiaexedra-1.2.3-26112616.xapk",
+          "size": 901557328,
+          "digest": "sha256:2d67a240a452518e4bf9f8b33120a0edaad0f9752b1c2204c2726c36e410c447",
+          "browser_download_url": "https://github.com/HiiragiNemu/MagiaExedraTWTools/releases/download/v1.2.3/tw.sonet.magiaexedra-1.2.3-26112616.xapk"
         },
         "jpXapk": {
-          "name": "com.aniplex.magia.exedra.jp-3.22.0-26102219.xapk",
-          "size": 950073201,
-          "digest": "sha256:6d5e82ae0ea11860b972dab8bdd91bff258694e2447c355e0b8dc9a372407f91",
-          "browser_download_url": "https://github.com/HiiragiNemu/MagiaExedraTWTools/releases/download/jp-v3.22.0/com.aniplex.magia.exedra.jp-3.22.0-26102219.xapk",
-          "source": "Published original JP 3.22.0 / 26102219; original signatures and anonymous publication verified 2026-10-31"
+          "name": "com.aniplex.magia.exedra.jp-3.25.1-26120119.xapk",
+          "size": 1063507636,
+          "digest": "sha256:aaafb086a918b7d5ce867041781af9514d545dd73f30afe25781db564b530159",
+          "browser_download_url": "https://github.com/HiiragiNemu/MagiaExedraTWTools/releases/download/jp-v3.25.1/com.aniplex.magia.exedra.jp-3.25.1-26120119.xapk"
         },
         "tools": {
           "name": "MagiaExedraTWJPTools-v1.4.3.zip",
@@ -138,7 +137,8 @@
           "digest": "sha256:1c16710b36a15304b9d59348988dd78a494e34345dff84964629940efeb98e8f",
           "browser_download_url": "https://github.com/HiiragiNemu/MagiaExedraTWTools/releases/download/tw-jp-tools-v1.4.3/MagiaExedraTWJPTools-v1.4.3.zip"
         }
-      }
+      },
+      "source_commit": "4a3b7a2bd048aafa4e9380254239d593ea0b278b"
     },
     "pixiv": {
       "tag": "v1.0.0",

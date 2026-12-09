@@ -18,7 +18,7 @@ export const HOME_WEBSITES = [
 
 export const EXEDRA_SUBS = [
   { id: 'exedra-downloads', label: 'DOWNLOADS', note: 'TW / JP / 工具', section: '下载与版本', tag: '下载' },
-  { id: 'tw-client-113', label: 'TW CLIENT 1.1.3', note: '版本说明', section: '下载与版本', tag: '版本' },
+  { id: 'tw-client-113', label: 'TW CLIENT', note: '版本说明', section: '下载与版本', tag: '版本' },
   { id: 'tw-mumu', label: 'TW · WINDOWS / MUMU', note: '完整教程', section: '中文教程', tag: '教程' },
   { id: 'tw-phone', label: 'TW · ANDROID PHONE', note: '完整教程', section: '中文教程', tag: '教程' },
   { id: 'jp-android', label: 'JP · ANDROID / MUMU', note: '完整教程', section: '中文教程', tag: '教程' },
@@ -76,6 +76,7 @@ export const SUB_ALIASES = {
     downloads: 'exedra-downloads',
     exedra: 'exedra-downloads',
     'exedra-group': 'exedra-downloads',
+    'tw-client': 'tw-client-113',
     'tw-windows': 'tw-mumu',
     'tw-windows-en': 'tw-mumu-en',
     'tw-android': 'tw-phone',
@@ -526,6 +527,7 @@ export function renderContent(programId, subId, data) {
     const latest = manifest.releases.find(function(item) {
       return item.versionName === manifest.latestVersion;
     }) || manifest.releases[0];
+    const signer = latest.signingCertificateSha256 || latest.signerCertificateSha256;
     const splitRows = Object.entries(latest.splits || {}).map(function(entry) {
       const name = entry[0];
       const item = entry[1];
@@ -537,7 +539,7 @@ export function renderContent(programId, subId, data) {
       '<p><strong>VERSION</strong> ' + escapeHtml(latest.versionName || '') + ' / ' + escapeHtml(String(latest.versionCode || '')) + '</p>' +
       '<p><strong>XAPK</strong> ' + escapeHtml(String(latest.length || '')) + ' bytes</p>' +
       '<p class="integrity-hash"><strong>SHA-256</strong> <code>' + escapeHtml(latest.sha256 || '') + '</code></p>' +
-      (latest.signingCertificateSha256 ? '<p class="integrity-hash"><strong>SIGNING CERT</strong> <code>' + escapeHtml(latest.signingCertificateSha256) + '</code></p>' : '') +
+      (signer ? '<p class="integrity-hash"><strong>SIGNING CERT</strong> <code>' + escapeHtml(signer) + '</code></p>' : '') +
       '<div class="integrity-table-wrap"><table class="integrity-table"><thead><tr><th>SPLIT</th><th>BYTES</th><th>SHA-256</th></tr></thead><tbody>' + splitRows + '</tbody></table></div>' +
       (verification ? '<details class="terminal-details"><summary>VERIFICATION RECORD</summary><pre><code>' + escapeHtml(JSON.stringify(verification, null, 2)) + '</code></pre></details>' : '') +
       (sums ? '<details class="terminal-details"><summary>SHA256SUMS</summary><pre><code>' + escapeHtml(sums) + '</code></pre></details>' : '') +
@@ -600,15 +602,24 @@ export function renderContent(programId, subId, data) {
   }
 
   if (programId === 'exedra') {
+    const assets = data.releases?.projects?.exedra?.assets || {};
+    const separate = data.integrity?.separateTools;
+    const version = key => assets[key]?.name?.match(/\d+\.\d+\.\d+/)?.[0] || '';
+    const link = (key, route, label) => {
+      const file = assets[key] || {};
+      const url = serviceUrl(file.download || file.browser_download_url || './downloads/exedra/' + route);
+      return '<a href="' + escapeHtml(url) + '">' + escapeHtml(label + ' ' + version(key)) + '</a>';
+    };
     if (subId === 'exedra-downloads') {
       return '<p class="content-kicker">EXEDRA TW / JP / DOWNLOADS</p><h2>原版客户端与安装工具</h2>' +
-        '<p>旧的独立 Exedra 下载站并入 MAGIUS LINK。原有客户端下载、安装工具和教程全部保留。</p>' +
+        '<p>按区服下载 XAPK。安装和启动实测请看对应教程。升级前请确认账号已绑定，保留原应用和数据。</p>' +
         '<div class="download-stack">' +
-        downloadCard(data, 'exedra', 'twXapk', 'TW 1.1.4 XAPK', '台服原版完整 XAPK', './downloads/exedra/tw-xapk') +
-        downloadCard(data, 'exedra', 'jpXapk', 'JP 3.22.0 XAPK', '日服原版完整 XAPK', './downloads/exedra/jp-xapk') +
-        downloadCard(data, 'exedra', 'tools', 'TW / JP TOOLS v1.4.3', '安装与升级工具', './downloads/exedra/tools') +
+        downloadCard(data, 'exedra', 'twXapk', 'TW ' + version('twXapk') + ' XAPK', '台服原版完整 XAPK', './downloads/exedra/tw-xapk') +
+        downloadCard(data, 'exedra', 'jpXapk', 'JP ' + version('jpXapk') + ' XAPK', '日服原版完整 XAPK', './downloads/exedra/jp-xapk') +
+        downloadCard(data, 'exedra', 'tools', 'TW / JP TOOLS ' + version('tools'), separate ? '历史工具，内置清单早于以上原包' : '安装与升级工具', './downloads/exedra/tools') +
         '</div><div class="quick-links">' +
-        '' +
+        '<a href="#home/tw-mumu">台服 MuMu 教程</a><a href="#home/tw-phone">台服手机教程</a>' +
+        '<a href="#home/jp-android">日服教程</a><a href="#home/integrity">版本与校验</a>' +
         '<a href="https://mme.so-net.tw/" target="_blank" rel="noreferrer">TW OFFICIAL ↗</a>' +
         '<a href="https://www.madoka-exedra.com/" target="_blank" rel="noreferrer">JP OFFICIAL ↗</a>' +
         '</div>';
@@ -616,7 +627,7 @@ export function renderContent(programId, subId, data) {
     if (subId === 'integrity') {
       const files = data.integrity && data.integrity.files ? data.integrity.files : {};
       return '<p class="content-kicker">EXEDRA / INTEGRITY</p><h2>校验与验证记录</h2>' +
-        '<p>这里保留旧 Exedra 下载站使用的版本清单、完整 XAPK SHA-256、每个 split 的固定哈希与验证记录。</p>' +
+        '<p>按下方版本号核对原包、签名证书和三个分包。文件校验通过只说明文件一致，启动实测见对应教程。</p>' +
         renderIntegrityBlock('TW ORIGINAL CLIENT', files.twManifest && files.twManifest.content, files.twVerification && files.twVerification.content, files.twSums && files.twSums.content) +
         renderIntegrityBlock('JP ORIGINAL CLIENT', files.jpManifest && files.jpManifest.content, files.jpVerification && files.jpVerification.content, files.jpSums && files.jpSums.content) +
         '<div class="quick-links"><a href="./data/exedra-integrity.json" target="_blank" rel="noreferrer">RAW INTEGRITY JSON ↗</a></div>';
@@ -638,8 +649,19 @@ export function renderContent(programId, subId, data) {
     }
     const doc = data.docs.get(subId);
     if (!doc) return '<p>DOCUMENT LOADING...</p>';
-    return '<p class="content-kicker">EXEDRA / GUIDE / ' + escapeHtml(subId.toUpperCase()) + '</p>' +
-      renderMarkdown(doc.content, doc.path);
+    const en = subId.endsWith('-en');
+    const jp = subId === 'jp-android';
+    const quick = /^(tw-(mumu|phone|client)|jp-android)/.test(subId)
+      ? '<div class="quick-links">' +
+        (jp ? link('jpXapk', 'jp-xapk', 'JP XAPK') : link('twXapk', 'tw-xapk', 'TW XAPK')) +
+        (subId.startsWith('tw-phone') || doc.archived || (separate && subId === 'tw-client-113') ? '' : link('tools', 'tools', en ? 'Tools ZIP' : '安装工具 ZIP')) +
+        '<a href="#home/integrity">SHA-256</a><a href="#home/exedra-downloads">' + (en ? 'All downloads' : '全部下载') + '</a></div>'
+      : '';
+    return '<p class="content-kicker">EXEDRA / GUIDE / ' + escapeHtml(subId.replace('tw-client-113', 'tw-client').toUpperCase()) + '</p>' + quick +
+      renderMarkdown(doc.content, doc.path) +
+      (doc.archived ? '<details class="terminal-details"><summary>' +
+        (en ? 'Archived instructions · older versions only' : '展开历史教程（仅适用于旧版本）') +
+        '</summary>' + renderMarkdown(doc.archived, doc.path) + '</details>' : '');
   }
 
   if (subId === 'contact-about') return contactHtml();

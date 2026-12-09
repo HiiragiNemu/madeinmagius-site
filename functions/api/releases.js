@@ -1,3 +1,5 @@
+import { resolveExedra } from '../../lib/exedra-releases.js';
+
 const BILIBILI_PINNED_USERSCRIPT = {
   name: 'bilibili-follower-snapshot-v0.2.13.user.js',
   size: 171344,
@@ -151,25 +153,6 @@ const PROJECTS = {
       signature: /^SIGNATURE-VERIFICATION\.txt$/i,
     },
   },
-  exedra: {
-    repo: 'HiiragiNemu/MagiaExedraTWTools',
-    mode: 'scan',
-    routes: { twXapk: 'tw-xapk', jpXapk: 'jp-xapk' },
-    fallbackAssets: {
-      jpXapk: {
-        name: 'com.aniplex.magia.exedra.jp-3.22.0-26102219.xapk',
-        size: 950073201,
-        digest: 'sha256:6d5e82ae0ea11860b972dab8bdd91bff258694e2447c355e0b8dc9a372407f91',
-        content_type: 'application/xapk-package-archive',
-        download: './downloads/exedra/jp-xapk',
-      },
-    },
-    assets: {
-      twXapk: /^tw\.sonet\.magiaexedra-.*\.xapk$/i,
-      jpXapk: /^com\.aniplex\.magia\.exedra\.jp-.*\.xapk$/i,
-      tools: /^MagiaExedraTWJPTools-v.*\.zip$/i,
-    },
-  },
 };
 
 function githubHeaders(token, accept = 'application/vnd.github+json') {
@@ -265,35 +248,14 @@ async function latestProject(key, config, token) {
   };
 }
 
-async function scannedProject(key, config, token) {
-  const releases = (await githubJson(
-    `https://api.github.com/repos/${config.repo}/releases?per_page=30`,
-    token,
-  )).filter(release => !release.draft && !release.prerelease);
-  const found = {};
-  const sourceTags = {};
-  for (const release of releases) {
-    for (const [assetKey, matcher] of Object.entries(config.assets)) {
-      if (found[assetKey]) continue;
-      const asset = (release.assets || []).find(candidate => matcher.test(candidate.name));
-      if (!asset) continue;
-      found[assetKey] = assetShape(asset, key, assetKey, config.routes?.[assetKey] || assetKey);
-      sourceTags[assetKey] = release.tag_name;
-    }
+async function exedraProject(token) {
+  const project = await resolveExedra(githubJson, token);
+  // Only expose public metadata, not the authenticated asset API endpoint.
+  for (const [key, asset] of Object.entries(project.assets)) {
+    const { id, name, size, digest, content_type, download, browser_download_url } = asset;
+    project.assets[key] = { id, name, size, digest, content_type, download, browser_download_url };
   }
-  return {
-    tag: 'multi-release',
-    name: 'Magia Exedra TW / JP',
-    published_at: releases[0]?.published_at || null,
-    release_url: `https://github.com/${config.repo}/releases`,
-    source_tags: sourceTags,
-    assets: Object.fromEntries(
-      Object.keys(config.assets).map(assetKey => [
-        assetKey,
-        found[assetKey] || config.fallbackAssets?.[assetKey] || null,
-      ]),
-    ),
-  };
+  return project;
 }
 
 function responseJson(data, status = 200) {
@@ -309,9 +271,11 @@ function responseJson(data, status = 200) {
 
 export async function onRequestGet(context) {
   const token = context.env.GITHUB_RELEASES_TOKEN;
+  const exedra = exedraProject(token);
   if (!token) {
     return responseJson({
       source: 'cloudflare-unconfigured',
+      projects: { exedra: await exedra },
       error: 'GITHUB_RELEASES_TOKEN is not configured',
     }, 503);
   }
@@ -320,9 +284,7 @@ export async function onRequestGet(context) {
     const entries = await Promise.all(
       Object.entries(PROJECTS).map(async ([key, config]) => [
         key,
-        config.mode === 'scan'
-          ? await scannedProject(key, config, token)
-          : await latestProject(key, config, token),
+        await latestProject(key, config, token),
       ]),
     );
 
@@ -330,11 +292,12 @@ export async function onRequestGet(context) {
       schema: 'magiuslink-live-releases/v3',
       source: 'cloudflare-live',
       generated_at: new Date().toISOString(),
-      projects: Object.fromEntries(entries),
+      projects: { ...Object.fromEntries(entries), exedra: await exedra },
     });
   } catch (error) {
     return responseJson({
       source: 'cloudflare-error',
+      projects: { exedra: await exedra },
       error: error instanceof Error ? error.message : 'unknown release sync error',
     }, 502);
   }

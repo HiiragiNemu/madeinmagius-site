@@ -145,7 +145,8 @@ test('terminal optics, responsive information hierarchy, home jump and public do
   await page.goto('/#home/tw-client-113', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-group="exedra-group"]')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('[data-sub="tw-client-113"]')).toHaveClass(/is-selected/);
-  await expect(page.locator('#content-panel')).toContainText('1.1.3');
+  const integrity = await (await page.request.get('/data/exedra-integrity.json')).json();
+  await expect(page.locator('#content-panel')).toContainText(integrity.files.twManifest.content.latestVersion);
 
   await page.locator('[data-program="pixiv"]').evaluate(el => el.click());
   await expect(page.locator('[data-sub="android"]')).toBeVisible();

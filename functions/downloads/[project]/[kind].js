@@ -1,3 +1,5 @@
+import { exedraKinds, resolveExedra } from '../../../lib/exedra-releases.js';
+
 const BILIBILI_PINNED_USERSCRIPT = {
   name: 'bilibili-follower-snapshot-v0.2.13.user.js',
   size: 171344,
@@ -109,25 +111,7 @@ const PROJECTS = {
       signature: /^SIGNATURE-VERIFICATION\.txt$/i,
     },
   },
-  exedra: {
-    repo: 'HiiragiNemu/MagiaExedraTWTools',
-    mode: 'scan',
-    legacy: {
-      'jp-xapk': {
-        name: 'com.aniplex.magia.exedra.jp-3.22.0-26102219.xapk',
-        size: 950073201,
-        digest: 'sha256:6d5e82ae0ea11860b972dab8bdd91bff258694e2447c355e0b8dc9a372407f91',
-        content_type: 'application/xapk-package-archive',
-        legacy_url: 'https://github.com/HiiragiNemu/MagiaExedraTWTools/releases/download/jp-v3.22.0/com.aniplex.magia.exedra.jp-3.22.0-26102219.xapk',
-        redirect_to_origin: true,
-      },
-    },
-    kinds: {
-      'tw-xapk': /^tw\.sonet\.magiaexedra-.*\.xapk$/i,
-      'jp-xapk': /^com\.aniplex\.magia\.exedra\.jp-.*\.xapk$/i,
-      tools: /^MagiaExedraTWJPTools-v.*\.zip$/i,
-    },
-  },
+  exedra: { kinds: exedraKinds },
 };
 
 function githubHeaders(token, accept = 'application/vnd.github+json') {
@@ -173,20 +157,6 @@ function atLeast(tag, minimum) {
 async function getAsset(config, kind, token) {
   const matcher = config.kinds[kind];
   if (config.pinned?.[kind]) return config.pinned[kind];
-
-  if (config.mode === 'scan') {
-    const releases = (await githubJson(
-      `https://api.github.com/repos/${config.repo}/releases?per_page=30`,
-      token,
-    )).filter(release => !release.draft && !release.prerelease);
-    for (const release of releases) {
-      const found = (release.assets || []).find(candidate => matcher.test(candidate.name));
-      if (found) return found;
-    }
-    const fallback = config.legacy?.[kind];
-    if (fallback) return fallback;
-    throw new Error(`asset not found: ${kind}`);
-  }
 
   const release = await githubJson(
     `https://api.github.com/repos/${config.repo}/releases/latest`,
@@ -289,34 +259,40 @@ function copyHeader(target, source, name) {
   if (value) target.set(name, value);
 }
 
+function publicRedirect(url) {
+  return new Response(null, {
+    status: 302,
+    headers: { location: url, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
+  });
+}
+
 async function handle(context, headOnly = false, pinnedAsset = null) {
   const token = context.env.GITHUB_RELEASES_TOKEN;
-  if (!token) return error('Release mirror is not configured yet.', 503);
-
   const project = String(context.params.project || '');
   const kind = String(context.params.kind || '');
   const config = PROJECTS[project];
-  if (!pinnedAsset && (!config || !config.kinds[kind])) return error('Unknown release route.', 404);
+  const exedra = !pinnedAsset && project === 'exedra';
+  if (!token && !exedra) return error('Release mirror is not configured yet.', 503);
+  if (!pinnedAsset && !Object.hasOwn(config?.kinds || {}, kind)) return error('Unknown release route.', 404);
 
   try {
-    const asset = pinnedAsset || await getAsset(config, kind, token);
-    // This public fallback accepts browser downloads but rejects Worker proxying.
-    // GitHub-hosted assets still use the normal authenticated streaming path.
-    if (asset.redirect_to_origin) {
-      return new Response(null, {
-        status: 302,
-        headers: {
-          location: asset.legacy_url,
-          'cache-control': 'no-store',
-          'x-content-type-options': 'nosniff',
-        },
-      });
-    }
+    const asset = exedra
+      ? (await resolveExedra(githubJson, token)).assets[exedraKinds[kind]]
+      : pinnedAsset || await getAsset(config, kind, token);
+    if (asset.redirect_to_origin) return publicRedirect(asset.legacy_url);
+    if (exedra && !asset.url) return publicRedirect(asset.browser_download_url);
     const range = context.request?.headers?.get('range') || null;
-    const binaryResponse = headOnly ? null : await getBinary(asset, token, range);
+    let binaryResponse;
+    try {
+      binaryResponse = headOnly ? null : await getBinary(asset, token, range);
+    } catch (cause) {
+      if (exedra) return publicRedirect(asset.browser_download_url);
+      throw cause;
+    }
 
     if (binaryResponse && !(binaryResponse.ok || binaryResponse.status === 206)) {
       if (binaryResponse.status === 416) return error('Requested range is not satisfiable.', 416);
+      if (exedra) return publicRedirect(asset.browser_download_url);
       throw new Error(`asset fetch failed: ${binaryResponse.status}`);
     }
 

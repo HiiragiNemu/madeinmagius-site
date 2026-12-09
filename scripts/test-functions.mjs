@@ -32,40 +32,69 @@ const fixtures = {
   },
 };
 
-const exedraReleases = [
-  {
-    tag_name:'tw-jp-tools-v9.0.0', published_at:'2026-09-19T00:00:00Z',
-    assets:[
-      {id:31,name:'MagiaExedraTWJPTools-v9.0.0.zip',size:7,digest:'sha256:eee',content_type:'application/zip',url:'https://api.github.test/assets/31'},
-    ],
-  },
-  {
-    tag_name:'jp-v3.21.0', published_at:'2026-09-18T00:00:00Z',
-    assets:[],
-  },
-  {
-    tag_name:'v9.0.0', published_at:'2026-09-17T00:00:00Z',
-    assets:[
-      {id:33,name:'tw.sonet.magiaexedra-9.0.0-99999999.xapk',size:9,digest:'sha256:ggg',content_type:'application/octet-stream',url:'https://api.github.test/assets/33'},
-    ],
-  },
+const snapshot = JSON.parse(await readFile(new URL('../data/releases.json', import.meta.url))).projects.exedra;
+const routes = { twXapk: 'tw-xapk', jpXapk: 'jp-xapk', tools: 'tools' };
+const env = { GITHUB_RELEASES_TOKEN: 'fake-token' };
+const sha = digit => 'sha256:' + digit.repeat(64);
+const live = (name, id) => ({
+  id, name, size: 3, digest: sha(String(id % 10)), state: 'uploaded',
+  url: 'https://api.github.com/repos/HiiragiNemu/MagiaExedraTWTools/releases/assets/' + id,
+});
+const newer = [
+  { tag_name: 'tw-jp-tools-v9.0.0', published_at: '2090-09-19T00:00:00Z',
+    assets: [live('MagiaExedraTWJPTools-v9.0.0.zip', 31)] },
+  { tag_name: 'v9.0.0', published_at: '2090-09-17T00:00:00Z',
+    assets: [live('tw.sonet.magiaexedra-9.0.0-99999999.xapk', 33)] },
 ];
-
-// Authenticated release lists can contain unpublished entries before stable ones.
-const unpublishedReleases = ['draft', 'prerelease'].map((flag, index) => ({
-  tag_name: `${flag}-v99.0.0`, [flag]: true, published_at: '2099-01-01T00:00:00Z',
+const unpublished = ['draft', 'prerelease'].map(flag => ({
+  tag_name: flag, [flag]: true, published_at: '2099-01-01T00:00:00Z',
   assets: [
-    {id: 900 + index, name: 'com.aniplex.magia.exedra.jp-99.0.0.xapk', size: 99, digest: 'sha256:unpublished-jp', url: 'https://unexpected.test/unpublished-jp'},
-    {id: 910 + index, name: 'tw.sonet.magiaexedra-99.0.0.xapk', size: 99, digest: 'sha256:unpublished-tw', url: 'https://unexpected.test/unpublished-tw'},
-    {id: 920 + index, name: 'MagiaExedraTWJPTools-v99.0.0.zip', size: 99, digest: 'sha256:unpublished-tools', url: 'https://unexpected.test/unpublished-tools'},
+    live('com.aniplex.magia.exedra.jp-99.0.0-99999999.xapk', 91),
+    live('tw.sonet.magiaexedra-99.0.0-99999999.xapk', 92),
+    live('MagiaExedraTWJPTools-v99.0.0.zip', 93),
   ],
 }));
-exedraReleases.unshift(...unpublishedReleases);
+let exedraReleases = [...unpublished, ...newer];
+let binaryFailure = 0;
+
+function exedraDownload(key, method = 'GET', headers, environment = env) {
+  const kind = routes[key];
+  const handler = method === 'HEAD' ? headDownload : download;
+  return handler({
+    env: environment, params: { project: 'exedra', kind },
+    request: new Request('https://site.test/downloads/exedra/' + kind, { method, headers }),
+  });
+}
+
+async function checkSnapshot(environment = env, expectedStatus = 200) {
+  const response = await releases({ env: environment });
+  assert.equal(response.status, expectedStatus);
+  const { projects: { exedra } } = await response.json();
+  assert.equal(exedra.published_at, snapshot.published_at);
+  for (const [key, kind] of Object.entries(routes)) {
+    const fixed = snapshot.assets[key];
+    assert.equal(exedra.assets[key].download, './downloads/exedra/' + kind);
+    for (const field of ['name', 'size', 'digest', 'browser_download_url']) {
+      assert.equal(exedra.assets[key][field], fixed[field]);
+    }
+    assert.equal(exedra.source_tags[key], new URL(fixed.browser_download_url).pathname.split('/').at(-2));
+    for (const method of ['GET', 'HEAD']) {
+      const reply = await exedraDownload(key, method, { Range: 'bytes=0-1' }, environment);
+      assert.equal(reply.status, 302);
+      assert.equal(reply.headers.get('location'), fixed.browser_download_url);
+      assert.equal(reply.headers.get('content-length'), null);
+      assert.ok(!JSON.stringify([...reply.headers]).includes('fake-token'));
+    }
+  }
+}
 
 globalThis.fetch = async (input, init = {}) => {
   const url = String(input);
 
   if (url.includes('HiiragiNemu/MagiaExedraTWTools/releases?per_page=30')) {
+    if (exedraReleases === 'throw') throw new Error('offline');
+    if (exedraReleases === 'http-error') return new Response(null, { status: 403 });
+    if (exedraReleases === 'bad-json') return new Response('not JSON');
     return new Response(JSON.stringify(exedraReleases),{status:200,headers:{'content-type':'application/json'}});
   }
 
@@ -89,15 +118,10 @@ globalThis.fetch = async (input, init = {}) => {
     return new Response(new Uint8Array([1,2,3]),{status:200,headers:{'accept-ranges':'bytes'}});
   }
 
-  if (url.startsWith('https://d.apkpure.net/b/XAPK/com.aniplex.magia.exedra.jp')) {
-    return new Response(new Uint8Array([1,2,3]),{
-      status:200,
-      headers:{'content-type':'application/xapk-package-archive','accept-ranges':'bytes'},
-    });
-  }
-
-  const asset = url.match(/api\.github\.test\/assets\/(\d+)$/);
+  const asset = url.match(/\/assets\/(\d+)$/);
   if (asset) {
+    if (binaryFailure === 'throw') throw new Error('offline');
+    if (binaryFailure) return new Response(null, { status: binaryFailure });
     return new Response(null,{status:302,headers:{location:`https://objects.test/${asset[1]}`}});
   }
 
@@ -155,17 +179,12 @@ try {
 
   assert.equal(data.projects.exedra.assets.twXapk.name,'tw.sonet.magiaexedra-9.0.0-99999999.xapk');
   assert.equal(data.projects.exedra.assets.twXapk.download,'./downloads/exedra/tw-xapk');
-  assert.equal(data.projects.exedra.assets.jpXapk.name,'com.aniplex.magia.exedra.jp-3.22.0-26102219.xapk');
+  assert.equal(data.projects.exedra.assets.jpXapk.name,snapshot.assets.jpXapk.name);
   assert.equal(data.projects.exedra.assets.jpXapk.download,'./downloads/exedra/jp-xapk');
   assert.equal(data.projects.exedra.assets.tools.name,'MagiaExedraTWJPTools-v9.0.0.zip');
-  assert.equal(data.projects.exedra.published_at,'2026-09-19T00:00:00Z');
+  assert.equal(data.projects.exedra.published_at,'2090-09-19T00:00:00Z');
   assert.equal(data.projects.exedra.source_tags.twXapk,'v9.0.0');
-  assert.ok(!JSON.stringify(data.projects.exedra).includes('unpublished'));
-  for (const [kind, digest] of [['tw-xapk','sha256:ggg'],['tools','sha256:eee']]) {
-    const stableHead = await headDownload({env:{GITHUB_RELEASES_TOKEN:'fake-token'},params:{project:'exedra',kind},request:new Request(`https://site.test/downloads/exedra/${kind}`,{method:'HEAD'})});
-    assert.equal(stableHead.status,200);
-    assert.equal(stableHead.headers.get('x-release-digest'),digest);
-  }
+  assert.equal((await exedraDownload('twXapk', 'HEAD')).headers.get('x-release-digest'), sha('3'));
   assert.ok(!JSON.stringify(data).includes('fake-token'));
 
   const binary = await download({
@@ -223,42 +242,6 @@ try {
   assert.equal(neteaseHead.headers.get('content-length'),'18331073');
   assert.equal(neteaseHead.headers.get('x-release-digest'),'sha256:2cca372d639cb0a1d3fb0d53ef7188246d44e3ce2eeaa2e06e86fc7e366daa73');
 
-  const jp = await download({
-    env:{GITHUB_RELEASES_TOKEN:'fake-token'},
-    params:{project:'exedra',kind:'jp-xapk'},
-    request:new Request('https://site.test/downloads/exedra/jp-xapk'),
-  });
-  assert.equal(jp.status,302);
-  assert.equal(jp.headers.get('location'),'https://github.com/HiiragiNemu/MagiaExedraTWTools/releases/download/jp-v3.22.0/com.aniplex.magia.exedra.jp-3.22.0-26102219.xapk');
-  assert.equal(jp.headers.get('x-release-digest'),null);
-  assert.equal(jp.headers.get('content-length'),null);
-  assert.ok(!JSON.stringify([...jp.headers]).includes('fake-token'));
-
-  const jpHead = await headDownload({
-    env:{GITHUB_RELEASES_TOKEN:'fake-token'},
-    params:{project:'exedra',kind:'jp-xapk'},
-    request:new Request('https://site.test/downloads/exedra/jp-xapk',{method:'HEAD'}),
-  });
-  assert.equal(jpHead.status,302);
-  assert.equal(jpHead.headers.get('location'),jp.headers.get('location'));
-
-  // Once the source repository has a JP asset, keep the canonical route and stream it.
-  exedraReleases.find(item => item.tag_name === 'jp-v3.21.0').assets.push({
-    id:44,name:'com.aniplex.magia.exedra.jp-3.21.0.xapk',size:3,
-    digest:'sha256:jp-test',content_type:'application/octet-stream',
-    url:'https://api.github.test/assets/44',
-  });
-  const githubMetadata = await (await releases({env:{GITHUB_RELEASES_TOKEN:'fake-token'}})).json();
-  assert.equal(githubMetadata.projects.exedra.assets.jpXapk.download,'./downloads/exedra/jp-xapk');
-  const githubJp = await download({
-    env:{GITHUB_RELEASES_TOKEN:'fake-token'},
-    params:{project:'exedra',kind:'jp-xapk'},
-    request:new Request('https://site.test/downloads/exedra/jp-xapk'),
-  });
-  assert.equal(githubJp.status,200);
-  assert.equal(githubJp.headers.get('x-release-digest'),'sha256:jp-test');
-  assert.equal(githubJp.headers.get('location'),null);
-
   const missing = await download({
     env:{GITHUB_RELEASES_TOKEN:'fake-token'},
     params:{project:'bad',kind:'bad'},
@@ -266,25 +249,56 @@ try {
   });
   assert.equal(missing.status,404);
 
-  // Unpublished-only or empty lists use the fixed public fallback, not previews.
-  const stableList = exedraReleases.slice();
-  for (const list of [unpublishedReleases, []]) {
-    exedraReleases.splice(0,exedraReleases.length,...list);
-    const fallback = await (await releases({env:{GITHUB_RELEASES_TOKEN:'fake-token'}})).json();
-    assert.equal(fallback.projects.exedra.assets.jpXapk.name,'com.aniplex.magia.exedra.jp-3.22.0-26102219.xapk');
-    assert.equal(fallback.projects.exedra.assets.jpXapk.size,950073201);
-    assert.equal(fallback.projects.exedra.assets.jpXapk.digest,'sha256:6d5e82ae0ea11860b972dab8bdd91bff258694e2447c355e0b8dc9a372407f91');
-    assert.equal(fallback.projects.exedra.published_at,null);
-    assert.deepEqual(fallback.projects.exedra.source_tags,{});
-    for (const handler of [download,headDownload]) {
-      const reply = await handler({env:{GITHUB_RELEASES_TOKEN:'fake-token'},params:{project:'exedra',kind:'jp-xapk'},request:new Request('https://site.test/downloads/exedra/jp-xapk')});
-      assert.equal(reply.status,302);
-      assert.equal(reply.headers.get('location'),'https://github.com/HiiragiNemu/MagiaExedraTWTools/releases/download/jp-v3.22.0/com.aniplex.magia.exedra.jp-3.22.0-26102219.xapk');
-    }
-  }
-  exedraReleases.splice(0,exedraReleases.length,...stableList);
+  // An incomplete list keeps the two newer products live and JP on its public snapshot.
+  assert.equal((await exedraDownload('jpXapk')).headers.get('location'), snapshot.assets.jpXapk.browser_download_url);
+  assert.equal((await exedraDownload('tools', 'HEAD')).headers.get('x-release-digest'), sha('1'));
 
-  console.log('cloudflare function tests: ok; Exedra draft/prerelease, current fallback and stable GET/HEAD preserved');
+  // Unsorted releases, numeric minor versions, and distinct builds of the same XAPK.
+  const jp = live('com.aniplex.magia.exedra.jp-9.10.0-100.xapk', 44);
+  exedraReleases.push(
+    { tag_name: 'jp-v9.9.0', assets: [live('com.aniplex.magia.exedra.jp-9.9.0-999.xapk', 45)] },
+    { tag_name: 'jp-v9.10.0', assets: [jp, live('com.aniplex.magia.exedra.jp-9.10.0-99.xapk', 46)] },
+  );
+  const chosen = (await (await releases({ env })).json()).projects.exedra.assets.jpXapk;
+  assert.equal(chosen.name, jp.name);
+  assert.equal(chosen.url, undefined);
+  assert.equal((await exedraDownload('jpXapk')).status, 200);
+  const range = await exedraDownload('jpXapk', 'GET', { Range: 'bytes=0-1' });
+  assert.equal(range.status, 206);
+  assert.equal(range.headers.get('content-range'), 'bytes 0-1/3');
+  assert.equal(range.headers.get('content-length'), '2');
+  assert.equal(range.headers.get('x-release-digest'), jp.digest);
+
+  // A failed binary proxy must not send users to a different version than the API advertised.
+  for (binaryFailure of [503, 'throw']) {
+    const direct = await exedraDownload('jpXapk');
+    assert.equal(direct.status, 302);
+    assert.equal(direct.headers.get('location'), chosen.browser_download_url);
+  }
+  binaryFailure = 416;
+  assert.equal((await exedraDownload('jpXapk')).status, 416);
+  binaryFailure = 0;
+
+  const fixed = snapshot.assets.twXapk;
+  const same = { ...live(fixed.name, 47), size: fixed.size, digest: fixed.digest };
+  exedraReleases = [{ tag_name: 'same', assets: [same] }];
+  assert.equal((await exedraDownload('twXapk', 'HEAD')).headers.get('x-release-digest'), fixed.digest);
+  const stale = [{ tag_name: 'stale', assets: [
+    live('tw.sonet.magiaexedra-0.0.1-1.xapk', 51),
+    live('com.aniplex.magia.exedra.jp-0.0.1-1.xapk', 52),
+    live('MagiaExedraTWJPTools-v0.0.1.zip', 53),
+    { ...same, digest: sha('0') }, { ...same, size: 1 },
+    { ...jp, digest: null }, { ...jp, state: 'starter' }, { ...jp, url: 'https://unexpected.test/' },
+  ] }];
+  for (exedraReleases of [unpublished, [], stale, { unexpected: true }, 'http-error', 'bad-json', 'throw']) {
+    await checkSnapshot();
+  }
+  await checkSnapshot({}, 503); // Global configuration status stays unchanged.
+  assert.equal((await download({ env: {}, params: { project: 'bilibili', kind: 'android' } })).status, 503);
+  globalThis.fetch = async () => { throw new Error('all repositories offline'); };
+  await checkSnapshot(env, 502);
+
+  console.log('cloudflare function tests: ok; Exedra stable selection, public fallback, failures, GET/HEAD/Range');
 } finally {
   globalThis.fetch = originalFetch;
 }

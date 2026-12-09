@@ -96,3 +96,13 @@ npm run build
 - 本下载站通过 Cloudflare Git 集成直接验证、构建和部署；应用下载与更新接口动态读取已验证的正式 Release。Cloudflare 自身构建次数和时长限制仍适用。
 - 重复的浏览器/更新路由/字体维护 Actions 改为仅手动。原 GitHub Pages 镜像保留其公开仓库的标准 Ubuntu 发布任务；它不消耗私有仓库的 Actions 分钟额度，且不是 APK 或 Cloudflare 主站发布的前置依赖。
 - 不为额度改变任何应用仓库可见性。密钥和发布凭据只在 Cloudflare production 加密环境中，preview 不配置密钥。
+
+## 同步 Exedra 原包、教程和校验页
+
+使用 Node 24、Git 和已登录的 GitHub CLI。先在工具仓拉取最新 main 对象。
+站点只读取远端 main 对应提交以及已经公开的 Release，不上传文件。
+
+- 原包和匹配的向导均已发布：`npm run sync:exedra -- <工具仓目录>`。
+- 原包先发布：`npm run sync:exedra -- <工具仓目录> --packages-only 1.2.3 3.25.1 1.4.3`（依次为台服、日服和已公开旧工具）。此模式以两份公开实测 JSON 生成校验页，保留旧教程并标明适用范围。若实测状态改变，先更新对应文案。
+
+运行 `npm run check`、`npm run build` 及 `node scripts/check-public-links.mjs`，检查差异后再发布。客户端签名、安装、游戏启动和资源更新分别记录。

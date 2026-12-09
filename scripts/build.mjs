@@ -1,4 +1,4 @@
-import { checkExedra } from './sync-exedra.mjs';
+import { checkExedra, snapshotSource } from './sync-exedra.mjs';
 import { versionStaticAssets } from './version-static-assets.mjs';
 import { spawnSync } from 'node:child_process';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -60,6 +60,9 @@ const exedraDocs = JSON.parse(await readFile('data/exedra-docs.json','utf8'));
 const exedraIntegrity = JSON.parse(await readFile('data/exedra-integrity.json','utf8'));
 
 checkExedra(releaseData.projects.exedra, exedraDocs, exedraIntegrity);
+if ((await readFile('lib/exedra-snapshot.js','utf8')).replaceAll('\r\n','\n') !== snapshotSource(releaseData.projects.exedra)) {
+  throw new Error('Exedra Functions snapshot differs from the public downloads. Run npm run sync:exedra.');
+}
 const requiredDocIds = ['tw-mumu','tw-phone','jp-android','steam','tw-client-113','tw-mumu-en','tw-phone-en'];
 const availableDocIds = new Set((exedraDocs.docs || []).map(item => item.id));
 if (availableDocIds.has('tw-demo')) throw new Error('Internal MuMu demo script leaked into public tutorial data');

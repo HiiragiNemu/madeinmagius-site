@@ -339,9 +339,9 @@ export function renderContent(programId, subId, data) {
       '<article class="download-card"><h3>UNIVERSAL ADV READER</h3><p class="meta-line">universal-adv-reader.pages.dev</p>' +
       '<a class="download-button" href="https://universal-adv-reader.pages.dev/apps/web" target="_blank" rel="noopener noreferrer">打开通用阅读网站 ↗</a></article>';
     if (subId === 'reporting-records') return '<p class="content-kicker">MAGIUS LINK / RECORDS</p><h2>事件原图与全量记录</h2>' +
-      '<p>查看《魔法纪录》中文版事件全套 21 张无删改原图、2026-11-30 B站多页面实查截图（累计 85 条动态下架 / 31 条侵权投诉、3 次禁言共 29 天含 15 天禁言、两版 Toy 均下架、未通过稿件 9 个、评论落差 330/238），以及圆周率 11 月历次动态/视频与 4,433 条历史公开发言全量检索。</p>' +
-      '<article class="download-card"><h3>21 张事件原图、30 张 B站实拍截图、近期动态与 4,433 条检索</h3>' +
-      '<p>支持各分区独立折叠、阶段筛选与手机端自适应排布，内置 00 至 18 无黑框原图、对方 11-15/22/23/27 最新动态与视频 BV15n1EzrEbS 实拍及全部 4,433 条发言实时搜索。</p>' +
+      '<p>查看《魔法纪录》中文版事件全套 21 张无删改原图、2026-12-09 B站多页面实查截图（累计 96 条动态下架 / 41 条侵权投诉、3 次禁言共 29 天于 12-08 解禁、BV1q4Wa67EB2 评论由 351 持续跌至 324、已反查还原 12 条被删评论正文），以及圆周率 11 月历次动态/视频与 4,433 条历史公开发言全量检索。</p>' +
+      '<article class="download-card"><h3>21 张事件原图、35 张 B站实拍截图、掉评追踪与 4,433 条检索</h3>' +
+      '<p>支持各分区独立折叠、阶段筛选与手机端自适应排布，新增 BV1q4Wa67EB2 五阶段掉评轨迹表与 17 条被删评论还原对照，实时检索全部 4,433 条发言。</p>' +
       '<a class="download-button" href="./assets/reports/reporting-records-20261116.html" target="_blank" rel="noopener noreferrer">打开事件记录专页 ↗</a></article>';
     if (subId === 'programs') {
       return '<p class="content-kicker">MAGIUS LINK / EVIDENCE</p><h2>资源比对与证据记录</h2>' +

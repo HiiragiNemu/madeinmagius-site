@@ -102,8 +102,8 @@
 
     const metrics = [
       [data.gallery.length, '完整事件原图 (00–18)', '全套高清原图 · 无黑框遮盖'],
-      [`${cp.bv1q4CommentsBackend ?? 348} / ${cp.bv1q4CommentsPublicVisible ?? 249}`, 'BV1q4Wa67EB2 评论落差', `后台 ${cp.bv1q4CommentsBackend ?? 348} 条（11-16 为 ${cp.bv1q4CommentsBaseline ?? 351}）· 前台仅显 ${cp.bv1q4CommentsPublicVisible ?? 249}（差 ${cp.bv1q4CommentsDiscrepancy ?? 99} 条）`, 'metric-value-text'],
-      [`${cp.uploadNotPassedTotal ?? 8} 稿件 / ${summary.dynamicEvents} 动态`, '全站受限与禁言记录', cp.heroRestrictionDetail || `${cp.uploadLocked ?? 6} 锁定 + ${cp.uploadReturnedSelfOnly ?? 2} 退回仅自见 · 2×7天禁言 · 个人QQ封禁`, 'metric-value-text'],
+      [`${cp.bv1q4CommentsBackend ?? 324} / ${cp.bv1q4CommentsPublicVisible ?? 231}`, 'BV1q4Wa67EB2 评论持续下降', `后台 351→${cp.bv1q4CommentsBackend ?? 324}（-${(cp.bv1q4CommentsBaseline ?? 351) - (cp.bv1q4CommentsBackend ?? 324)}）· 前台 249→${cp.bv1q4CommentsPublicVisible ?? 231}（-${249 - (cp.bv1q4CommentsPublicVisible ?? 231)}）· 落差 ${cp.bv1q4CommentsDiscrepancy ?? 93}`, 'metric-value-text'],
+      [`${cp.uploadNotPassedTotal ?? 9} 稿件 / ${summary.dynamicEvents} 动态`, '全站受限与禁言记录', cp.heroRestrictionDetail || `${cp.uploadLocked ?? 7} 锁定 + ${cp.uploadReturnedSelfOnly ?? 2} 退回仅自见 · 3次禁言共29天 · 个人QQ封禁`, 'metric-value-text'],
       [data.archiveSummary?.totalRecords || 4433, '4,433 条历史公开发言', `UID 647014264 (4,329) + 1703887112 (104) · 另附 ${(data.opponentUpdates || []).length} 条近期动态/非归档实录`],
     ];
     const container = document.getElementById('summary-metrics');
@@ -390,12 +390,111 @@
     }
   }
 
+  function renderCommentDropHistory(rows = [], note = '') {
+    const box = document.getElementById('comment-drop-box');
+    const barsHost = document.getElementById('comment-drop-bars');
+    const tbody = document.getElementById('comment-drop-body');
+    const noteEl = document.getElementById('comment-drop-note');
+    const jumpBtn = document.getElementById('jump-removed-comments-btn');
+    if (!box || !barsHost || !tbody) return;
+    if (!Array.isArray(rows) || !rows.length) {
+      box.hidden = true;
+      return;
+    }
+    if (noteEl) noteEl.textContent = note || '';
+    const maxVal = Math.max(351, ...rows.map(r => Number(r.backend) || 0));
+    barsHost.replaceChildren();
+    tbody.replaceChildren();
+
+    for (const row of rows) {
+      const barRow = el('div', 'drop-bar-row');
+      barRow.append(el('span', 'drop-bar-label', row.date));
+      const track = el('div', 'drop-bar-track');
+      const backFill = el('div', 'drop-bar-fill');
+      backFill.style.width = `${Math.max(4, Math.round((Number(row.backend) || 0) / maxVal * 1000) / 10)}%`;
+      track.append(backFill);
+      if (row.publicVisible !== null && row.publicVisible !== undefined) {
+        const pubFill = el('div', 'drop-bar-fill is-public');
+        pubFill.style.width = `${Math.max(3, Math.round(Number(row.publicVisible) / maxVal * 1000) / 10)}%`;
+        track.append(pubFill);
+      }
+      barRow.append(
+        track,
+        el('span', 'drop-bar-val', `后台 ${row.backend} (${row.deltaBackend})${row.publicVisible !== null && row.publicVisible !== undefined ? ` / 前台 ${row.publicVisible}` : ''}`)
+      );
+      barsHost.append(barRow);
+
+      const tr = el('tr');
+      const deltaTd = el('td', row.deltaBackend && row.deltaBackend.startsWith('-') ? 'drop-delta-neg' : 'date-cell', row.deltaBackend || '—');
+      const pubText = row.publicVisible !== null && row.publicVisible !== undefined
+        ? `${row.publicVisible}（${row.deltaPublic || '—'}）`
+        : '—';
+      const gapText = row.gap !== null && row.gap !== undefined ? `${row.gap} 条` : '—';
+      const noteTd = el('td');
+      noteTd.append(el('span', '', row.note || ''));
+      if (row.proofId && byId.has(row.proofId)) {
+        const rec = byId.get(row.proofId);
+        const btn = el('button', 'table-image-link', ` 查看实拍(${row.proofId}) ↗`);
+        btn.type = 'button';
+        btn.addEventListener('click', () => openImage(rec.index, btn));
+        noteTd.append(btn);
+      }
+      tr.append(
+        el('td', 'date-cell', row.date),
+        el('td', 'id-cell', String(row.backend)),
+        deltaTd,
+        el('td', 'id-cell', pubText),
+        el('td', 'id-cell', gapText),
+        noteTd
+      );
+      tbody.append(tr);
+    }
+
+    if (jumpBtn && !jumpBtn.dataset.bound) {
+      jumpBtn.dataset.bound = '1';
+      jumpBtn.addEventListener('click', () => {
+        const sysBtn = document.querySelector('.subtab-btn[data-ntab="system"]');
+        if (sysBtn) sysBtn.click();
+        const target = document.getElementById('own-comment-section');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+    box.hidden = false;
+  }
+
   function renderOwnComments(records) {
     const tbody = document.getElementById('own-comment-table-body');
     tbody.replaceChildren();
+    const statusLabels = {
+      exact: ['唯一精确匹配', 'match-badge is-exact'],
+      candidate: ['双候选待复核', 'match-badge is-candidate'],
+      missing: ['暂未命中', 'match-badge is-missing'],
+    };
     for (const item of records) {
       const row = el('tr');
-      row.append(el('td', 'date-cell', dateLabel(item.noticeAt)), el('td', 'id-cell', item.rpid), el('td', '', item.reason));
+      const idCell = el('td', 'id-cell');
+      idCell.append(el('span', '', item.rpid));
+      if (item.maskedSnippet && !String(item.rpid).includes(item.maskedSnippet)) {
+        idCell.append(el('span', 'table-note', `通知掩码：${item.maskedSnippet}`));
+      }
+      if (item.recoveredRpid && item.recoveredRpid !== item.rpid) {
+        idCell.append(el('span', 'table-note', `RPID: ${item.recoveredRpid}`));
+      }
+
+      const contentCell = el('td', 'own-comment-cell');
+      const [badgeText, badgeClass] = statusLabels[item.matchStatus] || statusLabels.missing;
+      contentCell.append(el('span', badgeClass, badgeText));
+      contentCell.append(el('div', 'own-comment-text', item.recoveredText || '暂未检索到原文。'));
+      if (item.recoverySource) {
+        contentCell.append(el('span', 'table-note', item.recoverySource));
+      }
+
+      row.append(
+        el('td', 'date-cell', dateLabel(item.noticeAt)),
+        idCell,
+        contentCell,
+        el('td', '', item.reason)
+      );
       tbody.append(row);
     }
   }
@@ -622,6 +721,7 @@
     nGrid.replaceChildren();
     for (const item of data.notices || []) nGrid.append(imageCard(item, '平台截图'));
 
+    renderCommentDropHistory(data.commentDropHistory || [], data.commentDropNote || '');
     renderOpponentUpdates(data.opponentUpdates || []);
 
     document.getElementById('attack-message').textContent = data.attackQuote.text;

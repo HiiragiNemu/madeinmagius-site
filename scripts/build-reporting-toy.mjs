@@ -179,6 +179,8 @@ if (data.crossPageAudit) {
 delete data.archiveSummary;
 delete data.opponentUpdates;
 delete data.opponentUpdatesNote;
+delete data.commentDropNote;
+delete data.commentDropHistory;
 const reportingRpids = new Set([
   '172809228160', '172761210528', '159728551632', '181141997728',
   '181176975312', '169264599776', '212547002016', '134773333424',
@@ -233,7 +235,7 @@ html = html
   .replaceAll('二 · 盗用代码与 cn_base (06–09C)', '二 · 资源与版本对照 (06–09C)')
   .replaceAll('三 · 圆周率删评伪证与恐吓 (10–14)', '三 · 后续回应与页面记录 (10–14)')
   .replaceAll('四 · DD魔女跨国举报与双标 (15–18)', '四 · 投诉声明与版本维护 (15–18)')
-  .replaceAll('系统禁言/申诉驳回与647举报反馈', '系统通知与平台反馈记录');
+  .replaceAll('禁言/被删评论还原与647反馈（17条）', '系统通知与平台反馈记录');
 
 const serialized = JSON.stringify(data).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 html = html.replace('</head>', `  <script id="records-manifest" type="application/json">${serialized}</script>\n</head>`);

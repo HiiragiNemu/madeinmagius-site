@@ -37,7 +37,7 @@ function checkLinks(links = []) {
 }
 
 export function validateManifest(data) {
-  keys(data, ['schemaVersion', 'title', 'updatedAt', 'timeZone', 'authorStatement', 'relatedVideo', 'escalation20261118', 'summary', 'summaryNote', 'crossPageAudit', 'profileCard', 'galleryNote', 'gallery', 'attackQuote', 'noticeNote', 'notices', 'opponentUpdatesNote', 'opponentUpdates', 'dynamicRecordNote', 'dynamicRecords', 'videoRecordNote', 'videoRecords', 'ownCommentNote', 'ownCommentRemovals', 'recordSourceNote', 'commentNote', 'commentLinkNote', 'comments', 'archiveSummary'], 'manifest');
+  keys(data, ['schemaVersion', 'title', 'updatedAt', 'timeZone', 'authorStatement', 'relatedVideo', 'escalation20261118', 'summary', 'summaryNote', 'crossPageAudit', 'commentDropNote', 'commentDropHistory', 'profileCard', 'galleryNote', 'gallery', 'attackQuote', 'noticeNote', 'notices', 'opponentUpdatesNote', 'opponentUpdates', 'dynamicRecordNote', 'dynamicRecords', 'videoRecordNote', 'videoRecords', 'ownCommentNote', 'ownCommentRemovals', 'recordSourceNote', 'commentNote', 'commentLinkNote', 'comments', 'archiveSummary'], 'manifest');
   assert.equal(data.schemaVersion, 3);
   assert.equal(data.timeZone, 'Asia/Shanghai');
   text(data.title, 'title');
@@ -49,11 +49,22 @@ export function validateManifest(data) {
       'checkedAt', 'bv1q4CommentsBackend', 'bv1q4CommentsBackendPages', 'bv1q4CommentsBaseline', 'bv1q4CommentsPublicVisible', 'bv1q4CommentsDiscrepancy',
       'uploadTotalVideos', 'uploadPublishedVideos', 'uploadNotPassedTotal', 'uploadLocked', 'uploadReturnedSelfOnly',
       'communityVisibleNov18', 'communityCumulativeNov16', 'communityNewNov19To22', 'communityCumulativeNov23',
-      'communityNewNov23To29', 'communityCumulativeNov30',
+      'communityNewNov23To29', 'communityCumulativeNov30', 'communityNewNov30ToDec09', 'communityCumulativeDec09',
       'deniedDynamicAppeals', 'deniedAppealDynamicIds', 'accountMutes', 'outgoingReportFeedback647',
       'heroRestrictionDetail', 'commentDiscrepancyNote', 'uploadStatusNote', 'systemStatusNote',
       'fourthCardValue', 'fourthCardLabel', 'fourthCardNote',
     ], 'crossPageAudit');
+  }
+  if (data.commentDropHistory) {
+    text(data.commentDropNote, 'commentDropNote');
+    assert(Array.isArray(data.commentDropHistory) && data.commentDropHistory.length === 5);
+    for (const row of data.commentDropHistory) {
+      keys(row, ['date', 'backend', 'publicVisible', 'gap', 'deltaBackend', 'deltaPublic', 'note', 'proofId'], 'commentDropHistory item');
+      text(row.date, 'commentDropHistory.date');
+      assert(typeof row.backend === 'number');
+      text(row.deltaBackend, 'commentDropHistory.deltaBackend');
+      text(row.note, 'commentDropHistory.note');
+    }
   }
   if (data.opponentUpdates) {
     text(data.opponentUpdatesNote, 'opponentUpdatesNote');
@@ -102,7 +113,7 @@ export function validateManifest(data) {
     for (const key of ['title', 'label', 'alt', 'caption']) text(item[key], `${item.id}.${key}`);
     checkLinks(item.links);
   }
-  assert.deepEqual(data.notices.map(item => item.id), ['notice-21', 'notice-22', 'notice-23', 'notice-24', 'notice-25', 'notice-26', 'notice-27', 'notice-28', 'notice-29', 'notice-30', 'notice-14', 'notice-15', 'notice-16', 'notice-17', 'notice-18', 'notice-19', 'notice-20', 'notice-04', 'notice-05', 'notice-13', 'notice-06', 'notice-07', 'notice-08', 'notice-09', 'notice-10', 'notice-11', 'notice-12', 'notice-01', 'notice-02', 'notice-03']);
+  assert.deepEqual(data.notices.map(item => item.id), ['notice-31', 'notice-32', 'notice-33', 'notice-34', 'notice-35', 'notice-21', 'notice-22', 'notice-23', 'notice-24', 'notice-25', 'notice-26', 'notice-27', 'notice-28', 'notice-29', 'notice-30', 'notice-14', 'notice-15', 'notice-16', 'notice-17', 'notice-18', 'notice-19', 'notice-20', 'notice-04', 'notice-05', 'notice-13', 'notice-06', 'notice-07', 'notice-08', 'notice-09', 'notice-10', 'notice-11', 'notice-12', 'notice-01', 'notice-02', 'notice-03']);
   for (const item of data.notices) {
     keys(item, ['id', 'title', 'label', 'src', 'alt', 'caption', 'version', 'versionLabel'], 'notice image');
     assert.equal(item.src, `${stem}/${item.id}.jpg`);
@@ -148,12 +159,12 @@ export function validateManifest(data) {
     reasonCounts: countBy(data.dynamicRecords, 'reasonCategory'),
   };
   assert.deepEqual(data.summary, derived, 'Published summary must match item counts');
-  assert.equal(derived.dynamicEvents, 85);
-  assert.equal(derived.dynamicObjects, 84);
-  assert.equal(derived.rightsHolderEvents, 31);
-  assert.equal(derived.rightsHolderObjects, 30);
-  assert.equal(derived.datedDynamicEvents, 76);
-  assert.deepEqual(derived.reasonCounts, { rights_holder_complaint: 31, inappropriate: 14, personal_attack: 17, provocation: 23 });
+  assert.equal(derived.dynamicEvents, 96);
+  assert.equal(derived.dynamicObjects, 95);
+  assert.equal(derived.rightsHolderEvents, 41);
+  assert.equal(derived.rightsHolderObjects, 40);
+  assert.equal(derived.datedDynamicEvents, 87);
+  assert.deepEqual(derived.reasonCounts, { rights_holder_complaint: 41, inappropriate: 14, personal_attack: 17, provocation: 24 });
   assert.deepEqual(derived.videoTriggerCounts, { not_specified: 3, rights_holder_complaint: 4, user_report: 3 });
   assert.deepEqual(data.videoRecords.map(item => item.bvid), expectedBvids);
   for (const item of data.videoRecords) {
@@ -164,7 +175,7 @@ export function validateManifest(data) {
   }
   assert.equal(data.ownCommentRemovals.length, 17);
   for (const item of data.ownCommentRemovals) {
-    keys(item, ['rpid', 'bvid', 'noticeAt', 'reason'], 'own comment record');
+    keys(item, ['rpid', 'bvid', 'noticeAt', 'reason', 'maskedSnippet', 'recoveredRpid', 'matchStatus', 'recoveredText', 'recoverySource'], 'own comment record');
     text(item.rpid, 'own comment rpid');
     date(item.noticeAt, 'own comment noticeAt');
     assert(['BV1q4Wa67EB2', 'BV1bey5zHES2'].includes(item.bvid), `Unexpected own comment bvid: ${item.bvid}`);

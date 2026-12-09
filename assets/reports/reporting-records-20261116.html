@@ -22,7 +22,7 @@
 
   <main id="main" class="page-shell">
     <section class="hero" aria-labelledby="page-title">
-      <div class="eyebrow">MADE IN MAGIUS / EVENT ARCHIVE <span class="edition" id="hero-edition">2026.11.30 更新</span></div>
+      <div class="eyebrow">MADE IN MAGIUS / EVENT ARCHIVE <span class="edition" id="hero-edition">2026.12.09 更新</span></div>
       <h1 id="page-title">《魔法纪录》中文版事件：原图与全量记录<span class="cursor" aria-hidden="true">_</span></h1>
       <div class="author-statement">
         <div class="statement-label"><span aria-hidden="true">▎</span>作者的话 <span>MadeInMagius</span></div>
@@ -39,7 +39,7 @@
     <div class="sticky-nav-wrap">
       <nav class="section-nav" aria-label="页面导航">
         <a href="#gallery"><span class="nav-index">01</span><span class="nav-text">事件原图</span><span class="nav-count" data-count="gallery">21</span></a>
-        <a href="#notices"><span class="nav-index">02</span><span class="nav-text">处理核查</span><span class="nav-count" data-count="notices">30</span></a>
+        <a href="#notices"><span class="nav-index">02</span><span class="nav-text">处理核查</span><span class="nav-count" data-count="notices">35</span></a>
         <a href="#opponent-updates"><span class="nav-index">03</span><span class="nav-text">近期动态与言论</span><span class="nav-count" data-count="opponentUpdates">7</span></a>
         <!-- WEB_ONLY_START -->
         <a href="#full-archive"><span class="nav-index">04</span><span class="nav-text">4,433分类搜索</span><span class="nav-count">12类</span></a>
@@ -99,7 +99,7 @@
           <h2 id="notices-title">B站全站处理核查（社区中心 / 系统通知 / 创作后台 / Toy）</h2>
         </div>
         <div class="section-heading-actions">
-          <span class="section-hint" id="notices-audit-date">跨页面实查 · 2026-11-30</span>
+          <span class="section-hint" id="notices-audit-date">跨页面实查 · 2026-12-09</span>
           <button type="button" class="collapse-btn" data-collapse-target="notices" aria-expanded="true">收起本区 ▴</button>
         </div>
       </div>
@@ -107,10 +107,27 @@
         <p id="notice-note" class="section-note"></p>
         <div id="cross-page-strip" class="cross-page-strip"></div>
 
+        <div id="comment-drop-box" class="comment-drop-box" hidden aria-labelledby="comment-drop-title">
+          <div class="comment-drop-head">
+            <div>
+              <h3 id="comment-drop-title">BV1q4Wa67EB2 评论数量持续下降实查轨迹（2026-11-16 → 2026-12-09）</h3>
+              <p id="comment-drop-note" class="detail-note"></p>
+            </div>
+            <button id="jump-removed-comments-btn" type="button" class="jump-subtab-btn">查看 17 条被删评论还原原文 →</button>
+          </div>
+          <div id="comment-drop-bars" class="comment-drop-bars"></div>
+          <div class="table-scroll">
+            <table class="drop-history-table">
+              <thead><tr><th scope="col">实查日期</th><th scope="col">后台总数</th><th scope="col">后台变化</th><th scope="col">公开页可见</th><th scope="col">隐藏落差</th><th scope="col">节点说明 / 实拍</th></tr></thead>
+              <tbody id="comment-drop-body"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="subtabs" role="tablist" aria-label="平台处理核查分栏">
-          <button type="button" class="subtab-btn is-active" data-ntab="screenshots" role="tab" aria-selected="true">现场截图实证（<span data-count="notices">30</span>张）</button>
+          <button type="button" class="subtab-btn is-active" data-ntab="screenshots" role="tab" aria-selected="true">现场截图实证（<span data-count="notices">35</span>张）</button>
           <button type="button" class="subtab-btn" data-ntab="videos" role="tab" aria-selected="false">受限稿件、Toy与审改记录</button>
-          <button type="button" class="subtab-btn" data-ntab="system" role="tab" aria-selected="false">系统禁言/申诉驳回与647举报反馈</button>
+          <button type="button" class="subtab-btn" data-ntab="system" role="tab" aria-selected="false">禁言/被删评论还原与647反馈（17条）</button>
           <button type="button" class="subtab-btn" data-ntab="dynamics" role="tab" aria-selected="false">动态下架完整台账</button>
         </div>
 
@@ -125,10 +142,10 @@
 
         <div id="ntab-system" class="ntab-panel" hidden>
           <div id="system-audit-cards" class="system-audit-cards"></div>
-          <div class="record-subsection">
-            <h3>BV1q4Wa67EB2 / BV1bey5zHES2 评论区真实落差与系统移除实例</h3>
+          <div id="own-comment-section" class="record-subsection">
+            <h3>BV1q4Wa67EB2 / BV1bey5zHES2 被删评论移除记录与正文还原</h3>
             <p id="own-comment-note" class="section-note"></p>
-            <div class="table-scroll bordered-table"><table class="own-comment-table"><thead><tr><th scope="col">通知时间</th><th scope="col">评论 RPID / 摘要</th><th scope="col">处理理由</th></tr></thead><tbody id="own-comment-table-body"></tbody></table></div>
+            <div class="table-scroll bordered-table"><table class="own-comment-table"><thead><tr><th scope="col">通知时间</th><th scope="col">通知摘要 / RPID</th><th scope="col">还原评论原文与匹配状态</th><th scope="col">处理理由</th></tr></thead><tbody id="own-comment-table-body"></tbody></table></div>
           </div>
         </div>
 
@@ -149,7 +166,7 @@
           <h2 id="opponent-updates-title">圆周率近期动态与历次关键言论实录（含非归档库截图）</h2>
         </div>
         <div class="section-heading-actions">
-          <span class="section-hint">持续追踪 2026-11-01 至 2026-11-30</span>
+          <span class="section-hint">持续追踪 2026-11-01 至 2026-12-09</span>
           <button type="button" class="collapse-btn" data-collapse-target="opponent-updates" aria-expanded="true">收起本区 ▴</button>
         </div>
       </div>

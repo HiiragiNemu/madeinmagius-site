@@ -1,4 +1,4 @@
-import magirecoRelease from './magireco-release180.js';
+import magirecoRelease from './magireco-release181.js';
 // Static GitHub Pages has no Functions. Keep static files local, but route
 // release metadata and files to the existing Cloudflare download service.
 export function serviceUrl(path, page = typeof location === 'undefined' ? null : location) {
@@ -291,9 +291,9 @@ function magirecoClientHtml() {
   return '<p class="content-kicker">MAGIRECO / ANDROID</p><h2>魔法纪录中文化私服</h2>' +
     '<article class="download-card"><h3>正式客户端 '+release.version+'</h3>' +
     '<p>覆盖安装保留现有存档与资源；无需卸载。本版配套累计脚本 JS101、最终补丁 Pack68。</p>' +
-    '<p>第11、12项解压完成后仍显示红色？请先覆盖安装 1.8.0，再腾出存储空间，只点实际未完成项的红色「重试」（已知案例是第6项）。不要清除游戏数据，也不要点紫色「重下」。</p>' +
+    '<p>1.8.1 修复了部分旧编队移动支援位置后无法开战的问题。请直接覆盖安装，保留原存档。已装好 1.8.0 资源的玩家无需重下，仍使用 JS101 和 Pack68。</p>' +
     '<p class="meta-line">版本代码：'+release.version_code+' · APK：'+release.size+' 字节</p>' +
-    '<a class="download-button" href="'+release.download+'" target="_blank" rel="noopener noreferrer">下载正式 APK ↗</a><p><a class="download-button" href="https://github.com/HiiragiNemu/ProgettoMagius-1/releases/tag/v1.8.0" target="_blank" rel="noopener noreferrer">手动下载全部资源（第 1–18 项）与导入说明 ↗</a></p>' +
+    '<a class="download-button" href="'+release.download+'" target="_blank" rel="noopener noreferrer">下载正式 APK ↗</a><p><a class="download-button" href="https://github.com/HiiragiNemu/ProgettoMagius-1/releases/tag/v1.8.1" target="_blank" rel="noopener noreferrer">手动下载全部资源（第 1–18 项）与导入说明 ↗</a></p>' +
     '<p>APK SHA-256：<code>'+release.sha256+'</code></p>' +
     '<p>对应源码 ZIP 精确绑定此正式 APK，包含 '+release.version+' 的对应源码、构建材料和许可证。</p>' +
     '<a class="download-button" href="'+source.url+'" target="_blank" rel="noopener noreferrer">下载对应源码 ZIP ↗</a>' +

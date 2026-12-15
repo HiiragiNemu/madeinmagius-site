@@ -100,10 +100,19 @@
     const auditDateEl = document.getElementById('notices-audit-date');
     if (auditDateEl && (cp.checkedAt || data.updatedAt)) auditDateEl.textContent = `跨页面实查 · ${cp.checkedAt || data.updatedAt}`;
 
+    const pubVisible = cp.bv1q4CommentsPublicVisible ?? 0;
+    const isLockedZero = pubVisible === 0;
     const metrics = [
       [data.gallery.length, '完整事件原图 (00–18)', '全套高清原图 · 无黑框遮盖'],
-      [`${cp.bv1q4CommentsBackend ?? 324} / ${cp.bv1q4CommentsPublicVisible ?? 231}`, 'BV1q4Wa67EB2 评论持续下降', `后台 351→${cp.bv1q4CommentsBackend ?? 324}（-${(cp.bv1q4CommentsBaseline ?? 351) - (cp.bv1q4CommentsBackend ?? 324)}）· 前台 249→${cp.bv1q4CommentsPublicVisible ?? 231}（-${249 - (cp.bv1q4CommentsPublicVisible ?? 231)}）· 落差 ${cp.bv1q4CommentsDiscrepancy ?? 93}`, 'metric-value-text'],
-      [`${cp.uploadNotPassedTotal ?? 9} 稿件 / ${summary.dynamicEvents} 动态`, '全站受限与禁言记录', cp.heroRestrictionDetail || `${cp.uploadLocked ?? 7} 锁定 + ${cp.uploadReturnedSelfOnly ?? 2} 退回仅自见 · 3次禁言共29天 · 个人QQ封禁`, 'metric-value-text'],
+      [
+        isLockedZero ? `${cp.bv1q4CommentsBackend ?? 325} / 0（已锁）` : `${cp.bv1q4CommentsBackend ?? 324} / ${pubVisible}`,
+        isLockedZero ? 'BV1q4Wa67EB2 掉评后遭锁' : 'BV1q4Wa67EB2 评论持续下降',
+        isLockedZero
+          ? `后台 351→${cp.bv1q4CommentsBackend ?? 325}（-${(cp.bv1q4CommentsBaseline ?? 351) - (cp.bv1q4CommentsBackend ?? 325)}）· 12-13 全片遭权利人投诉锁定，前台 249→0（全部不可见）`
+          : `后台 351→${cp.bv1q4CommentsBackend ?? 324}（-${(cp.bv1q4CommentsBaseline ?? 351) - (cp.bv1q4CommentsBackend ?? 324)}）· 前台 249→${pubVisible}（-${249 - pubVisible}）· 落差 ${cp.bv1q4CommentsDiscrepancy ?? 93}`,
+        'metric-value-text',
+      ],
+      [`${cp.uploadNotPassedTotal ?? 10} 稿件 / ${summary.dynamicEvents} 动态`, '全站受限与禁言记录', cp.heroRestrictionDetail || `${cp.uploadLocked ?? 8} 锁定 + ${cp.uploadReturnedSelfOnly ?? 2} 退回仅自见 · 3次禁言共29天 · 个人QQ封禁`, 'metric-value-text'],
       [data.archiveSummary?.totalRecords || 4433, '4,433 条历史公开发言', `UID 647014264 (4,329) + 1703887112 (104) · 另附 ${(data.opponentUpdates || []).length} 条近期动态/非归档实录`],
     ];
     const container = document.getElementById('summary-metrics');
@@ -128,7 +137,7 @@
     if (cpStrip && data.crossPageAudit) {
       cpStrip.replaceChildren();
       const cards = [
-        [`${cp.bv1q4CommentsDiscrepancy ?? 99} 条隐藏/过滤`, 'BV1q4Wa67EB2 评论前后台差额', cp.commentDiscrepancyNote || `系统通知只推送过 ${summary.ownCommentRemovalsAtLeast} 条违规，实际后台 ${cp.bv1q4CommentsBackend ?? 348} 条中有 ${cp.bv1q4CommentsDiscrepancy ?? 99} 条无法在前台展示`],
+        [`${cp.bv1q4CommentsDiscrepancy ?? 325} 条${isLockedZero ? '归零不可见' : '隐藏/过滤'}`, isLockedZero ? 'BV1q4Wa67EB2 评论因锁稿清零' : 'BV1q4Wa67EB2 评论前后台差额', cp.commentDiscrepancyNote || `系统通知只推送过 ${summary.ownCommentRemovalsAtLeast} 条违规，实际后台 ${cp.bv1q4CommentsBackend ?? 325} 条中有 ${cp.bv1q4CommentsDiscrepancy ?? 325} 条无法在前台展示`],
         [`${cp.uploadNotPassedTotal ?? 8} / ${cp.uploadTotalVideos ?? 92} 受限`, '创作中心「未通过」视频', cp.uploadStatusNote || `${cp.uploadLocked ?? 6} 个锁定 + ${cp.uploadReturnedSelfOnly ?? 2} 个退回仅自见；BV1q4Wa67EB2 历 18 次审改才过审`],
         [`${cp.deniedDynamicAppeals ?? 7} 条「无法恢复」`, '系统通知申诉与账号禁言', cp.systemStatusNote || '10月10日与11月1日两次 7 天禁言 · 账号禁言申诉未通过 · 侵权/限流警告'],
         [cp.fourthCardValue || `${(cp.outgoingReportFeedback647 || []).length} 条重点关注`, cp.fourthCardLabel || 'Toy 状态与对 647014264 反馈', cp.fourthCardNote || '社区中心回复「我们已收到您对账号的举报，将会重点关注该账号」'],
@@ -413,14 +422,14 @@
       const backFill = el('div', 'drop-bar-fill');
       backFill.style.width = `${Math.max(4, Math.round((Number(row.backend) || 0) / maxVal * 1000) / 10)}%`;
       track.append(backFill);
-      if (row.publicVisible !== null && row.publicVisible !== undefined) {
+      if (row.publicVisible !== null && row.publicVisible !== undefined && Number(row.publicVisible) > 0) {
         const pubFill = el('div', 'drop-bar-fill is-public');
         pubFill.style.width = `${Math.max(3, Math.round(Number(row.publicVisible) / maxVal * 1000) / 10)}%`;
         track.append(pubFill);
       }
       barRow.append(
         track,
-        el('span', 'drop-bar-val', `后台 ${row.backend} (${row.deltaBackend})${row.publicVisible !== null && row.publicVisible !== undefined ? ` / 前台 ${row.publicVisible}` : ''}`)
+        el('span', 'drop-bar-val', `后台 ${row.backend} (${row.deltaBackend})${row.publicVisible !== null && row.publicVisible !== undefined ? ` / 前台 ${row.publicVisible}${Number(row.publicVisible) === 0 ? ' (已锁定)' : ''}` : ''}`)
       );
       barsHost.append(barRow);
 

@@ -50,6 +50,7 @@ export function validateManifest(data) {
       'uploadTotalVideos', 'uploadPublishedVideos', 'uploadNotPassedTotal', 'uploadLocked', 'uploadReturnedSelfOnly',
       'communityVisibleNov18', 'communityCumulativeNov16', 'communityNewNov19To22', 'communityCumulativeNov23',
       'communityNewNov23To29', 'communityCumulativeNov30', 'communityNewNov30ToDec09', 'communityCumulativeDec09',
+      'communityNewDec10ToDec16', 'communityCumulativeDec16',
       'deniedDynamicAppeals', 'deniedAppealDynamicIds', 'accountMutes', 'outgoingReportFeedback647',
       'heroRestrictionDetail', 'commentDiscrepancyNote', 'uploadStatusNote', 'systemStatusNote',
       'fourthCardValue', 'fourthCardLabel', 'fourthCardNote',
@@ -57,7 +58,7 @@ export function validateManifest(data) {
   }
   if (data.commentDropHistory) {
     text(data.commentDropNote, 'commentDropNote');
-    assert(Array.isArray(data.commentDropHistory) && data.commentDropHistory.length === 5);
+    assert(Array.isArray(data.commentDropHistory) && data.commentDropHistory.length === 6);
     for (const row of data.commentDropHistory) {
       keys(row, ['date', 'backend', 'publicVisible', 'gap', 'deltaBackend', 'deltaPublic', 'note', 'proofId'], 'commentDropHistory item');
       text(row.date, 'commentDropHistory.date');
@@ -113,7 +114,7 @@ export function validateManifest(data) {
     for (const key of ['title', 'label', 'alt', 'caption']) text(item[key], `${item.id}.${key}`);
     checkLinks(item.links);
   }
-  assert.deepEqual(data.notices.map(item => item.id), ['notice-31', 'notice-32', 'notice-33', 'notice-34', 'notice-35', 'notice-21', 'notice-22', 'notice-23', 'notice-24', 'notice-25', 'notice-26', 'notice-27', 'notice-28', 'notice-29', 'notice-30', 'notice-14', 'notice-15', 'notice-16', 'notice-17', 'notice-18', 'notice-19', 'notice-20', 'notice-04', 'notice-05', 'notice-13', 'notice-06', 'notice-07', 'notice-08', 'notice-09', 'notice-10', 'notice-11', 'notice-12', 'notice-01', 'notice-02', 'notice-03']);
+  assert.deepEqual(data.notices.map(item => item.id), ['notice-36', 'notice-37', 'notice-38', 'notice-39', 'notice-40', 'notice-41', 'notice-42', 'notice-43', 'notice-44', 'notice-31', 'notice-32', 'notice-33', 'notice-34', 'notice-35', 'notice-21', 'notice-22', 'notice-23', 'notice-24', 'notice-25', 'notice-26', 'notice-27', 'notice-28', 'notice-29', 'notice-30', 'notice-14', 'notice-15', 'notice-16', 'notice-17', 'notice-18', 'notice-19', 'notice-20', 'notice-04', 'notice-05', 'notice-13', 'notice-06', 'notice-07', 'notice-08', 'notice-09', 'notice-10', 'notice-11', 'notice-12', 'notice-01', 'notice-02', 'notice-03']);
   for (const item of data.notices) {
     keys(item, ['id', 'title', 'label', 'src', 'alt', 'caption', 'version', 'versionLabel'], 'notice image');
     assert.equal(item.src, `${stem}/${item.id}.jpg`);
@@ -159,13 +160,13 @@ export function validateManifest(data) {
     reasonCounts: countBy(data.dynamicRecords, 'reasonCategory'),
   };
   assert.deepEqual(data.summary, derived, 'Published summary must match item counts');
-  assert.equal(derived.dynamicEvents, 96);
-  assert.equal(derived.dynamicObjects, 95);
-  assert.equal(derived.rightsHolderEvents, 41);
-  assert.equal(derived.rightsHolderObjects, 40);
-  assert.equal(derived.datedDynamicEvents, 87);
-  assert.deepEqual(derived.reasonCounts, { rights_holder_complaint: 41, inappropriate: 14, personal_attack: 17, provocation: 24 });
-  assert.deepEqual(derived.videoTriggerCounts, { not_specified: 3, rights_holder_complaint: 4, user_report: 3 });
+  assert.equal(derived.dynamicEvents, 99);
+  assert.equal(derived.dynamicObjects, 98);
+  assert.equal(derived.rightsHolderEvents, 44);
+  assert.equal(derived.rightsHolderObjects, 43);
+  assert.equal(derived.datedDynamicEvents, 90);
+  assert.deepEqual(derived.reasonCounts, { rights_holder_complaint: 44, inappropriate: 14, personal_attack: 17, provocation: 24 });
+  assert.deepEqual(derived.videoTriggerCounts, { not_specified: 2, rights_holder_complaint: 5, user_report: 3 });
   assert.deepEqual(data.videoRecords.map(item => item.bvid), expectedBvids);
   for (const item of data.videoRecords) {
     keys(item, ['bvid', 'label', 'listedAt', 'status', 'triggerSource', 'triggerLabel', 'reasonSummary', 'href'], 'video record');

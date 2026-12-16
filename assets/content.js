@@ -1,4 +1,4 @@
-import magirecoRelease from './magireco-release182.js';
+import magirecoRelease from './magireco-release183.js';
 // Static GitHub Pages has no Functions. Keep static files local, but route
 // release metadata and files to the existing Cloudflare download service.
 export function serviceUrl(path, page = typeof location === 'undefined' ? null : location) {
@@ -291,9 +291,9 @@ function magirecoClientHtml() {
   return '<p class="content-kicker">MAGIRECO / ANDROID</p><h2>魔法纪录中文化私服</h2>' +
     '<article class="download-card"><h3>正式客户端 '+release.version+'</h3>' +
     '<p>覆盖安装保留现有存档与资源；无需卸载。本版配套累计脚本 JS101、最终补丁 Pack68。</p>' +
-    '<p>1.8.2 在「本地游玩」新增剧情编辑器。还原包以打开时的原稿为准，不含 Live2D 模型试播。桌面回归通过，Android 整包和系统文件选择器尚未实测。请覆盖安装并保留存档，已装好的 JS101 和 Pack68 无需重下。</p>' +
+    '<p>1.8.3 改进剧情编辑器的分支、换角、接续试播与多段配音，修复部分历史活动选关和进度归属。无模型也可试播台词与声音；显示 Live2D 角色需自行选择本机兼容运行库，本版不附带。Android 整包未实测。请覆盖安装并保留存档，已装好的 JS101 和 Pack68 无需重下。</p>' +
     '<p class="meta-line">版本代码：'+release.version_code+' · APK：'+release.size+' 字节</p>' +
-    '<a class="download-button" href="'+release.download+'" target="_blank" rel="noopener noreferrer">下载正式 APK ↗</a><p><a class="download-button" href="https://github.com/HiiragiNemu/ProgettoMagius-1/releases/tag/v1.8.2" target="_blank" rel="noopener noreferrer">手动下载全部资源（第 1–18 项）与导入说明 ↗</a></p>' +
+    '<a class="download-button" href="'+release.download+'" target="_blank" rel="noopener noreferrer">下载正式 APK ↗</a><p><a class="download-button" href="https://github.com/HiiragiNemu/ProgettoMagius-1/releases/tag/v1.8.3" target="_blank" rel="noopener noreferrer">手动下载全部资源（第 1–18 项）与导入说明 ↗</a></p>' +
     '<p>APK SHA-256：<code>'+release.sha256+'</code></p>' +
     '<p>对应源码 ZIP 精确绑定此正式 APK，包含 '+release.version+' 的对应源码、构建材料和许可证。</p>' +
     '<a class="download-button" href="'+source.url+'" target="_blank" rel="noopener noreferrer">下载对应源码 ZIP ↗</a>' +

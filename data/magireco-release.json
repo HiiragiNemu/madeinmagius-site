@@ -1,20 +1,20 @@
 {
   "schema": "madeinmagius-magireco-snapshot/v1",
-  "version": "1.8.3",
-  "version_code": 1713001081,
-  "size": 209499573,
-  "sha256": "e148ab49bc16081d104d294406ae6f80572fc0b49b4d3b95d8a3c863c015e396",
+  "version": "1.8.4",
+  "version_code": 1713001083,
+  "size": 210577015,
+  "sha256": "d982ed0135a853f54c628119f758a706ccb3b39ed37e65c0b3f19a07c254d92b",
   "source": "published-snapshot",
-  "updated": "2026-12-16T18:48:01Z",
-  "download": "https://github.com/HiiragiNemu/ProgettoMagius-1/releases/download/v1.8.3/magireco-legacy-client-1.8.3-b1713001081.apk",
+  "updated": "2026-12-19T18:00:03Z",
+  "download": "https://github.com/HiiragiNemu/ProgettoMagius-1/releases/download/v1.8.4/magireco-legacy-client-1.8.4-b1713001083.apk",
   "corresponding_source": {
-    "source_commit": "7666c5978a6778f8d38cc08e05f59f7f72d39416",
-    "size": 439678383,
-    "sha256": "48b9b97160c8da2e95e2adc9e1bb3bc952612edc3186a27e5d6a3d3036072301",
+    "source_commit": "47da708ebb288ffba1d48758d77e8e7ed4d4a408",
+    "size": 440938903,
+    "sha256": "2bee62946e5cfaecb08834a3fc60cc60475f8508aa60b24e2e0d548adfda4f16",
     "versions": [
-      "1.8.3"
+      "1.8.4"
     ],
     "format": "zip",
-    "url": "https://github.com/HiiragiNemu/ProgettoMagius-1/releases/download/v1.8.3/MAGIA-1.8.3-b1713001081-current-source-7666c597.zip"
+    "url": "https://github.com/HiiragiNemu/ProgettoMagius-1/releases/download/v1.8.4/MAGIA-1.8.4-b1713001083-current-source-47da708e.zip"
   }
 }

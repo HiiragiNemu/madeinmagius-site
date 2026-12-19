@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const WEB_APP_VERSION = '4.40';
+  const WEB_APP_VERSION = '4.41';
 
   const CATEGORY_META = {
     all: { label: '全部有效标签', short: '全部', colorVar: '--t-accent', badgeClass: 'cat-meta_general' },
@@ -109,6 +109,16 @@
     return /AppleWebKit/.test(ua) && (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
   })();
 
+  // A single truncated local preference must not prevent the entire UI booting.
+  // Fall back in memory only; never reset unrelated preferences or delete data.
+  function storedCollection(key, fallback) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      if (value && typeof value === 'object' && Array.isArray(value) === Array.isArray(fallback)) return value;
+    } catch (_) {}
+    return fallback;
+  }
+
   function loadVisualState() {
     const effects = {};
     for (const k of Object.keys(VISUAL_DEFAULTS)) effects[k] = { ...VISUAL_DEFAULTS[k] };
@@ -194,13 +204,13 @@
     pendingPreflight: null,
     interruptedCrawl: null,
     lockedSubTags: new Set(),
-    basket: new Set(JSON.parse(localStorage.getItem('pixez_basket') || '[]')),
-    userCategoryOverrides: JSON.parse(localStorage.getItem('pixez_cat_overrides') || '{}'),
+    basket: new Set(storedCollection('pixez_basket', [])),
+    userCategoryOverrides: storedCollection('pixez_cat_overrides', {}),
     categoryCorrectionLog: (() => {
       try {
         const raw = JSON.parse(localStorage.getItem('pixez_cat_correction_log_v1') || '{}') || {};
         // Backfill legacy userCategoryOverrides entries that existed before v4.19
-        const legacy = JSON.parse(localStorage.getItem('pixez_cat_overrides') || '{}') || {};
+        const legacy = storedCollection('pixez_cat_overrides', {}) || {};
         for (const [k, toCat] of Object.entries(legacy)) {
           if (!raw[k] && toCat) raw[k] = { tag: k, from: '', to: toCat, updatedAt: '' };
         }
@@ -224,7 +234,7 @@
         return {};
       }
     })(),
-    userCategoryLists: JSON.parse(localStorage.getItem('pixez_cat_lists') || '{"character":[],"attribute_xp":[],"series_ip":[],"meta_general":[]}'),
+    userCategoryLists: storedCollection('pixez_cat_lists', {"character":[],"attribute_xp":[],"series_ip":[],"meta_general":[]}),
     danbooruCache: (() => {
       try {
         return JSON.parse(localStorage.getItem('pixez_danbooru_wiki_cache_v1') || '{}') || {};
@@ -633,6 +643,7 @@
   }
 
   function setPhosphor(phosphor) {
+    ++themeSwitchToken; // A late glass preload must not undo the newer phosphor selection.
     state.nightPhosphor = phosphor === 'amber' ? 'amber' : 'green';
     state.theme = 'dark';
     currentFx().pixelFont = Boolean(state.nightPixelFonts[state.nightPhosphor]);
@@ -684,7 +695,15 @@
     }
 
     opticalScrollUpdater = sync;
-    scrollRoot.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+    let pending = false;
+    scrollRoot.addEventListener('scroll', () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        pending = false;
+        sync();
+      });
+    }, { passive: true });
     if (typeof ResizeObserver === 'function') {
       const ro = new ResizeObserver(sync);
       ro.observe(scrollRoot);
@@ -8309,7 +8328,7 @@
         $('autocompleteDropdown')?.classList.add('hidden');
       }
     });
-    $('callDisplayScroll')?.addEventListener('scroll', () => closeAllCustomSelects(), { passive: true });
+    $('callDisplayScroll')?.addEventListener('scroll', () => { if (activePortalMenu) closeAllCustomSelects(); }, { passive: true });
     window.addEventListener('resize', () => closeAllCustomSelects(), { passive: true });
   }
 
@@ -9098,6 +9117,7 @@
 
   function hideAutocomplete() {
     const dd = $('autocompleteDropdown');
+    if (!acItems.length && acActiveIndex === -1 && (!dd || dd.classList.contains('hidden'))) return;
     if (dd) dd.classList.add('hidden');
     acItems = [];
     acActiveIndex = -1;

@@ -78,6 +78,44 @@
     return { tubeKey, flatKey };
   }
 
+  // Reader 85500b787: reuse the finished viewport for all three glow radii.
+  // Only split known frost graphs, before insertion. PixEz keeps every lens
+  // (including its neutral floor) mounted across switches, just as before.
+  function splitFrostSignal(node, id) {
+    const chain = 'url("#' + id + '-signal") url("#' + id + '-light")';
+    if (!window.CSS?.supports?.('filter', chain) ||
+        document.getElementById(id + '-signal') || document.getElementById(id + '-light')) return;
+    const steps = Array.from(node.children);
+    const boundary = steps.findIndex(step => step.getAttribute('result') === 'emissionKey');
+    if (boundary < 1 || steps[boundary - 1].getAttribute('result') !== 'tubeSignal') return;
+
+    // Reject any additional reference to the first pass. Do not mutate
+    // the original until the entire dependency chain has been checked.
+    const available = new Set(['tubeSignal']);
+    const tail = steps.slice(boundary);
+    for (const step of tail) {
+      for (const input of [step, ...step.querySelectorAll('[in],[in2]')]) {
+        for (const attr of ['in', 'in2']) {
+          const ref = input.getAttribute(attr);
+          if (ref !== null && !available.has(ref)) return;
+        }
+      }
+      const result = step.getAttribute('result');
+      if (result) available.add(result);
+    }
+
+    const light = node.cloneNode(false);
+    node.id = id + '-signal';
+    light.id = id + '-light';
+    light.append(...tail);
+    for (const input of light.querySelectorAll('[in],[in2]')) {
+      for (const attr of ['in', 'in2']) {
+        if (input.getAttribute(attr) === 'tubeSignal') input.setAttribute(attr, 'SourceGraphic');
+      }
+    }
+    return { light, chain };
+  }
+
   function mount(scene) {
     if (instances.has(scene)) return instances.get(scene);
     const instanceId = ++nextInstance;
@@ -91,8 +129,11 @@
     svg.appendChild(defs);
     document.body.appendChild(svg);
 
-    const filterNodes = new Map();
-    const filterIds = new Map();
+    const ua = navigator.userAgent;
+    const separateBloom = scene.id === 'callDisplayRoot' && !document.documentElement.matches('[data-call-ios-flat="true"]')
+      && /Windows NT /.test(ua) && /(?:Chrome|Chromium)\/\d+/.test(ua) && !/Mobile|Windows Phone/.test(ua);
+    const filterNodes = [];
+    const filterValues = new Map();
     const lensImages = [];
     const dispMaps = [];
 
@@ -100,9 +141,11 @@
       const node = document.importNode(parse(markup), true);
       const safeId = 'call-opt-' + instanceId + '-' + key.replace(/[^a-z0-9]+/gi, '-');
       node.setAttribute('id', safeId);
-      defs.appendChild(node);
-      filterNodes.set(key, node);
-      filterIds.set(key, safeId);
+      const passes = separateBloom && /^frost:(true|false)$/.test(key) && splitFrostSignal(node, safeId);
+      const filters = passes ? [node, passes.light] : [node];
+      defs.append(...filters);
+      filterNodes.push(...filters);
+      filterValues.set(key, passes ? passes.chain : 'url(#' + safeId + ')');
       const feImg = node.querySelector('feImage[data-lens-map="true"]');
       if (feImg) lensImages.push(feImg);
       const disp = node.querySelector('feDisplacementMap');
@@ -119,8 +162,8 @@
 
     const materials = mountMaterials(scene);
     let sizeKey = '';
-    let activeTubeId = '';
-    let activeFlatId = '';
+    let activeTubeFilter = '';
+    let activeFlatFilter = '';
 
     function syncViewportBounds() {
       const width = scene.clientWidth;
@@ -128,7 +171,7 @@
       if (!(width > 0 && height > 0)) return;
       const nextSize = width + 'x' + height;
       if (nextSize === sizeKey) return;
-      for (const filter of filterNodes.values()) {
+      for (const filter of filterNodes) {
         filter.setAttribute('filterUnits', 'userSpaceOnUse');
         filter.setAttribute('primitiveUnits', 'userSpaceOnUse');
         for (const primitive of [filter, ...filter.children]) {
@@ -150,15 +193,15 @@
       const d = document.documentElement.dataset;
       syncViewportBounds();
       const { tubeKey, flatKey } = resolveGraphKeys(d);
-      const nextTubeId = filterIds.get(tubeKey) || '';
-      const nextFlatId = filterIds.get(flatKey) || '';
-      if (nextTubeId && nextTubeId !== activeTubeId) {
-        scene.style.setProperty('--call-active-tube-filter', 'url(#' + nextTubeId + ')');
-        activeTubeId = nextTubeId;
+      const nextTubeFilter = filterValues.get(tubeKey) || '';
+      const nextFlatFilter = filterValues.get(flatKey) || '';
+      if (nextTubeFilter && nextTubeFilter !== activeTubeFilter) {
+        scene.style.setProperty('--call-active-tube-filter', nextTubeFilter);
+        activeTubeFilter = nextTubeFilter;
       }
-      if (nextFlatId && nextFlatId !== activeFlatId) {
-        scene.style.setProperty('--call-active-flat-filter', 'url(#' + nextFlatId + ')');
-        activeFlatId = nextFlatId;
+      if (nextFlatFilter && nextFlatFilter !== activeFlatFilter) {
+        scene.style.setProperty('--call-active-flat-filter', nextFlatFilter);
+        activeFlatFilter = nextFlatFilter;
       }
       materials.sync();
       scene.dataset.opticalGraph = tubeKey;

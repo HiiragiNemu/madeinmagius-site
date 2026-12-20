@@ -75,33 +75,36 @@ const NETEASE_LEGACY_251 = {
 };
 
 const PIXIV_FALLBACK_V100 = {
-  tag: 'v1.0.0',
-  name: 'MadeInMagius PixEz Pulse v2.1.4',
-  published_at: '2026-11-26T03:55:00Z',
-  release_url: 'https://madeinmagius-site.pages.dev/#pixiv',
-  assets: {
-    android: {
-      name: 'PixEz-Pulse-v1.0.0-android-release.apk',
-      size: 55331920,
-      digest: 'sha256:5afcaa3ca4b37ee01db448e5b06c28fab3ba18896c65777ca5197c1f36dd3f7b',
-      content_type: 'application/vnd.android.package-archive',
-      download: './downloads/pixiv/android',
+  "tag": "v1.0.0",
+  "name": "MadeInMagius PixEz Pulse v2.2.8 (GPL-3.0)",
+  "published_at": "2026-11-23T17:10:46Z",
+  "release_url": "https://madeinmagius-site.pages.dev/#pixiv",
+  "assets": {
+    "android": {
+      "id": 908460600,
+      "name": "PixEz-Pulse-v1.0.0-android-release.apk",
+      "size": 55723068,
+      "digest": "sha256:43b2ae52d99622c3a74bf8f5de8efc436f28b36ced33003684ab8f3f7cb84c5f",
+      "content_type": "application/vnd.android.package-archive",
+      "download": "./downloads/pixiv/android"
     },
-    source: {
-      name: 'PixEz-Pulse-v1.0.0-source.tar.gz',
-      size: 14771046,
-      digest: 'sha256:2c17f1a1b80633852ec104bb31c3f18f74c40e4998bbaf06f43d055480372d4a',
-      content_type: 'application/gzip',
-      download: './downloads/pixiv/source',
+    "source": {
+      "id": 908460603,
+      "name": "PixEz-Pulse-v1.0.0-source.tar.gz",
+      "size": 14828148,
+      "digest": "sha256:14a6b237fc8f781f3fd7d6145c3088410f818839e8d8c2ad1d21e6fe20f1ed6c",
+      "content_type": "application/x-gtar",
+      "download": "./downloads/pixiv/source"
     },
-    userscript: {
-      name: 'pixtag-companion.user.js',
-      size: 45631,
-      digest: 'sha256:c80fac224b15e6af39fbdc2a02aaf4c0e62ed0af95a7e3580b9f08df800c6215',
-      content_type: 'application/javascript; charset=utf-8',
-      download: './downloads/pixiv/userscript',
-    },
-  },
+    "userscript": {
+      "id": 793885217,
+      "name": "pixtag-companion.user.js",
+      "size": 45631,
+      "digest": "sha256:c80fac224b15e6af39fbdc2a02aaf4c0e62ed0af95a7e3580b9f08df800c6215",
+      "content_type": "application/javascript",
+      "download": "./downloads/pixiv/userscript"
+    }
+  }
 };
 
 const PROJECTS = {

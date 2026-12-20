@@ -1,6 +1,6 @@
 {
   "schema": "madeinmagius-release-snapshot/v1",
-  "generated_at": "2026-12-20T00:03:33.679Z",
+  "generated_at": "2026-12-20T00:42:04.470Z",
   "source": "verified-cloudflare-built-release-snapshot",
   "projects": {
     "bilibili": {
@@ -42,16 +42,16 @@
       }
     },
     "netease": {
-      "tag": "v2.6.0",
-      "name": "Android 2.6.0 · Cloudflare cloud build",
-      "published_at": "2026-12-19T23:53:08Z",
-      "release_url": "https://github.com/HiiragiNemu/netease-cloudmusic-delisted-exporter/releases/tag/v2.6.0",
+      "tag": "v2.6.1",
+      "name": "Android 2.6.1 · Cloudflare cloud build",
+      "published_at": "2026-12-20T00:40:20Z",
+      "release_url": "https://github.com/HiiragiNemu/netease-cloudmusic-delisted-exporter/releases/tag/v2.6.1",
       "assets": {
         "androidFull": {
-          "id": 908233298,
-          "name": "NeteasePlaylistExporter-v2.6.0-android-full.apk",
-          "size": 929856,
-          "digest": "sha256:d28da7112407a8b48e42e0b0d436f1b485a3baad1efe4a9c11566c9ad8a641da",
+          "id": 908375704,
+          "name": "NeteasePlaylistExporter-v2.6.1-android-full.apk",
+          "size": 931869,
+          "digest": "sha256:4be4b6ac4133b4c6fcaa4e0849c015d877aeece9de7b94af3d6d71ea2e20465a",
           "content_type": "application/vnd.android.package-archive",
           "download": "./downloads/netease/android-full"
         },
@@ -80,18 +80,18 @@
           "download": "./downloads/netease/wheel"
         },
         "manifest": {
-          "id": 908233375,
+          "id": 908375751,
           "name": "RELEASE_MANIFEST.json",
           "size": 1741,
-          "digest": "sha256:01d6409b5f12d0dc51db09555d0c5c7c0db1a886ac0ec831be3fef5d15768983",
+          "digest": "sha256:739a74273bc8ad404908216f22d5d18b89548a76d2c74e8bce2b1c8bd02466a2",
           "content_type": "application/octet-stream",
           "download": "./downloads/netease/manifest"
         },
         "sums": {
-          "id": 908233423,
+          "id": 908375804,
           "name": "SHA256SUMS.txt",
           "size": 836,
-          "digest": "sha256:bb342bad5c50c724a3d552d5ffb26b3899b2ea45b275aa89477af307609f1237",
+          "digest": "sha256:cbaed099289569c67b2d66020e42fcf34c3fb81076bb3987261a85800f0068ec",
           "content_type": "application/octet-stream",
           "download": "./downloads/netease/sums"
         },
@@ -104,10 +104,10 @@
           "download": "./downloads/netease/cert"
         },
         "signature": {
-          "id": 908233464,
+          "id": 908375826,
           "name": "SIGNATURE-VERIFICATION.txt",
           "size": 1293,
-          "digest": "sha256:f641eb3bc5e6c6182ef250cc1fc0d827e0702a5987e28c753497603e2a678a9d",
+          "digest": "sha256:13abb173f3664f5fbbfb8b69b56ca61afab016d9eff5f4b589418bb47c3ec781",
           "content_type": "application/octet-stream",
           "download": "./downloads/netease/signature"
         }
@@ -142,24 +142,32 @@
     },
     "pixiv": {
       "tag": "v1.0.0",
-      "name": "MadeInMagius PixEz Pulse v1.0.0 — Pixiv 全量标签共现与分类客户端",
+      "name": "MadeInMagius PixEz Pulse v2.2.8 (GPL-3.0)",
       "published_at": "2026-11-23T17:10:46Z",
       "release_url": "https://madeinmagius-site.pages.dev/#pixiv",
       "assets": {
         "android": {
-          "id": 785402037,
+          "id": 908460600,
           "name": "PixEz-Pulse-v1.0.0-android-release.apk",
-          "size": 52394816,
-          "digest": "sha256:71160501e3ed0b561296013ea2a4232b66e59370461e354ca600c0d82c9d5a1f",
+          "size": 55723068,
+          "digest": "sha256:43b2ae52d99622c3a74bf8f5de8efc436f28b36ced33003684ab8f3f7cb84c5f",
           "content_type": "application/vnd.android.package-archive",
           "download": "./downloads/pixiv/android"
         },
+        "source": {
+          "id": 908460603,
+          "name": "PixEz-Pulse-v1.0.0-source.tar.gz",
+          "size": 14828148,
+          "digest": "sha256:14a6b237fc8f781f3fd7d6145c3088410f818839e8d8c2ad1d21e6fe20f1ed6c",
+          "content_type": "application/x-gtar",
+          "download": "./downloads/pixiv/source"
+        },
         "userscript": {
-          "id": 787427857,
+          "id": 793885217,
           "name": "pixtag-companion.user.js",
-          "size": 33275,
-          "digest": "sha256:b3a9685a4ecc788ff49b07b1ddac249f62635a8ce7a38f86c489810e27a2747a",
-          "content_type": "application/javascript; charset=utf-8",
+          "size": 45631,
+          "digest": "sha256:c80fac224b15e6af39fbdc2a02aaf4c0e62ed0af95a7e3580b9f08df800c6215",
+          "content_type": "application/javascript",
           "download": "./downloads/pixiv/userscript"
         }
       }

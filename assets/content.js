@@ -636,14 +636,15 @@ export function renderContent(programId, subId, data) {
 
   if (programId === 'pixiv') {
     const project = data.releases?.projects?.pixiv;
-    const releaseTag = project?.tag || 'v1.0.0';
+    // The rolling GitHub release keeps the original tag, not the APK version.
+    const releaseTag = /\bPixEz Pulse (v\d+\.\d+\.\d+)\b/.exec(project?.name)?.[1] || project?.tag || 'v1.0.0';
     const scriptInstallUrl = serviceUrl('./downloads/pixtag-companion.user.js');
     const scriptRawUrl = serviceUrl('./downloads/pixiv/userscript');
     if (subId === 'android') {
       return '<p class="content-kicker">PIXIV / PIXEZ PULSE / ' + escapeHtml(releaseTag) + ' · GNU GPL v3.0</p><h2>PixEz Pulse — 基于开源 PixEz 的全量标签共现客户端</h2>' +
         '<p>基于开源项目 <a href="https://github.com/Notsfsssf/pixez-flutter" target="_blank" rel="noopener noreferrer">Notsfsssf/pixez-flutter</a>（GNU GPL v3.0）修改，完整保留原生 Pixiv 登录（Chrome Custom Tab / 兼容代理 / Token）、ECH 网络直连、高清看图器与搜索联想，并集成全量标签共现排行、角色头像拓扑图、词表、搜源、收集篮与 CSV/JSON 导出。</p>' +
         '<div class="download-stack">' +
-        downloadCard(data, 'pixiv', 'android', 'PIXEZ PULSE ANDROID APK', 'Android Universal APK · 基于 PixEz 0.9.114 (GPL-3.0) · 默认纸张主题', './downloads/pixiv/android') +
+        downloadCard(data, 'pixiv', 'android', 'PIXEZ PULSE ANDROID APK', 'Android Universal APK · PixEz Pulse (GPL-3.0) · 默认纸张主题', './downloads/pixiv/android') +
         downloadCard(data, 'pixiv', 'source', 'GPL-3.0 对应开源源码包 (.tar.gz)', '依 GNU GPL v3.0 第 5/6 条随安装包同渠道提供完整客户端对应源码、LICENSE 与 CHANGES.md 修改说明', './downloads/pixiv/source') +
         '<article class="download-card"><h3>TAMPERMONKEY 油猴脚本</h3><p>在 Pixiv (/tags/ 与 /search?q= 全格式链接) 右侧内嵌档案风全量共现抽屉，并自动将已登录 Chrome 会话同步给网页版终端。</p>' +
         '<div class="quick-links">' +

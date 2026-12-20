@@ -6,16 +6,15 @@ const EXPECTED_PACKAGE = 'com.hiiraginemu.pixezpulse';
 const PUBLIC_APK_URL = 'https://madeinmagius-site.pages.dev/downloads/pixiv/android';
 
 const FALLBACK = Object.freeze({
-  schema: 'madeinmagius-android-update/v1',
-  packageName: EXPECTED_PACKAGE,
-  version: '2.2.7',
-  versionCode: 10010316,
-  minSdk: 23,
-  apk_url: PUBLIC_APK_URL,
-  size: 55728428,
-  sha256: '26012bd25a25307aa38680550b21baa1d40c8dc11bf5bc18a91de21b27478213',
-  releaseNotes:
-    'PixEz Pulse v2.2.7 更新说明：\n1. 免重采 R-18G 独立拆分、剔除与单排机制（对齐网页端 v4.40）：默认保持 R-18 与 R-18G 混合；在「更多设置」内新增「拆分R-18G」、「剔除R-18G」、「仅R-18G作」、「仅R-18G词」及独立「R-18G词条」分类页，全部基于已采样本 0 流量毫秒级本地计算，无需重新采样，并支持手动纠错归类至 R-18词条 / R-18G词条。\n2. 全面压缩「更多设置」面板至两行以内：移除整行拉伸按钮，横屏宽屏单行、竖屏小屏手机严格控制在两行以内。\n3. 修复页面切换滚动位置丢失：共现排行、词表、画廊、拓扑图、搜源、收集篮切换全面升级为 IndexedStack 常驻视图树 + 持久化 ScrollController，来回切换页面始终精确保持当前浏览行与滚动位置。\n4. 包含 v2.2.4~v2.2.6 全部升级：紧凑顶栏与参数栏、「更多 → 检查更新」与新版本自动弹窗、双向时间区间差集/补集缓存、以及词表纠错增量去重提交与已生效自动归档。',
+  "schema": "madeinmagius-android-update/v1",
+  "packageName": "com.hiiraginemu.pixezpulse",
+  "version": "2.2.8",
+  "versionCode": 10010317,
+  "minSdk": 24,
+  "apk_url": "https://madeinmagius-site.pages.dev/downloads/pixiv/android",
+  "size": 55723068,
+  "sha256": "43b2ae52d99622c3a74bf8f5de8efc436f28b36ced33003684ab8f3f7cb84c5f",
+  "releaseNotes": "PixEz Pulse v2.2.8 更新说明：\n- 首次启动、语言引导、登录和访客分析不再申请图库权限。旧版 Android 仅在保存时按需申请，批量保存共享一次请求。\n- 修复主页重建后的重复订阅及保存失败却显示成功的问题，失败任务可重试。\n- 更新窗口支持小屏滚动；缺失有效 SHA-256 时停用应用内安装，取消下载后不再启动安装器。"
 });
 
 function githubHeaders(token, accept = 'application/vnd.github+json') {
@@ -83,26 +82,27 @@ export async function onRequestGet(context) {
 
     if (!apkAsset) return jsonResponse(FALLBACK, 'fallback-no-apk', 200);
 
-    let manifest = {};
-    if (manifestAsset) {
-      try {
-        manifest = await fetchGithubAssetJson(manifestAsset, token);
-      } catch (_) {}
+    if (!manifestAsset) return jsonResponse(FALLBACK, 'fallback-no-manifest', 200);
+    const manifest = await fetchGithubAssetJson(manifestAsset, token);
+    const { version, versionCode, minSdk, size } = manifest;
+    const sha256 = normalizeSha256(manifest.sha256);
+    // Assets are replaced before the manifest. Do not mix two builds during that gap.
+    if (manifest.schema !== FALLBACK.schema || manifest.packageName !== EXPECTED_PACKAGE ||
+        !/^\d+\.\d+\.\d+$/.test(version) || !Number.isSafeInteger(versionCode) ||
+        versionCode < FALLBACK.versionCode || !Number.isSafeInteger(minSdk) || minSdk < 1 ||
+        (versionCode === FALLBACK.versionCode && (version !== FALLBACK.version || sha256 !== FALLBACK.sha256 || minSdk !== FALLBACK.minSdk)) ||
+        !Number.isSafeInteger(size) || size <= 0 || size !== apkAsset.size ||
+        !sha256 || sha256 !== normalizeSha256(apkAsset.digest)) {
+      return jsonResponse(FALLBACK, 'fallback-inconsistent-release', 200);
     }
-
-    const versionCode = Number(manifest.versionCode || FALLBACK.versionCode);
-    const version = String(manifest.version || FALLBACK.version);
-    const sha256 = normalizeSha256(manifest.sha256 || apkAsset.digest) || FALLBACK.sha256;
-    const size = Number(apkAsset.size || manifest.size || FALLBACK.size);
-    const releaseNotes = String(manifest.releaseNotes || release.name || FALLBACK.releaseNotes);
-
+    const releaseNotes = String(manifest.releaseNotes || release.name || version);
     return jsonResponse(
       {
         schema: 'madeinmagius-android-update/v1',
         packageName: EXPECTED_PACKAGE,
         version,
         versionCode,
-        minSdk: Number(manifest.minSdk || 23),
+        minSdk,
         apk_url: PUBLIC_APK_URL,
         size,
         sha256,

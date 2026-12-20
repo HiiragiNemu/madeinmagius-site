@@ -1,29 +1,29 @@
 {
   "schema": "madeinmagius-release-snapshot/v1",
-  "generated_at": "2026-12-20T00:42:04.470Z",
+  "generated_at": "2026-12-20T01:41:37.506Z",
   "source": "verified-cloudflare-built-release-snapshot",
   "projects": {
     "bilibili": {
-      "tag": "v0.2.0",
-      "name": "Android 0.2.0 · Cloudflare cloud build",
-      "published_at": "2026-12-20T00:02:30Z",
-      "release_url": "https://github.com/HiiragiNemu/Bilibili-Follower-Snapshot/releases/tag/v0.2.0",
+      "tag": "v0.2.1",
+      "name": "Android 0.2.1 · Cloudflare cloud build",
+      "published_at": "2026-12-20T01:31:07Z",
+      "release_url": "https://github.com/HiiragiNemu/Bilibili-Follower-Snapshot/releases/tag/v0.2.1",
       "assets": {
         "android": {
-          "id": 908261832,
-          "name": "Bilibili-Follower-Snapshot-Companion-v0.2.0.apk",
-          "size": 2584066,
-          "digest": "sha256:65b53fbe97c2e6994db331f7c8567ef84b339cf82650794bbd2d876c18a60531",
+          "id": 908530256,
+          "name": "Bilibili-Follower-Snapshot-Companion-v0.2.1.apk",
+          "size": 2587914,
+          "digest": "sha256:14cca620edb9ebeba49bed079913eaeaad2731818bcc3b13e463c5bb578ea297",
           "content_type": "application/vnd.android.package-archive",
           "download": "./downloads/bilibili/android"
         },
         "userscript": {
-          "name": "bilibili-follower-snapshot-v0.3.0.user.js",
-          "size": 190172,
-          "digest": "sha256:dd7a833681e3c0f678abc97cbbeda54f560e901c600c42d2b27314d8a73995ff",
+          "name": "bilibili-follower-snapshot-v0.3.1.user.js",
+          "size": 196322,
+          "digest": "sha256:cb94dadedfc534e1ca83714352855cd5e5008d41e788060a375493422fc7f1c4",
           "content_type": "application/javascript; charset=utf-8",
           "download": "./downloads/bilibili/userscript",
-          "source_commit": "19985e60a6c387b2a5357d19aed3392f033b0362"
+          "source_commit": "0b43116f13c9f991f13255abb600950233db742a"
         },
         "consoleScript": {
           "name": "bilibili-follower-snapshot-console.js",
@@ -42,16 +42,16 @@
       }
     },
     "netease": {
-      "tag": "v2.6.1",
-      "name": "Android 2.6.1 · Cloudflare cloud build",
-      "published_at": "2026-12-20T00:40:20Z",
-      "release_url": "https://github.com/HiiragiNemu/netease-cloudmusic-delisted-exporter/releases/tag/v2.6.1",
+      "tag": "v2.6.2",
+      "name": "Android 2.6.2 · Cloudflare cloud build",
+      "published_at": "2026-12-20T01:40:24Z",
+      "release_url": "https://github.com/HiiragiNemu/netease-cloudmusic-delisted-exporter/releases/tag/v2.6.2",
       "assets": {
         "androidFull": {
-          "id": 908375704,
-          "name": "NeteasePlaylistExporter-v2.6.1-android-full.apk",
-          "size": 931869,
-          "digest": "sha256:4be4b6ac4133b4c6fcaa4e0849c015d877aeece9de7b94af3d6d71ea2e20465a",
+          "id": 908559060,
+          "name": "NeteasePlaylistExporter-v2.6.2-android-full.apk",
+          "size": 933534,
+          "digest": "sha256:b9f8bab10248797dce7bdd139fdb51a7f52238db2d0da67d9ba8e8b892e7be19",
           "content_type": "application/vnd.android.package-archive",
           "download": "./downloads/netease/android-full"
         },
@@ -80,18 +80,18 @@
           "download": "./downloads/netease/wheel"
         },
         "manifest": {
-          "id": 908375751,
+          "id": 908559109,
           "name": "RELEASE_MANIFEST.json",
           "size": 1741,
-          "digest": "sha256:739a74273bc8ad404908216f22d5d18b89548a76d2c74e8bce2b1c8bd02466a2",
+          "digest": "sha256:3b72eac530d448fb05fafe2fbefdb49cbddeecb3bd952d4e590d9944f011d437",
           "content_type": "application/octet-stream",
           "download": "./downloads/netease/manifest"
         },
         "sums": {
-          "id": 908375804,
+          "id": 908559153,
           "name": "SHA256SUMS.txt",
           "size": 836,
-          "digest": "sha256:cbaed099289569c67b2d66020e42fcf34c3fb81076bb3987261a85800f0068ec",
+          "digest": "sha256:2d14247ce733cea37f7f1b54ddf5a8fce9b7d307a7ab47644b44722ac0f608bd",
           "content_type": "application/octet-stream",
           "download": "./downloads/netease/sums"
         },
@@ -104,10 +104,10 @@
           "download": "./downloads/netease/cert"
         },
         "signature": {
-          "id": 908375826,
+          "id": 908559197,
           "name": "SIGNATURE-VERIFICATION.txt",
           "size": 1293,
-          "digest": "sha256:13abb173f3664f5fbbfb8b69b56ca61afab016d9eff5f4b589418bb47c3ec781",
+          "digest": "sha256:7b3a8c2be6574cdc1a323985918117b9fd3f8136a6e1b1ce8be5ccc3fdcefab2",
           "content_type": "application/octet-stream",
           "download": "./downloads/netease/signature"
         }
@@ -142,23 +142,23 @@
     },
     "pixiv": {
       "tag": "v1.0.0",
-      "name": "MadeInMagius PixEz Pulse v2.2.8 (GPL-3.0)",
+      "name": "MadeInMagius PixEz Pulse v2.2.9 (GPL-3.0)",
       "published_at": "2026-11-23T17:10:46Z",
       "release_url": "https://madeinmagius-site.pages.dev/#pixiv",
       "assets": {
         "android": {
-          "id": 908460600,
+          "id": 908587791,
           "name": "PixEz-Pulse-v1.0.0-android-release.apk",
-          "size": 55723068,
-          "digest": "sha256:43b2ae52d99622c3a74bf8f5de8efc436f28b36ced33003684ab8f3f7cb84c5f",
+          "size": 55723148,
+          "digest": "sha256:2bcb07f1bb67c15d0362ab5c61d817082e2c4435e42a2731a09a9c1b70840b49",
           "content_type": "application/vnd.android.package-archive",
           "download": "./downloads/pixiv/android"
         },
         "source": {
-          "id": 908460603,
+          "id": 908587792,
           "name": "PixEz-Pulse-v1.0.0-source.tar.gz",
-          "size": 14828148,
-          "digest": "sha256:14a6b237fc8f781f3fd7d6145c3088410f818839e8d8c2ad1d21e6fe20f1ed6c",
+          "size": 14828349,
+          "digest": "sha256:d3729c5e2c5ebf75e5eb728e91be22e8b705c1750c9f8f29f1e579151897495a",
           "content_type": "application/x-gtar",
           "download": "./downloads/pixiv/source"
         },

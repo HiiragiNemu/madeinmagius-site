@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const WEB_APP_VERSION = '4.42';
+  const WEB_APP_VERSION = '4.43';
 
   const CATEGORY_META = {
     all: { label: '全部有效标签', short: '全部', colorVar: '--t-accent', badgeClass: 'cat-meta_general' },
@@ -515,6 +515,8 @@
   // =========================================================================
   // 1. EXACT READER / CALL V14 OPTICAL ENGINE & FLOATING THEME BAR
   // =========================================================================
+  const restoreFloatingPosition = new WeakMap();
+
   function placeThemeBar() {
     const widget = $('themeSwitcher');
     const slot = $('themeBarTopSlot');
@@ -523,17 +525,8 @@
     if (state.themeBarMode === 'floating') {
       if (widget.parentElement !== displayRoot) {
         displayRoot.appendChild(widget);
+        restoreFloatingPosition.get(widget)?.();
       }
-      try {
-        const saved = JSON.parse(localStorage.getItem('pixez_pos_theme_v40') || 'null');
-        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-          const maxX = Math.max(6, displayRoot.clientWidth - widget.offsetWidth - 6);
-          const maxY = Math.max(6, displayRoot.clientHeight - widget.offsetHeight - 6);
-          widget.classList.add('is-positioned');
-          widget.style.left = `${Math.max(6, Math.min(maxX, saved.x))}px`;
-          widget.style.top = `${Math.max(6, Math.min(maxY, saved.y))}px`;
-        }
-      } catch (_) {}
     } else {
       widget.classList.remove('is-positioned');
       ['left', 'top', 'right', 'bottom', 'transform'].forEach((p) => widget.style.removeProperty(p));
@@ -3259,6 +3252,33 @@
   // =========================================================================
   // 8. HD ARTWORK VIEWER & UGOIRA ANIMATION SYNTHESIZER (PIXIV + MULTI-BOORU)
   // =========================================================================
+  let viewerSession = null;
+
+  function endViewerSession() {
+    const old = viewerSession;
+    viewerSession = null;
+    old?.abort();
+    stopUgoiraTimer();
+    state.viewer.illust = null;
+    const image = $('viewerMainImg');
+    image.onload = image.onerror = null;
+    image.removeAttribute('src');
+    const canvas = $('viewerUgoiraCanvas');
+    if (canvas.width) canvas.width = canvas.height = 0;
+    $('illustViewerModal').classList.add('hidden');
+  }
+
+  // Suspend instead of discarding decoded frames when switching tabs.
+  document.addEventListener('visibilitychange', () => {
+    if (!viewerSession?.renderFrame) return;
+    if (document.hidden) {
+      clearTimeout(state.viewer.ugoiraTimer);
+      state.viewer.ugoiraTimer = null;
+    } else if (state.viewer.ugoiraTimer == null) {
+      viewerSession.renderFrame();
+    }
+  });
+
   function stopUgoiraTimer() {
     if (state.viewer.ugoiraTimer) {
       clearTimeout(state.viewer.ugoiraTimer);
@@ -3275,7 +3295,7 @@
   }
 
   // Pure-browser PKZIP unpacker (reads Central Directory; supports STORE=0 & DEFLATE=8 via DecompressionStream)
-  async function unpackZipEntriesInBrowser(arrayBuffer) {
+  async function unpackZipEntriesInBrowser(arrayBuffer, signal) {
     const bytes = new Uint8Array(arrayBuffer);
     const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     // Locate End of Central Directory (0x06054b50)
@@ -3306,6 +3326,7 @@
       const totalEntries = dv.getUint16(eocdOffset + 10, true);
       let ptr = cdOffset;
       for (let idx = 0; idx < totalEntries && ptr + 46 <= bytes.length; idx++) {
+        if (signal.aborted) break;
         if (dv.getUint32(ptr, true) !== 0x02014b50) break;
         const method = dv.getUint16(ptr + 10, true);
         const compSize = dv.getUint32(ptr + 20, true);
@@ -3710,6 +3731,9 @@
     const moreBtn = $('viewerMoreCommentsBtn');
     if (!box) return;
 
+    if (!viewerSession) return;
+    const { signal } = viewerSession;
+    if (!append) state.viewer.comments = {};
     const cm = state.viewer.comments;
     if (!append) {
       cm.illustId = String(illustId || '');
@@ -3746,7 +3770,7 @@
       if (source === 'danbooru') {
         const r = await fetch(
           `https://danbooru.donmai.us/comments.json?group_by=comment&search[post_id]=${encodeURIComponent(illustId)}&limit=20&page=${cm.page}`,
-          { headers: { Accept: 'application/json' } }
+          { signal, headers: { Accept: 'application/json' } }
         );
         const arr = await r.json().catch(() => []);
         if (Array.isArray(arr)) {
@@ -3796,10 +3820,11 @@
             }
           } catch (_) {}
         }
+        if (signal.aborted) return;
         if (!gotFromBridge) {
           const resp = await apiFetch(
             `/api/illust/comments?id=${encodeURIComponent(illustId)}&offset=${cm.offset}&limit=20`,
-            { headers: state.cookie ? { 'X-Pixiv-Cookie': state.cookie } : {} }
+            { signal, headers: state.cookie ? { 'X-Pixiv-Cookie': state.cookie } : {} }
           );
           const d = await resp.json().catch(() => null);
           if (resp.ok && d && Array.isArray(d.comments)) {
@@ -3810,7 +3835,7 @@
         }
       }
 
-      if (String(state.viewer.illust?.id || '') !== String(illustId)) return;
+      if (signal.aborted || String(state.viewer.illust?.id || '') !== String(illustId)) return;
 
       const existingIds = new Set(cm.items.map((x) => x.id).filter(Boolean));
       for (const item of fetched) {
@@ -3838,7 +3863,7 @@
         moreBtn.textContent = '加载更多评论';
       }
     } catch (_) {
-      if (String(state.viewer.illust?.id || '') !== String(illustId)) return;
+      if (signal.aborted || String(state.viewer.illust?.id || '') !== String(illustId)) return;
       if (!cm.items.length) {
         box.innerHTML = `<div class="empty-placeholder">评论暂不可用，可点击上方「打开原网页」查看</div>`;
         if (cntEl) cntEl.textContent = '0';
@@ -3855,7 +3880,15 @@
 
   async function openIllustViewer(illustId) {
     if (!illustId) return;
-    stopUgoiraTimer();
+    endViewerSession();
+    const session = viewerSession = new AbortController();
+    const { signal } = session;
+    $('viewerTitle').textContent = '正在加载作品…';
+    $('viewerOpenPixivBtn').removeAttribute('href');
+    for (const id of ['viewerMetaSubtitle', 'viewerStatsBox', 'viewerTagsList', 'viewerDescriptionBox', 'viewerCommentsStatus']) {
+      const field = $(id);
+      if (field) field.textContent = '';
+    }
 
     const modal = $('illustViewerModal');
     const loading = $('viewerLoadingOverlay');
@@ -3919,6 +3952,7 @@
               `https://www.pixiv.net/ajax/illust/${encodeURIComponent(illustId)}?lang=zh`,
               { timeout: 10000 }
             );
+            if (signal.aborted) return;
             const b = br?.ok && br.json && !br.json.error ? br.json.body : null;
             if (b) {
               const singleOrig = b.urls?.original || '';
@@ -3930,6 +3964,7 @@
                   `https://www.pixiv.net/ajax/illust/${encodeURIComponent(illustId)}/pages?lang=zh`,
                   { timeout: 10000 }
                 );
+                if (signal.aborted) return;
                 if (pr?.ok && Array.isArray(pr.json?.body)) {
                   pages = pr.json.body
                     .map((p) => ({
@@ -3972,10 +4007,11 @@
         }
 
         // 2) Fallback to API proxy (/api/illust/detail -> Web AJAX + HibiAPI)
+        if (signal.aborted) return;
         if (!fetchedJson) {
           try {
             const resp = await apiFetch(`/api/illust/detail?id=${encodeURIComponent(illustId)}`, {
-              headers: state.cookie ? { 'X-Pixiv-Cookie': state.cookie } : {}
+              signal, headers: state.cookie ? { 'X-Pixiv-Cookie': state.cookie } : {}
             });
             const rawJson = await resp.json();
             if (resp.ok && !rawJson.error) {
@@ -3984,6 +4020,7 @@
           } catch (_) {}
         }
 
+        if (signal.aborted) return;
         const hasFetchedMedia = Boolean(
           fetchedJson &&
             (fetchedJson.originalUrl ||
@@ -4028,6 +4065,7 @@
       }
 
       const srcMeta = SOURCE_META[json.source || 'pixiv'] || SOURCE_META.pixiv;
+      if (signal.aborted) return;
       state.viewer.illust = json;
       state.viewer.pageIndex = 0;
       state.viewer.useOriginal = false;
@@ -4057,7 +4095,7 @@
       $('viewerTagsList').querySelectorAll('[data-viewer-tag]').forEach((pill) => {
         pill.addEventListener('click', () => {
           const nextTag = pill.dataset.viewerTag;
-          modal.classList.add('hidden');
+          endViewerSession();
           $('tagSearchInput').value = nextTag;
           hideAutocomplete();
           $('queryConsolePanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -4101,12 +4139,13 @@
           `pixiv_${json.id}_ugoira_cover.${coverExt}`,
           coverUrl ? '下载动图高清封面' : '暂无可下载原图'
         );
-        await playUgoiraInViewer(json.id);
+        await playUgoiraInViewer(json.id, session);
       } else {
         $('viewerDownloadUgoiraZipBtn').classList.add('hidden');
         updateViewerPage();
       }
     } catch (err) {
+      if (signal.aborted) return;
       loading.classList.add('hidden');
       clearViewerDownloadButton($('viewerDownloadCurrentBtn'), '原图解析失败');
       showToast(`看图加载失败: ${err.message}`);
@@ -4180,7 +4219,8 @@
     );
   }
 
-  async function playUgoiraInViewer(illustId) {
+  async function playUgoiraInViewer(illustId, session) {
+    const { signal } = session;
     const loading = $('viewerLoadingOverlay');
     const mainImg = $('viewerMainImg');
     const canvas = $('viewerUgoiraCanvas');
@@ -4188,9 +4228,10 @@
 
     try {
       const resp = await apiFetch(`/api/illust/ugoira?id=${encodeURIComponent(illustId)}`, {
-        headers: state.cookie ? { 'X-Pixiv-Cookie': state.cookie } : {}
+        signal, headers: state.cookie ? { 'X-Pixiv-Cookie': state.cookie } : {}
       });
       const rawData = await resp.json();
+      if (signal.aborted) return;
       const data = rawData.data || rawData;
       const playZipUrl = data.zipUrl || data.originalZipUrl || '';
       const dlZipUrl = data.originalZipUrl || data.zipUrl || '';
@@ -4201,7 +4242,8 @@
       }
 
       let frameSources = [];
-      const createdObjUrls = [];
+      // Own URLs before decoding, so closing mid-load releases them too.
+      const createdObjUrls = state.viewer.ugoiraObjectUrls = [];
       if (resp.ok && !rawData.error && Array.isArray(data.frames) && data.frames.length > 0) {
         frameSources = data.frames.map((f) => ({ src: f.dataUrl, delay: f.delay || 50 }));
       } else if (resp.ok && !rawData.error && playZipUrl && Array.isArray(data.framesMeta) && data.framesMeta.length > 0) {
@@ -4209,10 +4251,11 @@
         const proxyZipHref = downloadImgUrl(playZipUrl, `pixiv_ugoira_${illustId}.zip`);
         let zipBuf = null;
         for (const candidateUrl of [proxyZipHref, directFallbackImg(playZipUrl)]) {
+          if (signal.aborted) return;
           if (!candidateUrl) continue;
           try {
             const zRes = await fetch(candidateUrl, {
-              headers: { Accept: 'application/zip,application/octet-stream,*/*' }
+              signal, headers: { Accept: 'application/zip,application/octet-stream,*/*' }
             });
             const ct = (zRes.headers.get('content-type') || '').toLowerCase();
             if (zRes.ok && !ct.includes('text/html') && !ct.includes('application/json')) {
@@ -4225,7 +4268,9 @@
           } catch (_) {}
         }
         if (zipBuf) {
-          const fileMap = await unpackZipEntriesInBrowser(zipBuf);
+          if (signal.aborted) return;
+          const fileMap = await unpackZipEntriesInBrowser(zipBuf, signal);
+          if (signal.aborted) return;
           for (const fm of data.framesMeta) {
             const bytes = fileMap.get(fm.file);
             if (!bytes) continue;
@@ -4237,8 +4282,9 @@
         }
       }
 
+      if (signal.aborted) return;
       if (!frameSources.length) {
-        for (const u of createdObjUrls) { try { URL.revokeObjectURL(u); } catch (_) {} }
+        stopUgoiraTimer();
         updateViewerPage();
         return;
       }
@@ -4255,14 +4301,14 @@
         )
       );
 
+      if (signal.aborted) return;
       const validFrames = images.filter(Boolean);
       if (validFrames.length === 0 || String(state.viewer.illust?.id || '') !== String(illustId)) {
-        for (const u of createdObjUrls) { try { URL.revokeObjectURL(u); } catch (_) {} }
+        stopUgoiraTimer();
         if (String(state.viewer.illust?.id || '') === String(illustId)) updateViewerPage();
         return;
       }
 
-      state.viewer.ugoiraObjectUrls = createdObjUrls;
       state.viewer.ugoiraFrames = validFrames;
       state.viewer.ugoiraIllustId = String(illustId);
       if (gifBtn) {
@@ -4281,14 +4327,20 @@
 
       let fIdx = 0;
       function renderFrame() {
+        if (signal.aborted || document.hidden) return;
         const frame = validFrames[fIdx];
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(frame.img, 0, 0);
         fIdx = (fIdx + 1) % validFrames.length;
         state.viewer.ugoiraTimer = setTimeout(renderFrame, frame.delay);
       }
+      session.renderFrame = renderFrame;
       renderFrame();
     } catch (_) {
+      if (signal.aborted) return;
+      stopUgoiraTimer();
+      canvas.classList.add('hidden');
+      mainImg.classList.remove('hidden');
       updateViewerPage();
     }
   }
@@ -8938,22 +8990,42 @@
     if (!widgetEl || !gripEl) return;
     const displayRoot = $('callDisplayRoot');
 
-    const restoreSavedPos = () => {
-      if (!storageKey || (canDragFn && !canDragFn())) return;
-      try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
-        if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y) && displayRoot) {
-          const maxX = Math.max(6, displayRoot.clientWidth - widgetEl.offsetWidth - 6);
-          const maxY = Math.max(6, displayRoot.clientHeight - widgetEl.offsetHeight - 6);
-          widgetEl.classList.add('is-positioned');
-          widgetEl.style.left = `${Math.max(6, Math.min(maxX, saved.x))}px`;
-          widgetEl.style.top = `${Math.max(6, Math.min(maxY, saved.y))}px`;
-        }
-      } catch (_) {}
-    };
-    requestAnimationFrame(restoreSavedPos);
-
+    // Keep the user's last drag separate from transient bounds (zoom/rotation).
+    let preferred = null;
     let dragging = false;
+    try {
+      const saved = storageKey && JSON.parse(localStorage.getItem(storageKey) || 'null');
+      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) preferred = saved;
+    } catch (_) {}
+    const clampAxis = (value, space) => {
+      const inset = Math.min(6, Math.max(0, Math.floor(space / 2)));
+      return Math.max(inset, Math.min(space - inset, Math.round(value)));
+    };
+    const positionAt = (x, y) => {
+      const w = widgetEl.offsetWidth, h = widgetEl.offsetHeight;
+      if (!w || !h) return null; // Hidden settings must be measured only after opening.
+      const pos = {
+        x: clampAxis(x, (displayRoot ? displayRoot.clientWidth : innerWidth) - w),
+        y: clampAxis(y, (displayRoot ? displayRoot.clientHeight : innerHeight) - h)
+      };
+      widgetEl.classList.add('is-positioned');
+      widgetEl.style.left = `${pos.x}px`;
+      widgetEl.style.top = `${pos.y}px`;
+      return pos;
+    };
+    const restoreSavedPos = () => {
+      if (!dragging && preferred && (!canDragFn || canDragFn())) positionAt(preferred.x, preferred.y);
+    };
+    restoreFloatingPosition.set(widgetEl, restoreSavedPos);
+    restoreSavedPos();
+    if (displayRoot && typeof ResizeObserver === 'function') {
+      const bounds = new ResizeObserver(restoreSavedPos);
+      bounds.observe(displayRoot);
+      bounds.observe(widgetEl);
+    } else {
+      window.addEventListener('resize', restoreSavedPos, { passive: true });
+    }
+
     let startX = 0;
     let startY = 0;
     let origLeft = 0;
@@ -8971,34 +9043,32 @@
       startY = e.clientY;
       origLeft = rect.left - hostRect.left;
       origTop = rect.top - hostRect.top;
-      widgetEl.classList.add('is-positioned');
-      widgetEl.style.left = `${origLeft}px`;
-      widgetEl.style.top = `${origTop}px`;
+      lastPos = null;
       gripEl.setPointerCapture?.(e.pointerId);
     });
 
     gripEl.addEventListener('pointermove', (e) => {
       if (!dragging) return;
-      const hostW = displayRoot ? displayRoot.clientWidth : window.innerWidth;
-      const hostH = displayRoot ? displayRoot.clientHeight : window.innerHeight;
-      const nx = Math.max(6, Math.min(hostW - widgetEl.offsetWidth - 6, origLeft + (e.clientX - startX)));
-      const ny = Math.max(6, Math.min(hostH - widgetEl.offsetHeight - 6, origTop + (e.clientY - startY)));
-      lastPos = { x: Math.round(nx), y: Math.round(ny) };
-      widgetEl.style.left = `${lastPos.x}px`;
-      widgetEl.style.top = `${lastPos.y}px`;
+      lastPos = positionAt(origLeft + e.clientX - startX, origTop + e.clientY - startY);
     });
 
     const finishDrag = () => {
       if (!dragging) return;
       dragging = false;
-      if (lastPos && storageKey) {
-        try { localStorage.setItem(storageKey, JSON.stringify(lastPos)); } catch (_) {}
+      if (lastPos) {
+        preferred = lastPos;
+        if (storageKey) {
+          try { localStorage.setItem(storageKey, JSON.stringify(lastPos)); } catch (_) {}
+        }
       }
+      restoreSavedPos();
     };
     gripEl.addEventListener('pointerup', finishDrag);
     gripEl.addEventListener('pointercancel', finishDrag);
+    gripEl.addEventListener('lostpointercapture', finishDrag);
 
     gripEl.addEventListener('dblclick', () => {
+      preferred = null;
       widgetEl.classList.remove('is-positioned');
       ['left', 'top', 'right', 'bottom', 'transform'].forEach((p) => widgetEl.style.removeProperty(p));
       if (storageKey) {
@@ -9360,7 +9430,15 @@
       });
     }
 
-    bindDraggableWidget($('themeSwitcher'), $('themeWidgetGrip'), 'pixez_pos_theme_v40', () => state.themeBarMode === 'floating');
+    // In a narrow viewport keep the grip and settings accessible at both ends.
+    const themeBar = $('themeSwitcher');
+    const choices = themeBar?.querySelector('.call-theme-options-v7');
+    if (choices) {
+      themeBar.style.maxWidth = 'calc(100% - 12px)';
+      choices.style.overflowX = 'auto';
+      for (const button of choices.children) button.style.minWidth = '24px';
+    }
+    bindDraggableWidget(themeBar, $('themeWidgetGrip'), 'pixez_pos_theme_v40', () => state.themeBarMode === 'floating');
     bindDraggableWidget($('styleConfigModal'), $('fxWindowTitlebar'), 'pixez_pos_fx_v40', () => true);
 
     if ($('syncChromeBridgeNowBtn')) {
@@ -9874,7 +9952,9 @@
     });
     window.addEventListener('keydown', (e) => {
       const m = $('illustViewerModal');
-      if (!m || m.classList.contains('hidden') || !state.viewer.illust) return;
+      if (!m || m.classList.contains('hidden')) return;
+      if (e.key === 'Escape') return endViewerSession();
+      if (!state.viewer.illust) return;
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       const total = (state.viewer.illust.pages || []).length || 1;
@@ -9886,9 +9966,6 @@
         e.preventDefault();
         state.viewer.pageIndex = (state.viewer.pageIndex + 1) % total;
         updateViewerPage();
-      } else if (e.key === 'Escape') {
-        stopUgoiraTimer();
-        m.classList.add('hidden');
       }
     });
     $('viewerQualityToggleBtn').addEventListener('click', () => {
@@ -9903,6 +9980,7 @@
     });
     $('viewerDownloadUgoiraGifBtn')?.addEventListener('click', async () => {
       const btn = $('viewerDownloadUgoiraGifBtn');
+      const session = viewerSession;
       const frames = state.viewer.ugoiraFrames;
       const illId = state.viewer.ugoiraIllustId || state.viewer.illust?.id || 'ugoira';
       if (!Array.isArray(frames) || !frames.length) {
@@ -9915,7 +9993,7 @@
       btn.textContent = `正在合成 GIF (0/${frames.length})...`;
       try {
         const gifBlob = await synthesizeUgoiraGifBlob(frames, (done, total) => {
-          btn.textContent = `正在合成 GIF (${done}/${total})...`;
+          if (session === viewerSession) btn.textContent = `正在合成 GIF (${done}/${total})...`;
         });
         const filename = `pixiv_ugoira_${illId}.gif`;
         const objUrl = URL.createObjectURL(gifBlob);
@@ -9931,8 +10009,10 @@
       } catch (err) {
         showToast(`GIF 合成失败: ${err.message || '未知错误'}`);
       } finally {
-        btn.disabled = false;
-        btn.textContent = origText;
+        if (session === viewerSession) {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
       }
     });
     $('viewerSauceNaoBtn').addEventListener('click', () => {
@@ -10056,6 +10136,7 @@
         $(openId).addEventListener('click', () => {
           if (modalId === 'styleConfigModal') {
             const isHidden = m.classList.toggle('hidden');
+            if (!isHidden) restoreFloatingPosition.get(m)?.();
             $(openId).setAttribute('aria-expanded', isHidden ? 'false' : 'true');
             return;
           }
@@ -10067,7 +10148,7 @@
       }
       if (closeId && $(closeId)) {
         $(closeId).addEventListener('click', () => {
-          if (modalId === 'illustViewerModal') stopUgoiraTimer();
+          if (modalId === 'illustViewerModal') return endViewerSession();
           if (modalId === 'styleConfigModal') $('openStyleConfigBtn')?.setAttribute('aria-expanded', 'false');
           m.classList.add('hidden');
         });
@@ -10075,7 +10156,7 @@
       if (m) {
         m.addEventListener('click', (e) => {
           if (e.target === m) {
-            if (modalId === 'illustViewerModal') stopUgoiraTimer();
+            if (modalId === 'illustViewerModal') return endViewerSession();
             m.classList.add('hidden');
           }
         });

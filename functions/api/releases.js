@@ -1,12 +1,12 @@
 import { resolveExedra } from '../../lib/exedra-releases.js';
 
 const BILIBILI_PINNED_USERSCRIPT = {
-  name: 'bilibili-follower-snapshot-v0.3.0.user.js',
-  size: 190172,
-  digest: 'sha256:dd7a833681e3c0f678abc97cbbeda54f560e901c600c42d2b27314d8a73995ff',
+  name: 'bilibili-follower-snapshot-v0.3.1.user.js',
+  size: 196322,
+  digest: 'sha256:cb94dadedfc534e1ca83714352855cd5e5008d41e788060a375493422fc7f1c4',
   content_type: 'application/javascript; charset=utf-8',
   download: './downloads/bilibili/userscript',
-  source_commit: '19985e60a6c387b2a5357d19aed3392f033b0362',
+  source_commit: '0b43116f13c9f991f13255abb600950233db742a',
 };
 
 const NETEASE_LEGACY_251 = {
@@ -76,23 +76,23 @@ const NETEASE_LEGACY_251 = {
 
 const PIXIV_FALLBACK_V100 = {
   "tag": "v1.0.0",
-  "name": "MadeInMagius PixEz Pulse v2.2.8 (GPL-3.0)",
+  "name": "MadeInMagius PixEz Pulse v2.2.9 (GPL-3.0)",
   "published_at": "2026-11-23T17:10:46Z",
   "release_url": "https://madeinmagius-site.pages.dev/#pixiv",
   "assets": {
     "android": {
-      "id": 908460600,
+      "id": 908587791,
       "name": "PixEz-Pulse-v1.0.0-android-release.apk",
-      "size": 55723068,
-      "digest": "sha256:43b2ae52d99622c3a74bf8f5de8efc436f28b36ced33003684ab8f3f7cb84c5f",
+      "size": 55723148,
+      "digest": "sha256:2bcb07f1bb67c15d0362ab5c61d817082e2c4435e42a2731a09a9c1b70840b49",
       "content_type": "application/vnd.android.package-archive",
       "download": "./downloads/pixiv/android"
     },
     "source": {
-      "id": 908460603,
+      "id": 908587792,
       "name": "PixEz-Pulse-v1.0.0-source.tar.gz",
-      "size": 14828148,
-      "digest": "sha256:14a6b237fc8f781f3fd7d6145c3088410f818839e8d8c2ad1d21e6fe20f1ed6c",
+      "size": 14828349,
+      "digest": "sha256:d3729c5e2c5ebf75e5eb728e91be22e8b705c1750c9f8f29f1e579151897495a",
       "content_type": "application/x-gtar",
       "download": "./downloads/pixiv/source"
     },

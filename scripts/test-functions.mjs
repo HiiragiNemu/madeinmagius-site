@@ -159,10 +159,10 @@ try {
   assert.equal(data.projects.pixiv.assets.android.download,'./downloads/pixiv/android');
   assert.equal(data.projects.bilibili.tag,'v9.9.9');
   assert.equal(data.projects.bilibili.assets.android.download,'./downloads/bilibili/android');
-  assert.equal(data.projects.bilibili.assets.userscript.name,'bilibili-follower-snapshot-v0.3.0.user.js');
-  assert.equal(data.projects.bilibili.assets.userscript.size,190172);
-  assert.equal(data.projects.bilibili.assets.userscript.digest,'sha256:dd7a833681e3c0f678abc97cbbeda54f560e901c600c42d2b27314d8a73995ff');
-  assert.equal(data.projects.bilibili.assets.userscript.source_commit,'19985e60a6c387b2a5357d19aed3392f033b0362');
+  assert.equal(data.projects.bilibili.assets.userscript.name,'bilibili-follower-snapshot-v0.3.1.user.js');
+  assert.equal(data.projects.bilibili.assets.userscript.size,196322);
+  assert.equal(data.projects.bilibili.assets.userscript.digest,'sha256:cb94dadedfc534e1ca83714352855cd5e5008d41e788060a375493422fc7f1c4');
+  assert.equal(data.projects.bilibili.assets.userscript.source_commit,'0b43116f13c9f991f13255abb600950233db742a');
   assert.equal(data.projects.bilibili.assets.userscript.download,'./downloads/bilibili/userscript');
   assert.deepEqual(data.projects.bilibili.assets.userscript, staticProjects.bilibili.assets.userscript,
     'API and static mirror must expose the same script, version, bytes and source commit');

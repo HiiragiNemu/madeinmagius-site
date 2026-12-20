@@ -8,13 +8,13 @@ const PUBLIC_APK_URL = 'https://madeinmagius-site.pages.dev/downloads/pixiv/andr
 const FALLBACK = Object.freeze({
   "schema": "madeinmagius-android-update/v1",
   "packageName": "com.hiiraginemu.pixezpulse",
-  "version": "2.2.8",
-  "versionCode": 10010317,
+  "version": "2.2.9",
+  "versionCode": 10010318,
   "minSdk": 24,
   "apk_url": "https://madeinmagius-site.pages.dev/downloads/pixiv/android",
-  "size": 55723068,
-  "sha256": "43b2ae52d99622c3a74bf8f5de8efc436f28b36ced33003684ab8f3f7cb84c5f",
-  "releaseNotes": "PixEz Pulse v2.2.8 更新说明：\n- 首次启动、语言引导、登录和访客分析不再申请图库权限。旧版 Android 仅在保存时按需申请，批量保存共享一次请求。\n- 修复主页重建后的重复订阅及保存失败却显示成功的问题，失败任务可重试。\n- 更新窗口支持小屏滚动；缺失有效 SHA-256 时停用应用内安装，取消下载后不再启动安装器。"
+  "size": 55723148,
+  "sha256": "2bcb07f1bb67c15d0362ab5c61d817082e2c4435e42a2731a09a9c1b70840b49",
+  "releaseNotes": "PixEz Pulse v2.2.9 更新说明：\n- 修复语言切换后仍显示旧语言的问题。选择中文后，引导、网络设置和登录页立即切换，不需要重启应用。\n- 引导按钮跟随当前语言，窄屏和横屏可滚动查看完整语言列表。防止连续点击重复推进，修复旧设备语言序号异常时的启动问题。\n- 保留 2.2.8 的按需存储授权、保存结果和更新包校验改进。"
 });
 
 function githubHeaders(token, accept = 'application/vnd.github+json') {

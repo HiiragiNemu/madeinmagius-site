@@ -1,6 +1,6 @@
 {
   "schema": "madeinmagius-release-snapshot/v1",
-  "generated_at": "2026-12-20T03:48:50.377Z",
+  "generated_at": "2026-12-20T04:08:12.806Z",
   "source": "verified-cloudflare-built-release-snapshot",
   "projects": {
     "bilibili": {
@@ -42,16 +42,16 @@
       }
     },
     "netease": {
-      "tag": "v2.6.2",
-      "name": "Android 2.6.2 · Cloudflare cloud build",
-      "published_at": "2026-12-20T01:40:24Z",
-      "release_url": "https://github.com/HiiragiNemu/netease-cloudmusic-delisted-exporter/releases/tag/v2.6.2",
+      "tag": "v2.6.3",
+      "name": "Android 2.6.3 · Cloudflare cloud build",
+      "published_at": "2026-12-20T04:07:48Z",
+      "release_url": "https://github.com/HiiragiNemu/netease-cloudmusic-delisted-exporter/releases/tag/v2.6.3",
       "assets": {
         "androidFull": {
-          "id": 908559060,
-          "name": "NeteasePlaylistExporter-v2.6.2-android-full.apk",
-          "size": 933534,
-          "digest": "sha256:b9f8bab10248797dce7bdd139fdb51a7f52238db2d0da67d9ba8e8b892e7be19",
+          "id": 908966821,
+          "name": "NeteasePlaylistExporter-v2.6.3-android-full.apk",
+          "size": 934090,
+          "digest": "sha256:3ff2de79dd9efcb15f5ebea52e137db09d77027a002ec9a4efabc306f88be059",
           "content_type": "application/vnd.android.package-archive",
           "download": "./downloads/netease/android-full"
         },
@@ -80,18 +80,18 @@
           "download": "./downloads/netease/wheel"
         },
         "manifest": {
-          "id": 908559109,
+          "id": 908966899,
           "name": "RELEASE_MANIFEST.json",
           "size": 1741,
-          "digest": "sha256:3b72eac530d448fb05fafe2fbefdb49cbddeecb3bd952d4e590d9944f011d437",
+          "digest": "sha256:e72c2c43c87d9970f4f25f5bf72c0079e8486464a2fc9d7124183ed10d05aed6",
           "content_type": "application/octet-stream",
           "download": "./downloads/netease/manifest"
         },
         "sums": {
-          "id": 908559153,
+          "id": 908966946,
           "name": "SHA256SUMS.txt",
           "size": 836,
-          "digest": "sha256:2d14247ce733cea37f7f1b54ddf5a8fce9b7d307a7ab47644b44722ac0f608bd",
+          "digest": "sha256:a3ebf15f27165a9a482e352fc9fb21639384b79ac7fded56888bd5ef7191532f",
           "content_type": "application/octet-stream",
           "download": "./downloads/netease/sums"
         },
@@ -104,10 +104,10 @@
           "download": "./downloads/netease/cert"
         },
         "signature": {
-          "id": 908559197,
+          "id": 908967004,
           "name": "SIGNATURE-VERIFICATION.txt",
           "size": 1293,
-          "digest": "sha256:7b3a8c2be6574cdc1a323985918117b9fd3f8136a6e1b1ce8be5ccc3fdcefab2",
+          "digest": "sha256:00bb016b150243c5d8b2ce0e01f4d1aaaba6e8e1904efba937dec9e5bc922a99",
           "content_type": "application/octet-stream",
           "download": "./downloads/netease/signature"
         }

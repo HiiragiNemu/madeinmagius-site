@@ -546,6 +546,7 @@ export function renderContent(programId, subId, data) {
         downloadCard(data, 'netease', 'androidFull', '完整版 APK', 'Android 8.0+ · 推荐', './downloads/netease/android-full') +
         '</div>' +
         (hasReadingList ? '<p>已有导出文件？无需重新登录，点“导入旧清单”打开找回清单。逐首点“网易云搜同名”，核对歌手和版本后手动加回歌单。下次点“继续找回”接着处理。</p>' : '') +
+        (releaseAtLeast(releaseTag, 2, 6, 3) ? '<p>长清单可点页码直接跳页，不会改动标记。若上次清单暂时读不到，点“重新读取”；若提示来源读取失败，请重新导入原 HTML。</p>' : '') +
         androidUpdateGuide(releaseTag, 'netease') +
         '<p>Android 11+ 可手动开启所有文件访问，也可继续用系统选择位置保存文件。</p>' +
         '<p>完整版可由用户主动启用刷新助手处理长久未打开的歌单。</p>';

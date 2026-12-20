@@ -112,6 +112,37 @@ for (const [tag, startupCheck] of [
   assert.equal(html.includes('应用启动时会静默检查新版'), startupCheck, String(tag));
 }
 assert.ok(androidCopy('netease', 'v2.5.2').includes('尚无启动更新提醒'));
+for (const [tag, hasQuickView] of [['v0.1.17', false], ['v0.2.0', true], ['v1.0.0', true], [null, false]]) {
+  const data = { releases: { projects: { bilibili: { tag } } } };
+  for (const sub of ['android', 'bili-guide']) {
+    const copy = renderContent('bilibili', sub, data);
+    for (const label of ['近 7 天关注', '一键导出黑名单', '取关候选', '离线名单']) {
+      assert.equal(copy.includes(label), hasQuickView, tag + ' ' + sub + ': ' + label);
+    }
+  }
+  // The installed script has its own version; it is not the Android tag.
+  assert.ok(!renderContent('bilibili', 'userscript', data).includes('一键导出黑名单'));
+}
+for (const [version, enabled] of [['0.2.13', false], ['0.3.0', true], ['0.3.1', true], ['bad', false]]) {
+  const userscript = { name: 'bilibili-follower-snapshot-v' + version + '.user.js' };
+  const data = { releases: { projects: { bilibili: { tag: 'v0.1.17', assets: { userscript } } } } };
+  for (const sub of ['userscript', 'bili-guide']) {
+    const copy = renderContent('bilibili', sub, data);
+    assert.equal(copy.includes('一键导出黑名单'), enabled);
+    assert.ok(!copy.includes('离线名单'));
+  }
+  assert.ok(!renderContent('bilibili', 'console', data).includes('一键导出黑名单'));
+}
+for (const [tag, enabled] of [['v2.5.5', false], ['v2.6.0', true], ['v3.0.0', true], ['unknown', false]]) {
+  const data = { releases: { projects: { netease: { tag } } } };
+  for (const sub of ['android-full', 'netease-guide', 'windows', 'python']) {
+    const copy = renderContent('netease', sub, data);
+    for (const label of ['找回清单', '网易云搜同名', '继续找回']) {
+      assert.equal(copy.includes(label), enabled && (sub === 'android-full' || sub === 'netease-guide'),
+        tag + ' ' + sub + ': ' + label);
+    }
+  }
+}
 const hostile = androidCopy('netease', '<img src=x onerror=alert(1)>');
 assert.ok(!hostile.includes('<img src=x'));
 assert.ok(hostile.includes('&lt;img'));

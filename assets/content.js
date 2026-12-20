@@ -392,8 +392,13 @@ export function renderContent(programId, subId, data) {
   }
 
   if (programId === 'bilibili') {
+    const project = data.releases?.projects?.bilibili;
+    const scriptTag = /^bilibili-follower-snapshot-(v\d+\.\d+\.\d+)\.user\.js$/.exec(project?.assets?.userscript?.name)?.[1];
+    const quickApp = releaseAtLeast(project?.tag, 0, 2, 0);
+    const quickScript = releaseAtLeast(scriptTag, 0, 3, 0);
+    const quickCopy = '<p>首次读取就能查看“近 7 天关注”，再次读取后可查看“本轮新增”和“取关候选”。还可一键导出黑名单，查看新增拉黑和移出记录。</p>';
+    const offlineCopy = '<p>点 Android 伴侣顶部的“离线名单”，选取已保存的粉丝快照、比较结果或黑名单历史 JSON（最多 16 MiB）。按昵称或 UID 筛选，点一行打开主页。查看文件不会替换比较基准。</p>';
     if (subId === 'android') {
-      const project = data.releases?.projects?.bilibili;
       const releaseTag = project?.tag || 'LATEST';
       const knownVersion = /^v?\d+\.\d+\.\d+$/.test(releaseTag);
       const androidBehavior = releaseAtLeast(releaseTag, 0, 1, 11)
@@ -407,19 +412,20 @@ export function renderContent(programId, subId, data) {
         '<div class="download-stack">' +
         downloadCard(data, 'bilibili', 'android', 'ANDROID APK', '签名 Android 伴侣', './downloads/bilibili/android') +
         '</div>' +
+        (quickApp ? quickCopy + offlineCopy : '') +
         androidBehavior + androidUpdateGuide(releaseTag, 'bilibili');
     }
     if (subId === 'userscript') {
-      return '<p class="content-kicker">BILIBILI / USERSCRIPT</p><h2>USERSCRIPT</h2>' +
+      return '<p class="content-kicker">BILIBILI / USERSCRIPT' + (scriptTag ? ' / ' + scriptTag : '') + '</p><h2>USERSCRIPT</h2>' +
         '<p>适用于 Chrome、Edge、Firefox 以及支持用户脚本扩展的手机浏览器。</p><div class="download-stack">' +
         downloadCard(data, 'bilibili', 'userscript', 'BILIBILI USERSCRIPT', 'Tampermonkey 用户脚本', './downloads/bilibili/userscript', './downloads/bilibili-follower-snapshot.user.js') +
         '</div>' +
         '<p>已安装并启用 Tampermonkey？点击“安装到油猴”，在插件打开的确认页点击“安装”。安装完成后打开自己的 B站空间，进入“粉丝快照”，读取并保存 JSON / CSV；以后可以导入旧快照比较。</p>' +
+        (quickScript ? quickCopy : '') +
         '<p>若只显示代码或下载文件，请检查油猴已启用并获准访问本站；Chrome / Edge 用户还需在扩展设置中允许用户脚本运行。也可用“下载脚本文件”，在油猴管理面板中导入。</p>';
     }
     if (subId === 'console') {
-      const project = data.releases && data.releases.projects ? data.releases.projects.bilibili : null;
-      const assets = project && project.assets ? project.assets : {};
+      const assets = project?.assets || {};
       const scriptUrl = assets.consoleScript
         ? (assets.consoleScript.download || assets.consoleScript.browser_download_url)
         : './downloads/bilibili-follower-snapshot-console.js';
@@ -434,8 +440,15 @@ export function renderContent(programId, subId, data) {
         '</div>' +
         '<ol><li>按 F12，切换到 Console。</li><li>复制完整脚本并粘贴后回车运行。</li><li>读取并保存快照；需要比较时导入旧记录。</li></ol>';
     }
+    const quickPlatforms = [quickApp && 'Android 伴侣', quickScript && '油猴脚本'].filter(Boolean).join(' / ');
     return '<p class="content-kicker">BILIBILI / USAGE</p><h2>使用说明</h2>' +
-      '<h3>v0.1.9 新操作方式</h3>' +
+      (quickPlatforms ? '<h3>' + quickPlatforms + '：关注和黑名单变化</h3><ol>' +
+        '<li>首次读取后点“近 7 天关注”，按关注时间查看新粉丝和重新关注的人。没有时间的记录不在此列。再次读取后，可查看“本轮新增”和“取关候选”。</li>' +
+        '<li>点“读取黑名单”建立基准。再次完整读取后，打开“黑名单记录”查看新增和移出。只比较同一账号的两次完整名单，不记录中间发生又撤销的变化。</li>' +
+        '<li>点“一键导出黑名单”，核对完整后保存含 UID、昵称和主页的 CSV。需要保留变化历史时，选“存名单与历史 JSON”。这些操作不会改变拉黑关系。</li>' +
+        '</ol>' : '') +
+      (quickApp ? offlineCopy : '') +
+      '<h3>读取和保存快照</h3>' +
       '<ol>' +
       '<li><strong>底部固定面板。</strong>右下角“粉丝快照 ↑”随时展开，“向下收起 ↓”随时折叠；名单单独滚动，读取、保存、导入按钮固定可见。</li>' +
       '<li><strong>名单直接操作。</strong>点击昵称打开对方主页；每条记录均可复制 UID 或主页链接。Android 优先打开官方 B站 APP，未接收时打开网页。</li>' +
@@ -445,18 +458,20 @@ export function renderContent(programId, subId, data) {
       '<h3>Android 伴侣</h3><ol><li>安装并打开，首次进入可先选择保存目录。</li><li>使用应用提供的登录入口登录账号。</li><li>在快照面板读取，查看覆盖与完整性状态，保存本次结果或导入旧记录比较。</li></ol>' +
       '<h3>油猴脚本</h3><ol><li>启用 Tampermonkey 并安装脚本。</li><li>保持登录并打开自己的 B站空间。</li><li>读取后保存 JSON / CSV；以后导入旧快照比较。</li></ol>' +
       '<h3>F12 Console</h3><ol><li>桌面浏览器登录 B站并打开自己的个人空间。</li><li>按 F12 切换到 Console。</li><li>粘贴完整脚本并回车运行。</li></ol>' +
-      '<p><strong>比较结果：</strong>只有两份快照都通过完整性检查时才输出精确差集。覆盖存在缺口时，未返回账号保持“未分类”，不会直接判定关系消失；超过 1000 人同样按实际唯一 UID 与接口报告总数判断。</p>' +
+      '<p><strong>比较结果：</strong>只在两份快照都完整时给出精确差集。人数波动或读取不全时，证据不足的 UID 留待确认，未读到不等于已取关。</p>' +
       '<div class="quick-links"><a href="#bilibili/android">ANDROID</a><a href="#bilibili/userscript">USERSCRIPT</a></div>';
   }
 
   if (programId === 'netease') {
+    const releaseTag = data.releases?.projects?.netease?.tag || 'LATEST';
+    const hasReadingList = releaseAtLeast(releaseTag, 2, 6, 0);
     if (subId === 'android-full') {
-      const releaseTag = data.releases?.projects?.netease?.tag || 'LATEST';
       return '<p class="content-kicker">NETEASE / ANDROID / ' + escapeHtml(releaseTag) + '</p><h2>ANDROID</h2>' +
         '<p>Android 8.0+ 完整版。日常登录、选择、比较和导出不需要电脑、Root 或 ADB。</p>' +
         '<div class="download-stack">' +
         downloadCard(data, 'netease', 'androidFull', '完整版 APK', 'Android 8.0+ · 推荐', './downloads/netease/android-full') +
         '</div>' +
+        (hasReadingList ? '<p>已有导出文件？无需重新登录，点“导入旧清单”打开找回清单。逐首点“网易云搜同名”，核对歌手和版本后手动加回歌单。下次点“继续找回”接着处理。</p>' : '') +
         androidUpdateGuide(releaseTag, 'netease') +
         '<p>Android 11+ 可手动开启所有文件访问，也可继续用系统选择位置保存文件。</p>' +
         '<p>完整版可由用户主动启用刷新助手处理长久未打开的歌单。</p>';
@@ -496,6 +511,12 @@ export function renderContent(programId, subId, data) {
         '</div>';
     }
     return '<p class="content-kicker">NETEASE / USAGE</p><h2>使用说明</h2>' +
+      (hasReadingList ? '<h3>Android：下架曲目找回清单</h3><ol>' +
+        '<li>已有导出文件时，点“导入旧清单”，优先选曲目 CSV 或本次快照.json。也支持找回清单 HTML 和阅读版 TXT；TXT 仅供按曲名查找。ZIP 请先解压。</li>' +
+        '<li>新导出后点“查看下架曲目”。若选择只导出新增下架，清单也只列本次新增。勾选 HTML 可另存一份离线清单。</li>' +
+        '<li>按歌单、歌名或歌手筛选，点“网易云搜同名”。搜索不会改动歌单。同名歌曲可能有多个版本，核对歌手和专辑后再手动添加。</li>' +
+        '<li>回到清单，点“已添加”看下一首，暂时找不到的点“稍后”。下次从首页点“继续找回”，即可接着处理本机最近一份非空清单。</li>' +
+        '</ol>' : '') +
       '<p>TXT 按来源歌单分组：歌单名称只写一次，下面只列完整曲名；CSV / JSON 保留完整字段。支持 Android、Windows、Python、固定基准和仅新增下架。</p>' +
       '<h3>Android：日常无需 Root / ADB</h3><ol>' +
       '<li>普通用户安装完整版 APK；日常登录、选择、比较和导出不需要电脑、Root 或 ADB。</li>' +

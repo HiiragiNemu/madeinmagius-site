@@ -32,7 +32,8 @@ const fixtures = {
   },
 };
 
-const snapshot = JSON.parse(await readFile(new URL('../data/releases.json', import.meta.url))).projects.exedra;
+const staticProjects = JSON.parse(await readFile(new URL('../data/releases.json', import.meta.url))).projects;
+const snapshot = staticProjects.exedra;
 const routes = { twXapk: 'tw-xapk', jpXapk: 'jp-xapk', tools: 'tools' };
 const env = { GITHUB_RELEASES_TOKEN: 'fake-token' };
 const sha = digit => 'sha256:' + digit.repeat(64);
@@ -158,11 +159,13 @@ try {
   assert.equal(data.projects.pixiv.assets.android.download,'./downloads/pixiv/android');
   assert.equal(data.projects.bilibili.tag,'v9.9.9');
   assert.equal(data.projects.bilibili.assets.android.download,'./downloads/bilibili/android');
-  assert.equal(data.projects.bilibili.assets.userscript.name,'bilibili-follower-snapshot-v0.2.13.user.js');
-  assert.equal(data.projects.bilibili.assets.userscript.size,171344);
-  assert.equal(data.projects.bilibili.assets.userscript.digest,'sha256:e96d873f8c278e9c7f4b9e45243c03ebc32388e72093f65cb6e801c12e39b936');
-  assert.equal(data.projects.bilibili.assets.userscript.source_commit,'90753c267a77c79593411578854bcbed19d51868');
+  assert.equal(data.projects.bilibili.assets.userscript.name,'bilibili-follower-snapshot-v0.3.0.user.js');
+  assert.equal(data.projects.bilibili.assets.userscript.size,190172);
+  assert.equal(data.projects.bilibili.assets.userscript.digest,'sha256:dd7a833681e3c0f678abc97cbbeda54f560e901c600c42d2b27314d8a73995ff');
+  assert.equal(data.projects.bilibili.assets.userscript.source_commit,'19985e60a6c387b2a5357d19aed3392f033b0362');
   assert.equal(data.projects.bilibili.assets.userscript.download,'./downloads/bilibili/userscript');
+  assert.deepEqual(data.projects.bilibili.assets.userscript, staticProjects.bilibili.assets.userscript,
+    'API and static mirror must expose the same script, version, bytes and source commit');
   assert.equal(data.projects.bilibili.assets.sourceZip, undefined);
   assert.equal(data.projects.bilibili.assets.consoleScript.download,'./downloads/bilibili-follower-snapshot-console.js');
   assert.equal(data.projects.bilibili.assets.consoleText.download,'./downloads/bilibili-follower-snapshot-console.txt');

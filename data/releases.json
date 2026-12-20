@@ -1,29 +1,29 @@
 {
   "schema": "madeinmagius-release-snapshot/v1",
-  "generated_at": "2026-11-12T05:16:19.254384Z",
+  "generated_at": "2026-12-20T00:03:33.679Z",
   "source": "verified-cloudflare-built-release-snapshot",
   "projects": {
     "bilibili": {
-      "tag": "v0.1.17",
-      "name": "B站粉丝快照伴侣 v0.1.17 · 快照对照恢复",
-      "published_at": "2026-11-12T05:15:28Z",
-      "release_url": "https://github.com/HiiragiNemu/Bilibili-Follower-Snapshot/releases/tag/v0.1.17",
+      "tag": "v0.2.0",
+      "name": "Android 0.2.0 · Cloudflare cloud build",
+      "published_at": "2026-12-20T00:02:30Z",
+      "release_url": "https://github.com/HiiragiNemu/Bilibili-Follower-Snapshot/releases/tag/v0.2.0",
       "assets": {
         "android": {
-          "id": 738173994,
-          "name": "Bilibili-Follower-Snapshot-Companion-v0.1.17.apk",
-          "size": 2567842,
-          "digest": "sha256:8c4082d73906b58346e21438a79caa6d60d26379c6971a661e32d631fd5b5a52",
+          "id": 908261832,
+          "name": "Bilibili-Follower-Snapshot-Companion-v0.2.0.apk",
+          "size": 2584066,
+          "digest": "sha256:65b53fbe97c2e6994db331f7c8567ef84b339cf82650794bbd2d876c18a60531",
           "content_type": "application/vnd.android.package-archive",
           "download": "./downloads/bilibili/android"
         },
         "userscript": {
-          "name": "bilibili-follower-snapshot-v0.2.13.user.js",
-          "size": 171344,
-          "digest": "sha256:e96d873f8c278e9c7f4b9e45243c03ebc32388e72093f65cb6e801c12e39b936",
+          "name": "bilibili-follower-snapshot-v0.3.0.user.js",
+          "size": 190172,
+          "digest": "sha256:dd7a833681e3c0f678abc97cbbeda54f560e901c600c42d2b27314d8a73995ff",
           "content_type": "application/javascript; charset=utf-8",
           "download": "./downloads/bilibili/userscript",
-          "source_commit": "90753c267a77c79593411578854bcbed19d51868"
+          "source_commit": "19985e60a6c387b2a5357d19aed3392f033b0362"
         },
         "consoleScript": {
           "name": "bilibili-follower-snapshot-console.js",
@@ -42,16 +42,16 @@
       }
     },
     "netease": {
-      "tag": "v2.5.5",
-      "name": "网易云完整曲名导出器 v2.5.5 · 更新界面修复",
-      "published_at": "2026-10-04T15:16:34Z",
-      "release_url": "https://github.com/HiiragiNemu/netease-cloudmusic-delisted-exporter/releases/tag/v2.5.5",
+      "tag": "v2.6.0",
+      "name": "Android 2.6.0 · Cloudflare cloud build",
+      "published_at": "2026-12-19T23:53:08Z",
+      "release_url": "https://github.com/HiiragiNemu/netease-cloudmusic-delisted-exporter/releases/tag/v2.6.0",
       "assets": {
         "androidFull": {
-          "id": 610066528,
-          "name": "NeteasePlaylistExporter-v2.5.5-android-full.apk",
-          "size": 913828,
-          "digest": "sha256:8683e46f0d94f2dfbb8c3131bcf0a7704c61f24614da36d580043f9950a9a67f",
+          "id": 908233298,
+          "name": "NeteasePlaylistExporter-v2.6.0-android-full.apk",
+          "size": 929856,
+          "digest": "sha256:d28da7112407a8b48e42e0b0d436f1b485a3baad1efe4a9c11566c9ad8a641da",
           "content_type": "application/vnd.android.package-archive",
           "download": "./downloads/netease/android-full"
         },
@@ -80,18 +80,18 @@
           "download": "./downloads/netease/wheel"
         },
         "manifest": {
-          "id": 610066538,
+          "id": 908233375,
           "name": "RELEASE_MANIFEST.json",
           "size": 1741,
-          "digest": "sha256:4486957e8659bae777ecaf922bb6b5d48995f6a45bf1d170c93497ea5581786f",
+          "digest": "sha256:01d6409b5f12d0dc51db09555d0c5c7c0db1a886ac0ec831be3fef5d15768983",
           "content_type": "application/octet-stream",
           "download": "./downloads/netease/manifest"
         },
         "sums": {
-          "id": 610066551,
+          "id": 908233423,
           "name": "SHA256SUMS.txt",
           "size": 836,
-          "digest": "sha256:e4b2d5258dee07da11f7067ec2aadc83cdce3eb42754faa59fc71517f691bbce",
+          "digest": "sha256:bb342bad5c50c724a3d552d5ffb26b3899b2ea45b275aa89477af307609f1237",
           "content_type": "application/octet-stream",
           "download": "./downloads/netease/sums"
         },
@@ -104,10 +104,10 @@
           "download": "./downloads/netease/cert"
         },
         "signature": {
-          "id": 610066560,
+          "id": 908233464,
           "name": "SIGNATURE-VERIFICATION.txt",
           "size": 1293,
-          "digest": "sha256:396bfb81874a0401ca420c990531370af2d01400c2f9077d2f4577bb8a8972c4",
+          "digest": "sha256:f641eb3bc5e6c6182ef250cc1fc0d827e0702a5987e28c753497603e2a678a9d",
           "content_type": "application/octet-stream",
           "download": "./downloads/netease/signature"
         }

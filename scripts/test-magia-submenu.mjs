@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 import {
   PROGRAMS, EXEDRA_SUBS, WORKS_TEXT, escapeHtml, fearsHtml, findSubItem, flattenSubs,
-  makeWorksProgram, renderContent, resolveHashRoute, storiesUntoldHtml,
+  makeWorksProgram, nightdeskHtml, renderContent, resolveHashRoute, storiesUntoldHtml,
 } from '../assets/content.js';
 
 function createMockElement(tagName = 'div') {
@@ -228,7 +228,7 @@ test('02 >WORKS opens at a compact overview; each project toggles independently'
   press('Enter');
   assert.equal(context.location.hash, '#works');
   const groups = subMenu.querySelectorAll('.sub-node--group');
-  assert.deepEqual(groups.map(b => b.dataset.group), ['bilibili-group', 'stories-untold-group', 'fears-to-fathom-group']);
+  assert.deepEqual(groups.map(b => b.dataset.group), ['bilibili-group', 'stories-untold-group', 'fears-to-fathom-group', 'nightdesk-group']);
   assert.ok(groups.every(b => b.getAttribute('aria-expanded') === 'false'));
   assert.equal(doc.activeElement, groups[0]);
   press('ArrowDown');
@@ -542,5 +542,25 @@ test('FTF requires the full release record, without hiding its independent GitHu
     }
     assert.ok(!preview.includes(t.pending));
     assert.ok(!download({ preview: false }).includes(t.preview));
+  }
+});
+
+test('Nightdesk keeps the original three groups intact and supports direct desktop and mobile authoring routes', async () => {
+  assert.deepEqual(resolveHashRoute('#works/nightdesk-group'),resolveHashRoute('#works/nightdesk'));
+  for (const sub of ['nightdesk','nightdesk-edit','nightdesk-guide']) {
+    for (const mobile of [false,true]) {
+      const {context}=await createAppHarness({hash:'#works/'+sub,mobile});
+      assert.equal(context.programId,'works');
+      assert.equal(context.subId,sub);
+      assert.equal(context.mobileExpandedSub,mobile ? sub : null);
+      assert.deepEqual([...context.expandedGroups],['nightdesk-group']);
+    }
+    for (const t of Object.values(WORKS_TEXT)) {
+      const html=nightdeskHtml(sub,t);
+      assert.ok(html.includes(t.deskName));
+      assert.ok(html.includes(sub==='nightdesk-edit'?'href="./nightdesk/#edit"':'href="./nightdesk/"'));
+      assert.ok(!html.includes('github.com'));
+      if(sub==='nightdesk-guide')assert.ok(html.includes(t.deskShareTip));
+    }
   }
 });

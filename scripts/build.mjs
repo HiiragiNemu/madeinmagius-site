@@ -15,6 +15,7 @@ const required = [
   'assets/app.js',
   'assets/content.js',
   'assets/works.js',
+  'nightdesk/index.html', 'nightdesk/app.js', 'nightdesk/style.css', 'nightdesk/sw.js',
   'assets/effects.js',
   'assets/magius-mark.svg',
   'assets/magius-link-wordmark.svg',
@@ -89,6 +90,9 @@ await cp('assets','dist/assets',{ recursive:true });
 await cp('data','dist/data',{ recursive:true });
 await cp('updates','dist/updates',{ recursive:true });
 if (existsSync('pixez')) await cp('pixez','dist/pixez',{ recursive:true });
+// Self-contained Nightdesk PWA. Reuse the site's identical, licensed pixel fonts.
+await cp('nightdesk','dist/nightdesk',{recursive:true,filter:path=>!path.endsWith('.gitattributes')});
+await cp('assets/fonts/night-pixel','dist/nightdesk/fonts',{recursive:true,filter:path=>!path.endsWith('PROVENANCE.txt')});
 const assetVersions = await versionStaticAssets('dist');
 const sourceCommit = process.env.CF_PAGES_COMMIT_SHA || spawnSync('git', ['rev-parse','HEAD'], {encoding:'utf8'}).stdout?.trim() || 'unknown';
 await writeFile('dist/site-release.json', JSON.stringify({schema:'madeinmagius-site-release/v1',sourceCommit,builtAt:new Date().toISOString(),assetVersions},null,2)+'\n');
@@ -113,6 +117,8 @@ await writeFile('dist/_headers',`/*
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
 /site-release.json
+  Cache-Control: no-cache
+/nightdesk/*
   Cache-Control: no-cache
 /updates/*
   Cache-Control: no-store

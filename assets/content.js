@@ -75,6 +75,7 @@ export const SUB_ALIASES = {
     'bilibili-group': 'android',
     'stories-untold-group': 'stories-untold',
     'fears-to-fathom-group': 'fears-to-fathom',
+    'nightdesk-group': 'nightdesk',
   },
   home: {
     downloads: 'exedra-downloads',
@@ -391,10 +392,26 @@ function patchHtml(subId, t, slug, name, release, backup, builds) {
       : '') + '</article>' + links;
 }
 
+export function nightdeskHtml(subId, t) {
+  const write = subId === 'nightdesk-edit';
+  const guide = subId === 'nightdesk-guide';
+  const button = edit => '<a class="download-button" href="./nightdesk/' + (edit ? '#edit' : '') +
+    '" target="_blank" rel="noopener noreferrer">' + escapeHtml(edit ? t.deskEdit : t.deskPlay) + ' ↗</a>';
+  const links = [['nightdesk',t.deskPlay],['nightdesk-edit',t.deskEdit],['nightdesk-guide',t.deskGuide]]
+    .filter(([id]) => id !== subId).map(([id,label]) => '<a href="#works/' + id + '">' + escapeHtml(label) + '</a>');
+  const tips = guide ? [t.deskRoomTip, t.deskAuthorTip, t.deskShareTip] : [write ? t.deskAuthorTip : t.deskRoomTip];
+  return '<p class="content-kicker">MAGIUS NIGHTDESK / WEB · 0.2.0 PREVIEW</p><h2>' + escapeHtml(t.deskName) + '</h2>' +
+    '<p>' + escapeHtml(t.deskSummary) + '</p><article class="download-card"><h3>' +
+    escapeHtml(guide ? t.deskGuide : write ? t.deskEdit : t.deskPlay) + '</h3>' +
+    tips.map(tip => '<p>' + escapeHtml(tip) + '</p>').join('') + button(write) + (guide ? button(true) : '') +
+    '</article><div class="quick-links">' + links.join('') + '</div>';
+}
+
 export function renderContent(programId, subId, data) {
   if (programId === 'works') {
     const group = findSubItem('works', subId)?.parentGroup;
     if (!group) return worksOverview(PROGRAMS.works);
+    if (group.group === 'nightdesk') return nightdeskHtml(subId, PROGRAMS.works.text);
     if (group.group === 'fears-to-fathom') return fearsHtml(subId, PROGRAMS.works.text);
     if (group.group === 'stories-untold') return storiesUntoldHtml(subId, PROGRAMS.works.text);
     programId = group.group;

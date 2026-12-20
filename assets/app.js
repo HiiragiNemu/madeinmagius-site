@@ -1,4 +1,4 @@
-import { PROGRAMS, escapeHtml, findSubItem, flattenSubs, renderContent, resolveHashRoute, serviceUrl } from './content.js?v=20261017-report1';
+import { PROGRAMS, WORKS_TEXT, escapeHtml, findSubItem, flattenSubs, makeWorksProgram, renderContent, resolveHashRoute, serviceUrl } from './content.js?v=20261220-works1';
 import { setupCrtEffects } from './effects.js?v=20260921-iosnative1';
 import { loadMagirecoReleaseData } from './magireco-loader.js';
 
@@ -10,6 +10,7 @@ const boot = document.getElementById('boot');
 const noiseCanvas = document.getElementById('noise');
 const programButtons = Array.from(document.querySelectorAll('.menu-node[data-program]'));
 const subMenu = document.getElementById('sub-menu');
+const worksLanguage = document.getElementById('works-language');
 const subsystem = document.querySelector('.subsystem');
 const contentInner = document.getElementById('content-inner');
 const contentPanel = document.getElementById('content-panel');
@@ -129,8 +130,36 @@ function placeContentPanel(scrollIntoView = false) {
   }
 }
 
+function initWorksLanguage() {
+  for (const [locale, text] of Object.entries(WORKS_TEXT)) {
+    const option = new Option(text.language, locale);
+    option.lang = locale;
+    worksLanguage.add(option);
+  }
+  try { PROGRAMS.works = makeWorksProgram(localStorage.getItem('magius-works-language')); } catch {}
+  worksLanguage.value = PROGRAMS.works.locale;
+  worksLanguage.addEventListener('change', () => {
+    PROGRAMS.works = makeWorksProgram(worksLanguage.value);
+    try { localStorage.setItem('magius-works-language', PROGRAMS.works.locale); } catch {}
+    syncProgramButtons();
+    buildSubMenu();
+    renderCurrentContent();
+    if (mobileMode.matches && mobileExpandedSub) placeContentPanel(true);
+  });
+}
+
 function syncProgramButtons() {
+  const { text, locale } = PROGRAMS.works;
+  stage.classList.toggle('is-works', programId === 'works');
+  worksLanguage.hidden = programId !== 'works';
+  worksLanguage.lang = locale;
+  worksLanguage.setAttribute('aria-label', text.languageLabel);
+  subMenu.lang = programId === 'works' ? locale : 'zh-CN';
   programButtons.forEach(button => {
+    if (button.dataset.program === 'works') {
+      button.lang = locale;
+      button.querySelector('small').textContent = text.title;
+    }
     const selected = button.dataset.program === programId;
     button.classList.toggle('is-selected', selected);
     button.setAttribute('aria-pressed', String(selected));
@@ -147,6 +176,9 @@ function animateRedraw() {
 }
 
 function renderCurrentContent() {
+  // The original Bilibili pages are still in Chinese, even in a localized menu.
+  const legacyPage = findSubItem(programId, subId)?.parentGroup?.group === 'bilibili';
+  contentInner.lang = programId === 'works' && !legacyPage ? PROGRAMS.works.locale : 'zh-CN';
   contentInner.innerHTML = renderContent(programId, subId, data);
   contentPanel.scrollTop = 0;
   animateRedraw();
@@ -319,6 +351,12 @@ function drawConnectors() {
   updateConnectorHighlights();
 }
 
+function groupNote(group, expanded) {
+  const text = PROGRAMS[programId].text;
+  const action = expanded ? (text?.collapse || '收起') : (text?.expand || '展开');
+  return group.note + ' · ' + action;
+}
+
 function buildSubMenu() {
   restoreContentPanel();
 
@@ -331,7 +369,7 @@ function buildSubMenu() {
       leafIds.push(item.id);
     }
   }
-  if (!leafIds.includes(subId) && leafIds.length) {
+  if (!PROGRAMS[programId].overview && !leafIds.includes(subId) && leafIds.length) {
     subId = leafIds[0];
   }
 
@@ -356,7 +394,7 @@ function buildSubMenu() {
       toggle.setAttribute('aria-controls', 'sub-tree-' + item.id);
       toggle.innerHTML =
         '<span class="sub-group__title"><b>&gt;' + escapeHtml(item.label) + '</b><small>' +
-        escapeHtml((item.note || '') + ' · ' + (expanded ? '收起' : '展开')) + '</small></span>' +
+        escapeHtml(groupNote(item, expanded)) + '</small></span>' +
         '<span class="sub-group__toggle" aria-hidden="true">' + (expanded ? '[-]' : '[+]') + '</span>';
 
       toggle.addEventListener('pointerenter', () => {
@@ -375,7 +413,7 @@ function buildSubMenu() {
       tree.id = 'sub-tree-' + item.id;
       tree.className = 'sub-tree';
       tree.setAttribute('role', 'group');
-      tree.setAttribute('aria-label', item.label + ' 子菜单');
+      tree.setAttribute('aria-label', item.label + ' ' + (PROGRAMS[programId].text?.menu || '子菜单'));
       tree.hidden = !expanded;
 
       let currentSection = null;
@@ -539,7 +577,7 @@ function toggleGroup(groupId, options = {}) {
     const toggleBadge = toggle.querySelector('.sub-group__toggle');
     if (toggleBadge) toggleBadge.textContent = nextExpanded ? '[-]' : '[+]';
     const toggleNote = toggle.querySelector('.sub-group__title small');
-    if (toggleNote) toggleNote.textContent = (group.note || '') + ' · ' + (nextExpanded ? '收起' : '展开');
+    if (toggleNote) toggleNote.textContent = groupNote(group, nextExpanded);
     tree.hidden = !nextExpanded;
     if (!nextExpanded && mobileMode.matches) {
       tree.querySelectorAll('.sub-node--child').forEach(btn => btn.setAttribute('aria-expanded', 'false'));
@@ -577,7 +615,7 @@ function selectProgram(id, focusSub = false, mobileScroll = true) {
   if (!PROGRAMS[id]) return;
 
   programId = id;
-  const firstLeaf = flattenSubs(id)[0];
+  const firstLeaf = PROGRAMS[id].overview ? null : flattenSubs(id)[0];
   subId = firstLeaf ? firstLeaf.id : '';
   hoverSubId = null;
   expandedGroups.clear();
@@ -587,14 +625,14 @@ function selectProgram(id, focusSub = false, mobileScroll = true) {
   renderCurrentContent();
 
   statusLine.textContent = 'PROGRAM // ' + id.toUpperCase() + ' // SUBSYSTEM READY';
-  history.replaceState(null, '', '#' + id + '/' + subId);
+  history.replaceState(null, '', '#' + id + (subId ? '/' + subId : ''));
   crt.pulse(1.05);
 
   if (mobileMode.matches && mobileScroll) {
     scrollSubsystemIntoView();
   }
 
-  if (focusSub && !mobileMode.matches) {
+  if (focusSub) {
     requestAnimationFrame(() => subMenu.querySelector('.sub-node')?.focus());
   }
 }
@@ -935,6 +973,7 @@ document.querySelector('.masthead__bar')?.addEventListener('pointerup', event =>
 
 parseHash();
 initPixelFont();
+initWorksLanguage();
 setupProgramInteractions();
 syncProgramButtons();
 buildSubMenu();

@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="./assets/styles.css?v=20260922-ios-clear2">
   <link rel="stylesheet" href="./assets/crt-controls.css?v=039796d3e0176ea4">
   <link rel="stylesheet" href="./assets/evidence.css?v=20261014-reportimage1">
-  <link rel="stylesheet" href="./assets/submenu.css?v=20261124-submenu1">
+  <link rel="stylesheet" href="./assets/submenu.css?v=20261220-works1">
 </head>
 <body>
   <svg class="svg-defs" aria-hidden="true" focusable="false">
@@ -98,9 +98,9 @@
                 <span class="menu-node__copy"><b>&gt;MAGIA</b><small>魔法纪录 / EXEDRA TW / JP</small></span>
                 <span class="menu-node__glyph">◆</span>
               </button>
-              <button class="menu-node" type="button" data-program="bilibili">
+              <button class="menu-node" type="button" data-program="works">
                 <span class="menu-node__index">02</span>
-                <span class="menu-node__copy"><b>&gt;BILIBILI</b><small>粉丝快照</small></span>
+                <span class="menu-node__copy"><b>&gt;WORKS</b><small>开发作品</small></span>
                 <span class="menu-node__glyph">◆</span>
               </button>
               <button class="menu-node" type="button" data-program="netease">
@@ -130,7 +130,9 @@
             <svg id="connectors" class="connectors" aria-hidden="true"></svg>
 
             <div class="subsystem">
-              <div class="section-label">SUBSYSTEM</div>
+              <div class="section-label">SUBSYSTEM
+                <select id="works-language" aria-label="开发作品显示语言" hidden></select>
+              </div>
               <nav id="sub-menu" class="sub-menu" aria-label="Subsystem options"></nav>
             </div>
 
@@ -148,6 +150,6 @@
     </div>
   </div>
 
-  <script type="module" src="./assets/app.js?v=20261017-report1"></script>
+  <script type="module" src="./assets/app.js?v=20261220-works1"></script>
 </body>
 </html>

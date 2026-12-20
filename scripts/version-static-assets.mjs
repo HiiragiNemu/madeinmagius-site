@@ -9,6 +9,16 @@ export async function versionStaticAssets(directory) {
   let app = await readFile(path.join(assets, 'app.js'), 'utf8');
   const versions = {};
   await versionReportingPage(assets, versions);
+  // Release links and translations are dependencies of content.js.
+  const worksPath = path.join(assets, 'works.js');
+  if (existsSync(worksPath)) {
+    const contentPath = path.join(assets, 'content.js');
+    const content = await readFile(contentPath, 'utf8');
+    versions['works.js'] = version(await readFile(worksPath));
+    const worksImport = /\.\/works\.js(?:\?[^'"]*)?/g;
+    if (content.match(worksImport)?.length !== 1) throw Error('Expected one works.js import');
+    await writeFile(contentPath, content.replace(worksImport, './works.js?v=' + versions['works.js']));
+  }
   for (const name of ['content.js', 'effects.js', 'magireco-loader.js']) {
     versions[name] = version(await readFile(path.join(assets, name)));
     const expression = new RegExp('\\./' + name.replace('.', '\\.') + '(?:\\?[^\'\"]*)?', 'g');

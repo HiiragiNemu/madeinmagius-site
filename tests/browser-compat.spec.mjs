@@ -80,7 +80,11 @@ test('terminal optics, responsive information hierarchy, home jump and public do
   const scanlineAnimation = await page.locator('.scanlines').evaluate(el => getComputedStyle(el).animationName);
   expect(scanlineAnimation).toBe('none');
 
-  await page.locator('[data-program="bilibili"]').evaluate(el => el.click());
+  await page.locator('[data-program="works"]').evaluate(el => el.click());
+  await expect(page).toHaveURL(/#works$/);
+  const followerGroup = page.locator('[data-group="bilibili-group"]');
+  await expect(followerGroup).toHaveAttribute('aria-expanded', 'false');
+  await followerGroup.evaluate(el => el.click());
   await expect(page.locator('[data-sub="source"]')).toHaveCount(0);
   await expect(page.locator('[data-sub="android"]')).toBeVisible();
   await page.locator('[data-sub="android"]').evaluate(el => el.click());
@@ -89,8 +93,39 @@ test('terminal optics, responsive information hierarchy, home jump and public do
   if (isMobileProject) {
     expect(await page.locator('#content-panel').evaluate(node => node.previousElementSibling?.dataset?.sub)).toBe('android');
   }
+  await followerGroup.evaluate(el => el.click());
+  if (isMobileProject) await expect(page.locator('#content-panel')).toBeHidden();
+  await page.locator('[data-group="stories-untold-group"]').evaluate(el => el.click());
+  await page.locator('[data-sub="stories-untold-guide"]').evaluate(el => el.click());
+  const language = page.locator('#works-language');
+  for (const [locale, title] of [['ja', '対応バージョン'], ['en', 'Supported version'], ['zh-Hans', '支持版本']]) {
+    await language.selectOption(locale);
+    await expect(page).toHaveURL(/#works\/stories-untold-guide$/);
+    await expect(page.locator('#content-panel')).toContainText(title);
+    await expect(page.locator('#content-panel')).toContainText('Restore.cmd');
+  }
+  const fears = page.locator('[data-group="fears-to-fathom-group"]');
+  await expect(fears).toHaveAttribute('aria-expanded', 'false');
+  await fears.evaluate(el => el.click());
+  await page.locator('[data-sub="fears-to-fathom-github"]').evaluate(el => el.click());
+  await expect(page.locator('#content-panel .download-button')).toHaveAttribute('href', 'https://github.com/HiiragiNemu/fears-to-fathom-zh');
+  await page.locator('#content-panel a[href="#works/fears-to-fathom-guide"]').evaluate(el => el.click());
+  for (const [locale, title] of [['ja', '対応バージョン'], ['en', 'Supported version'], ['zh-Hans', '支持版本']]) {
+    await language.selectOption(locale);
+    await expect(page).toHaveURL(/#works\/fears-to-fathom-guide$/);
+    await expect(fears).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#content-inner')).toHaveAttribute('lang', locale);
+    for (const text of [title, '12639265', '11738415', 'MagiusFTF-Backup', 'English', 'Restore.cmd']) {
+      await expect(page.locator('#content-panel')).toContainText(text);
+    }
+  }
+  await page.goto('/#bilibili/userscript');
+  await expect(followerGroup).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('[data-sub="userscript"]')).toHaveClass(/is-selected/);
+  await expect(page.locator('#content-panel')).toContainText('Tampermonkey');
 
   await page.locator('[data-program="netease"]').evaluate(el => el.click());
+  await expect(language).toBeHidden();
   await expect(page.locator('[data-sub="netease-source"]')).toHaveCount(0);
   const selectedNetease = page.locator('[data-program="netease"]');
   const selectedSubtitle = selectedNetease.locator('.menu-node__copy small');

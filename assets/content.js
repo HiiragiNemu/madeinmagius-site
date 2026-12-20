@@ -1,4 +1,7 @@
 import magirecoRelease from './magireco-release184.js';
+import { makeWorksProgram, FEARS_RELEASE, STORIES_UNTOLD_RELEASE, WORKS_TEXT } from './works.js';
+export { makeWorksProgram, WORKS_TEXT };
+
 // Static GitHub Pages has no Functions. Keep static files local, but route
 // release metadata and files to the existing Cloudflare download service.
 export function serviceUrl(path, page = typeof location === 'undefined' ? null : location) {
@@ -51,12 +54,7 @@ export const PROGRAMS = {
     { id: 'webapp', label: 'WEB TERMINAL', note: '网页版入口' },
     { id: 'pixiv-guide', label: 'USAGE', note: '完整使用说明' }
   ]},
-  bilibili: { subs: [
-    { id: 'android', label: 'ANDROID APK', note: '伴侣应用' },
-    { id: 'userscript', label: 'USERSCRIPT', note: '浏览器脚本' },
-    { id: 'console', label: 'F12 CONSOLE', note: '桌面临时运行' },
-    { id: 'bili-guide', label: 'USAGE', note: '完整使用说明' }
-  ]},
+  works: makeWorksProgram(),
   netease: { subs: [
     { id: 'android-full', label: 'ANDROID', note: '完整版 APK' },
     { id: 'windows', label: 'WINDOWS X64', note: '免安装 ZIP' },
@@ -72,6 +70,12 @@ export const PROGRAMS = {
 };
 
 export const SUB_ALIASES = {
+  works: {
+    bilibili: 'android',
+    'bilibili-group': 'android',
+    'stories-untold-group': 'stories-untold',
+    'fears-to-fathom-group': 'fears-to-fathom',
+  },
   home: {
     downloads: 'exedra-downloads',
     exedra: 'exedra-downloads',
@@ -115,14 +119,11 @@ export function resolveHashRoute(rawHash) {
   const cleaned = String(rawHash || '').replace(/^#/, '');
   if (!cleaned) return null;
   const [rawP, rawS] = cleaned.split('/');
-  const isLegacyExedra = rawP === 'exedra';
-  const programId = isLegacyExedra ? 'home' : rawP;
-  if (!PROGRAMS[programId]) return null;
+  const programId = rawP === 'exedra' ? 'home' : rawP === 'bilibili' ? 'works' : rawP;
+  if (!Object.prototype.hasOwnProperty.call(PROGRAMS, programId)) return null;
 
   const aliases = SUB_ALIASES[programId] || {};
-  const requestedSub = isLegacyExedra && !rawS
-    ? 'exedra-downloads'
-    : (rawS ? (aliases[rawS] || rawS) : '');
+  const requestedSub = rawS ? (aliases[rawS] || rawS) : (aliases[rawP] || '');
   const found = requestedSub ? findSubItem(programId, requestedSub) : null;
   if (found) {
     return {
@@ -132,7 +133,7 @@ export function resolveHashRoute(rawHash) {
       hasSub: true
     };
   }
-  const fallback = flattenSubs(programId)[0];
+  const fallback = PROGRAMS[programId].overview ? null : flattenSubs(programId)[0];
   return {
     programId,
     subId: fallback ? fallback.id : '',
@@ -331,7 +332,73 @@ function androidUpdateGuide(tag, project) {
 
 const EXEDRA_SUB_IDS = new Set(EXEDRA_SUBS.map(item => item.id));
 
+function worksOverview({ text, subs }) {
+  return '<p class="content-kicker">MAGIUS LINK / WORKS</p><h2>' + escapeHtml(text.title) + '</h2>' +
+    '<div class="download-stack works-list">' + subs.map(group =>
+      '<article class="download-card"><h3>' + escapeHtml(group.label) + '</h3>' +
+      '<p>' + escapeHtml(group.summary) + '</p><div class="quick-links">' +
+      group.children.map(child => '<a href="#works/' + child.id + '">' + escapeHtml(child.label) + '</a>').join('') +
+      '</div></article>'
+    ).join('') + '</div>';
+}
+
+function publicLink(url, label, pending) {
+  if (!/^https:\/\//.test(url)) return '<p>' + escapeHtml(pending) + '</p>';
+  return '<a class="download-button" href="' + escapeHtml(url) +
+    '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label) + ' ↗</a>';
+}
+
+export function storiesUntoldHtml(subId, t, release = STORIES_UNTOLD_RELEASE) {
+  return patchHtml(subId, t, 'stories-untold', 'Stories Untold', release,
+    'Stories Untold_Data\\.StoriesZh.restore', [ 'Windows · Steam Build ' + release.steamBuild ]);
+}
+
+export function fearsHtml(subId, t, release = FEARS_RELEASE) {
+  // Keep the repository independent. A partial release record must never enable a download.
+  const ready = typeof release.version === 'string' && release.version.trim() &&
+    /^[a-f0-9]{64}$/i.test(release.sha256) && /^https:\/\/[^/\s]+\/[^\s]+$/.test(release.downloadUrl);
+  return patchHtml(subId, { ...t, patchSummary: t.fearsSummary, play: t.fearsPlay, platform: t.fearsPlatform },
+    'fears-to-fathom', 'Fears to Fathom', ready ? release : { repositoryUrl: release.repositoryUrl }, 'MagiusFTF-Backup',
+    ['EP1 Home Alone · Windows Steam 12639265', 'EP2 Norwood Hitchhike · Windows Steam 11738415']);
+}
+
+function patchHtml(subId, t, slug, name, release, backup, builds) {
+  const title = '<p class="content-kicker">WORKS / ' + escapeHtml(name.toUpperCase()) +
+    '</p><h2>' + escapeHtml(name) + '</h2>' +
+    '<p>' + escapeHtml(t.patchSummary) + '</p>';
+  const version = '<h3>' + escapeHtml(t.compatibility) + '</h3>' +
+    builds.map(build => '<p><strong>' + escapeHtml(build) + '</strong></p>').join('');
+  const repo = subId === slug + '-github';
+  const guide = subId === slug + '-guide';
+  const links = '<div class="quick-links">' +
+    (repo || guide ? '<a href="#works/' + slug + '">' + escapeHtml(t.download) + '</a>' : '') +
+    (guide ? '' : '<a href="#works/' + slug + '-guide">' + escapeHtml(t.guide) + '</a>') +
+    (repo ? '' : '<a href="#works/' + slug + '-github">' + escapeHtml(t.repository) + '</a>') + '</div>';
+  if (guide) {
+    return title + version + '<p>' + escapeHtml(t.platform) + '</p>' +
+      '<h3>' + escapeHtml(t.install) + '</h3><ol>' +
+      [t.folder, t.apply, t.play].map(step => '<li>' + escapeHtml(step) + '</li>').join('') + '</ol>' +
+      '<h3>' + escapeHtml(t.restore) + '</h3><p>' + escapeHtml(t.backup) +
+      ' <code class="works-backup">' + escapeHtml(backup) + '</code></p><p>' + escapeHtml(t.remove) + '</p>' + links;
+  }
+  const action = repo
+    ? publicLink(release.repositoryUrl, t.repository, t.privateRepo)
+    : publicLink(release.downloadUrl, t.download, t.pending);
+  return title + version + '<article class="download-card"><h3>' + escapeHtml(repo ? t.repository : t.download) +
+    '</h3>' + (!repo && release.preview && release.downloadUrl ? '<p>' + escapeHtml(t.preview) + '</p>' : '') +
+    action + (!repo && release.downloadUrl && release.version && release.sha256
+      ? '<p class="works-release">' + escapeHtml(release.version) + ' · SHA-256 <code class="works-backup">' + escapeHtml(release.sha256) + '</code></p>'
+      : '') + '</article>' + links;
+}
+
 export function renderContent(programId, subId, data) {
+  if (programId === 'works') {
+    const group = findSubItem('works', subId)?.parentGroup;
+    if (!group) return worksOverview(PROGRAMS.works);
+    if (group.group === 'fears-to-fathom') return fearsHtml(subId, PROGRAMS.works.text);
+    if (group.group === 'stories-untold') return storiesUntoldHtml(subId, PROGRAMS.works.text);
+    programId = group.group;
+  }
   if (programId === 'home' && EXEDRA_SUB_IDS.has(subId)) programId = 'exedra';
   if (programId === 'home') {
     if (subId === 'magireco-private-server') return magirecoClientHtml(data.magireco);

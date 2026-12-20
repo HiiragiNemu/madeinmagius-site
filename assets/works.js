@@ -1,0 +1,110 @@
+// Set each URL only after its public destination has been verified. A public
+// repository does not imply a release. Never infer a download from "latest".
+export const STORIES_UNTOLD_RELEASE = {
+  steamBuild: '2177499',
+  repositoryUrl: '',
+  downloadUrl: '',
+};
+
+export const FEARS_RELEASE = {
+  repositoryUrl: 'https://github.com/HiiragiNemu/fears-to-fathom-zh',
+  preview: true,
+  version: '', downloadUrl: '', sha256: '',
+};
+
+// These are display languages for WORKS, not additional game translations.
+export const WORKS_TEXT = {
+  'zh-Hans': {
+    language: '中文', languageLabel: '开发作品显示语言', title: '开发作品',
+    fears: '溯源之惧 · 简中补丁', fearsSummary: '《溯源之惧》第一、二集通用简中补丁，需自备相应 Steam 游戏。', fearsPlay: '第二集请在游戏中选择 English（英语）以显示简体中文。',
+    fearsPlatform: '仅支持以上 Windows Steam 版本。请核对集数和版本号，版本不符时请勿安装。',
+    preview: '预览版，尚未完成全流程测试。',
+    expand: '展开', collapse: '收起', menu: '子菜单',
+    snapshot: '粉丝快照', snapshotSummary: '保存 B 站粉丝名单，导入旧快照对比变化。',
+    android: '伴侣应用', userscript: '浏览器脚本', console: '桌面临时运行', usage: '完整使用说明',
+    patch: '中文补丁', patchSummary: '《Stories Untold》简体中文补丁，需自备 Steam 游戏本体。',
+    download: '下载补丁', repository: 'GitHub 仓库', guide: '安装、卸载与支持版本',
+    pending: '新版补丁正在测试，暂未开放下载。', privateRepo: 'GitHub 仓库尚未公开。',
+    compatibility: '支持版本', platform: '仅适用于此 Windows Steam 版本。版本不符时，请勿安装。',
+    install: '安装', restore: '卸载与还原', folder: '退出游戏，解压补丁包。',
+    apply: '运行 Install.cmd，按提示选择对应游戏的根目录。安装完成后运行 Verify.cmd 校验。',
+    play: '启动游戏，在设置中选择 English（英文）即可加载简体中文。原版英文文件和存档保留。',
+    backup: '请保留游戏目录中的备份文件夹：',
+    remove: '退出游戏，运行补丁包里的 Restore.cmd，选择同一游戏目录以还原原版文件。',
+  },
+  ja: {
+    language: '日本語', languageLabel: '開発作品の表示言語', title: '開発作品',
+    fears: '簡体字中国語パッチ', fearsSummary: '第1・2話共通の簡体字中国語パッチです。対応する Steam 版が必要です。', fearsPlay: '第2話では言語を English（英語）に設定すると、簡体字中国語で表示されます。',
+    fearsPlatform: '上記の Windows 向け Steam 版専用です。対象のエピソードとビルド番号を確認し、異なる場合は適用しないでください。',
+    preview: 'プレビュー版です。全編の動作確認は完了していません。',
+    expand: '開く', collapse: '閉じる', menu: 'サブメニュー',
+    snapshot: 'フォロワー記録', snapshotSummary: 'Bilibili のフォロワー一覧を保存し、以前の記録と比較できます。',
+    android: 'Android アプリ', userscript: 'ブラウザ用スクリプト', console: 'PC で一時実行', usage: '使い方（中国語）',
+    patch: '簡体字中国語パッチ', patchSummary: '『Stories Untold』を簡体字中国語で遊ぶためのパッチです。Steam 版のゲーム本体が必要です。',
+    download: 'パッチをダウンロード', repository: 'GitHub リポジトリ', guide: '導入・削除・対応バージョン',
+    pending: '新版のパッチはテスト中です。ダウンロードはまだできません。', privateRepo: 'GitHub リポジトリはまだ公開されていません。',
+    compatibility: '対応バージョン', platform: 'この Windows 向け Steam 版専用です。他のバージョンには適用しないでください。',
+    install: 'インストール', restore: 'アンインストール・復元', folder: 'ゲームを終了し、パッチを展開します。',
+    apply: 'Install.cmd を実行し、対象のゲームのルートフォルダーを選択します。インストール後、Verify.cmd で結果を確認します。',
+    play: 'ゲームの設定で English（英語）を選ぶと簡体字中国語で表示されます。元の英語ファイルとセーブデータは残ります。',
+    backup: 'ゲームフォルダー内の次のバックアップは削除しないでください：',
+    remove: 'ゲームを終了し、パッチに付属の Restore.cmd を実行します。同じゲームフォルダーを指定して元のファイルに戻します。',
+  },
+  en: {
+    language: 'English', languageLabel: 'Works display language', title: 'Development projects',
+    fears: 'Simplified Chinese patch', fearsSummary: 'One Simplified Chinese patch for Episodes 1 and 2. Requires the matching Steam game.', fearsPlay: 'In Episode 2, select English in the game to display Simplified Chinese.',
+    fearsPlatform: 'Only these Windows Steam builds are supported. Check the episode and build number before installing.',
+    preview: 'Preview release. A full playthrough has not yet been verified.',
+    expand: 'Expand', collapse: 'Collapse', menu: 'submenu',
+    snapshot: 'Follower Snapshot', snapshotSummary: 'Save your Bilibili follower list and compare it with an earlier snapshot.',
+    android: 'Companion app', userscript: 'Browser script', console: 'Run once on desktop', usage: 'Guide in Chinese',
+    patch: 'Simplified Chinese patch', patchSummary: 'Play Stories Untold in Simplified Chinese. Requires your own Steam copy of the game.',
+    download: 'Download patch', repository: 'GitHub repository', guide: 'Install, remove & check compatibility',
+    pending: 'The new patch is in testing. No download is available yet.', privateRepo: 'The GitHub repository is not public yet.',
+    compatibility: 'Supported version', platform: 'For this Windows Steam build only. Do not install on a different build.',
+    install: 'Install', restore: 'Uninstall and restore', folder: 'Close the game and extract the patch.',
+    apply: 'Run Install.cmd and select the matching game’s root folder when prompted. Then run Verify.cmd to check the installation.',
+    play: 'Start the game and choose English in Settings to load Simplified Chinese. Your original English files and saves are preserved.',
+    backup: 'Keep this backup folder in the game directory:',
+    remove: 'Close the game, run Restore.cmd from the patch package and select the same game folder to restore the original files.',
+  },
+};
+
+// Keep leaf IDs unique within WORKS: they are the public #works/<id> routes.
+export function makeWorksProgram(locale = 'zh-Hans') {
+  if (!Object.prototype.hasOwnProperty.call(WORKS_TEXT, locale)) locale = 'zh-Hans';
+  const t = WORKS_TEXT[locale];
+  return {
+    locale, text: t, overview: true,
+    subs: [
+      {
+        id: 'bilibili-group', group: 'bilibili', label: t.snapshot, note: 'BILIBILI',
+        summary: t.snapshotSummary,
+        children: [
+          { id: 'android', label: 'ANDROID APK', note: t.android },
+          { id: 'userscript', label: 'USERSCRIPT', note: t.userscript },
+          { id: 'console', label: 'F12 CONSOLE', note: t.console },
+          { id: 'bili-guide', label: 'USAGE', note: t.usage },
+        ],
+      },
+      {
+        id: 'stories-untold-group', group: 'stories-untold', label: 'STORIES UNTOLD', note: t.patch,
+        summary: t.patchSummary,
+        children: [
+          { id: 'stories-untold', label: 'DOWNLOAD', note: t.download },
+          { id: 'stories-untold-github', label: 'GITHUB', note: t.repository },
+          { id: 'stories-untold-guide', label: 'GUIDE', note: t.guide },
+        ],
+      },
+      {
+        id: 'fears-to-fathom-group', group: 'fears-to-fathom', label: 'FEARS TO FATHOM', note: t.fears,
+        summary: t.fearsSummary,
+        children: [
+          { id: 'fears-to-fathom', label: 'DOWNLOAD', note: t.download },
+          { id: 'fears-to-fathom-github', label: 'GITHUB', note: t.repository },
+          { id: 'fears-to-fathom-guide', label: 'GUIDE', note: t.guide },
+        ],
+      },
+    ],
+  };
+}

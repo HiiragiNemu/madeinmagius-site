@@ -14,6 +14,7 @@ const required = [
   'assets/submenu.css',
   'assets/app.js',
   'assets/content.js',
+  'assets/works.js',
   'assets/effects.js',
   'assets/magius-mark.svg',
   'assets/magius-link-wordmark.svg',
@@ -32,7 +33,7 @@ for (const path of required) {
 }
 
 const index = await readFile('index.html','utf8');
-for (const token of ['./assets/styles.css','./assets/submenu.css','./assets/app.js','FOLDERS','BILIBILI','NETEASE','PIXIV','EXEDRA TW / JP','MADE IN MAGIUS']) {
+for (const token of ['./assets/styles.css','./assets/submenu.css','./assets/app.js','FOLDERS','WORKS','开发作品','works-language','NETEASE','PIXIV','EXEDRA TW / JP','MADE IN MAGIUS']) {
   if (!index.includes(token)) throw new Error(`index.html missing required token: ${token}`);
 }
 for (const rejected of ['独立分发','HTTPS 直链','本站直链','版本可核对','左侧选择程序，连接线会点亮','商店版','GOOGLE PLAY AAB','SOURCE ZIP','SOURCE TAR.GZ','MUMU DEMO SCRIPT','演示脚本','HiiragiNemu/pixez-pulse']) {

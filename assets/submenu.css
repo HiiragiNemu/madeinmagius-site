@@ -1,6 +1,58 @@
 /* Expandable SUBSYSTEM submenu tree (e.g. 01 >MAGIA -> >EXEDRA TW / JP).
    Keeps assets/styles.css byte-exact and preserves the static CRT optics policy. */
 
+#works-language {
+  margin-left: auto;
+  padding: 1px 5px;
+  color: #ceffdc;
+  background: #04200e;
+  border: 1px solid #53ca78;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#works-language:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
+.download-stack.works-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+.works-list .download-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.works-list .quick-links {
+  margin-top: auto;
+}
+
+.works-backup {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.download-card .works-release {
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* Leave room for filenames, install steps and checksums just above mobile. */
+@media (min-width: 761px) and (max-width: 960px) {
+  .stage.is-works {
+    grid-template-columns: clamp(184px, 24vw, 230px) minmax(0, 1fr) !important;
+    padding-left: 36px !important;
+    column-gap: 10px !important;
+  }
+}
+
+.stage.is-works .content-inner {
+  overflow-wrap: anywhere;
+}
+
 .sub-group {
   display: flex;
   flex-direction: column;
@@ -256,6 +308,27 @@ html[data-fx-off~="fringe"] .sub-child__tag {
 }
 
 @media (max-width: 760px) {
+  #works-language {
+    font-size: 16px;
+    min-height: 34px;
+  }
+
+  .stage.is-works .subsystem > .section-label {
+    height: auto;
+    align-items: center;
+  }
+
+  /* Connect to the button, not the midpoint of the expanded mobile article. */
+  .stage.is-works .sub-branch.is-active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sub-branch.is-active::after,
+  .sub-branch.is-active:last-child::before {
+    grid-row: 1 / 2;
+  }
+
   .sub-tree {
     padding: 6px 0 4px 14px;
     gap: 6px;

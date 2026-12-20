@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
-import { PROGRAMS, EXEDRA_SUBS, findSubItem, flattenSubs, resolveHashRoute, escapeHtml } from '../assets/content.js';
+import {
+  PROGRAMS, EXEDRA_SUBS, WORKS_TEXT, escapeHtml, fearsHtml, findSubItem, flattenSubs,
+  makeWorksProgram, renderContent, resolveHashRoute, storiesUntoldHtml,
+} from '../assets/content.js';
 
 function createMockElement(tagName = 'div') {
   const el = {
@@ -133,7 +136,7 @@ async function createAppHarness({ hash = '', mobile = false } = {}) {
     },
   };
 
-  const programButtons = ['home', 'bilibili', 'netease', 'pixiv', 'about'].map((id, i) => {
+  const programButtons = ['home', 'works', 'netease', 'pixiv', 'about'].map((id, i) => {
     const btn = doc.createElement('button');
     btn.dataset.program = id;
     btn._rect = () => ({ left: 20, right: 220, top: 80 + i * 70, bottom: 146 + i * 70, width: 200, height: 66 });
@@ -217,6 +220,83 @@ async function createAppHarness({ hash = '', mobile = false } = {}) {
 
   return { context, doc, subMenu, contentPanel, programButtons, svg, rendered, historyStates };
 }
+
+test('02 >WORKS opens at a compact overview; each project toggles independently', async () => {
+  const { context, doc, subMenu, programButtons, contentPanel } = await createAppHarness();
+  const press = key => context.keyboardNavigation({ key, preventDefault() {} });
+  programButtons[1].focus();
+  press('Enter');
+  assert.equal(context.location.hash, '#works');
+  const groups = subMenu.querySelectorAll('.sub-node--group');
+  assert.deepEqual(groups.map(b => b.dataset.group), ['bilibili-group', 'stories-untold-group', 'fears-to-fathom-group']);
+  assert.ok(groups.every(b => b.getAttribute('aria-expanded') === 'false'));
+  assert.equal(doc.activeElement, groups[0]);
+  press('ArrowDown');
+  press('ArrowRight');
+  assert.equal(doc.activeElement.dataset.sub, 'stories-untold');
+  press('ArrowDown');
+  press('Enter');
+  assert.equal(doc.activeElement, contentPanel);
+  assert.equal(context.location.hash, '#works/stories-untold-github');
+  groups[0].handlers.click();
+  assert.ok(groups.slice(0, 2).every(b => b.getAttribute('aria-expanded') === 'true'));
+  assert.equal(groups[2].getAttribute('aria-expanded'), 'false');
+  press('Escape');
+  press('Escape');
+  assert.equal(doc.activeElement, groups[1]);
+  assert.equal(groups[1].getAttribute('aria-expanded'), 'false');
+  assert.equal(groups[0].getAttribute('aria-expanded'), 'true');
+  press('Escape');
+  assert.equal(doc.activeElement, programButtons[1]);
+});
+
+test('legacy Bilibili bookmarks open the original pages in WORKS on mobile', async () => {
+  const releases = JSON.parse(await readFile(new URL('../data/releases.json', import.meta.url), 'utf8'));
+  assert.equal(resolveHashRoute('#bilibili').subId, 'android');
+  const ids = ['android', 'userscript', 'console', 'bili-guide'];
+  assert.deepEqual(PROGRAMS.works.subs[0].children.map(item => item.id), ids);
+  for (const id of ids) {
+    const hash = '#bilibili/' + id;
+    assert.deepEqual(resolveHashRoute(hash), resolveHashRoute('#works/' + id));
+    const { context, subMenu } = await createAppHarness({ hash, mobile: true });
+    assert.equal(context.programId, 'works');
+    assert.equal(context.mobileExpandedSub, id);
+    assert.deepEqual([...context.expandedGroups], ['bilibili-group']);
+    for (const data of [{}, { releases }]) {
+      assert.equal(renderContent('works', id, data), renderContent('bilibili', id, data));
+    }
+    subMenu.querySelector('[data-group="bilibili-group"]').handlers.click();
+    assert.equal(context.mobileExpandedSub, null);
+  }
+});
+
+test('WORKS languages retain routes; unpublished patch and repository have independent states', () => {
+  assert.equal(makeWorksProgram('unknown').locale, 'zh-Hans');
+  const overview = renderContent('works', '', {});
+  for (const item of flattenSubs('works')) {
+    assert.ok(overview.includes('href="#works/' + item.id + '"'));
+    assert.ok(resolveHashRoute('#works/' + item.id).expandGroupId);
+  }
+  for (const locale of ['zh-Hans', 'ja', 'en']) {
+    const t = WORKS_TEXT[locale];
+    const menu = makeWorksProgram(locale);
+    assert.deepEqual(menu.subs.flatMap(g => g.children.map(c => c.id)), flattenSubs('works').map(c => c.id));
+    const config = { steamBuild: '2177499', downloadUrl: '', repositoryUrl: '' };
+    const download = () => storiesUntoldHtml('stories-untold', t, config);
+    const repo = () => storiesUntoldHtml('stories-untold-github', t, config);
+    assert.ok(download().includes(t.pending) && repo().includes(t.privateRepo));
+    assert.doesNotMatch(download() + repo(), /href="(?:https?:|#")/);
+    config.repositoryUrl = 'https://github.com/example/project';
+    assert.ok(repo().includes('href="' + config.repositoryUrl + '"'));
+    assert.ok(download().includes(t.pending));
+    config.downloadUrl = 'https://github.com/example/project/releases/download/v1/patch.zip';
+    assert.ok(download().includes('href="' + config.downloadUrl + '"'));
+    assert.ok(!download().includes(t.pending));
+    const guide = storiesUntoldHtml('stories-untold-guide', t, config);
+    for (const part of [t.install, t.restore, t.compatibility, '2177499', 'Install.cmd', 'Verify.cmd',
+      'Restore.cmd', 'English', 'Stories Untold_Data\\.StoriesZh.restore']) assert.ok(guide.includes(part), part);
+  }
+});
 
 test('01 >MAGIA defaults to compact 7 top-level items with EXEDRA TW / JP collapsed and zero emojis', async () => {
   const { subMenu, svg } = await createAppHarness();
@@ -397,4 +477,70 @@ test('crt-controls isolates UI card columns from CRT overlay effects so toggling
   assert.match(crtCss, /:is\(\.folders,\s*\.subsystem,\s*#content-panel\)\s*\{[^}]*will-change:\s*transform/);
   assert.match(crtCss, /html\[data-fx-off~="grain"\][^{]*\{[^}]*mix-blend-mode:\s*normal!important/);
   assert.match(crtCss, /html\[data-fx-off~="grain"\][^{]*\{[^}]*filter:\s*none!important/);
+});
+
+test('FTF bookmarks open only the requested group, including on mobile', async () => {
+  const slug = 'fears-to-fathom';
+  assert.deepEqual(resolveHashRoute('#works/' + slug + '-group'), resolveHashRoute('#works/' + slug));
+  assert.deepEqual(resolveHashRoute('#works/bilibili-group'), resolveHashRoute('#bilibili'));
+  assert.deepEqual(resolveHashRoute('#works/stories-untold-group'), resolveHashRoute('#works/stories-untold'));
+  assert.equal(resolveHashRoute('#constructor'), null);
+  assert.equal(makeWorksProgram('__proto__').locale, 'zh-Hans');
+  for (const suffix of ['', '-github', '-guide']) {
+    const sub = slug + suffix;
+    for (const mobile of [false, true]) {
+      const { context, subMenu } = await createAppHarness({ hash: '#works/' + sub, mobile });
+      assert.equal(context.programId, 'works');
+      assert.equal(context.subId, sub);
+      assert.equal(context.mobileExpandedSub, mobile ? sub : null);
+      assert.deepEqual([...context.expandedGroups], [slug + '-group']);
+      subMenu.querySelector('[data-group="fears-to-fathom-group"]').handlers.click();
+      assert.equal(context.mobileExpandedSub, null);
+      assert.equal(context.expandedGroups.size, 0);
+    }
+  }
+});
+
+test('FTF keeps both supported builds, a public repository and independent restore instructions', () => {
+  const repo = 'https://github.com/HiiragiNemu/fears-to-fathom-zh';
+  for (const t of Object.values(WORKS_TEXT)) {
+    const guide = fearsHtml('fears-to-fathom-guide', t);
+    for (const word of [t.fearsPlay, t.fearsPlatform, 'Home Alone · Windows Steam 12639265',
+      'Norwood Hitchhike · Windows Steam 11738415', 'Install.cmd', 'Verify.cmd', 'Restore.cmd', 'MagiusFTF-Backup']) {
+      assert.ok(guide.includes(escapeHtml(word)), word);
+    }
+    assert.ok(guide.indexOf('Install.cmd') < guide.indexOf('Verify.cmd'));
+    assert.doesNotMatch(guide, /StoriesZh|2177499|stories-untold/);
+    assert.ok(fearsHtml('fears-to-fathom-github', t).includes('href="' + repo + '"'));
+    for (const suffix of ['', '-guide', '-github']) {
+      const html = fearsHtml('fears-to-fathom' + suffix, t);
+      for (const link of ['', '-guide', '-github']) {
+        assert.equal(html.includes('href="#works/fears-to-fathom' + link + '"'), suffix !== link);
+      }
+    }
+  }
+});
+
+test('FTF requires the full release record, without hiding its independent GitHub link', () => {
+  const data = {
+    repositoryUrl: 'https://github.com/example/project',
+    downloadUrl: 'https://github.com/example/project/releases/download/v1/preview.zip',
+    version: 'v1-preview-1', sha256: '01Ab'.repeat(16), preview: true,
+  };
+  for (const t of Object.values(WORKS_TEXT)) {
+    const download = override => fearsHtml('fears-to-fathom', t, { ...data, ...override });
+    for (const change of [{ downloadUrl: '' }, { downloadUrl: 'http://example.test/patch.zip' },
+      { version: ' ' }, { sha256: '' }, { sha256: 'z'.repeat(64) }, { sha256: 'a'.repeat(63) }]) {
+      const html = download(change);
+      assert.ok(html.includes(t.pending));
+      assert.doesNotMatch(html, /download-button|https?:|SHA-256/);
+      assert.ok(fearsHtml('fears-to-fathom-github', t, { ...data, ...change }).includes('href="' + data.repositoryUrl + '"'));
+    }
+    const preview = download({});
+    for (const value of [t.preview, data.version, data.sha256, 'href="' + data.downloadUrl + '"']) {
+      assert.ok(preview.includes(value));
+    }
+    assert.ok(!preview.includes(t.pending));
+    assert.ok(!download({ preview: false }).includes(t.preview));
+  }
 });

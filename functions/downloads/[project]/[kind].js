@@ -1,11 +1,11 @@
 import { exedraKinds, resolveExedra } from '../../../lib/exedra-releases.js';
 
 const BILIBILI_PINNED_USERSCRIPT = {
-  name: 'bilibili-follower-snapshot-v0.3.1.user.js',
-  size: 196322,
-  digest: 'sha256:cb94dadedfc534e1ca83714352855cd5e5008d41e788060a375493422fc7f1c4',
+  name: 'bilibili-follower-snapshot-v0.3.2.user.js',
+  size: 196714,
+  digest: 'sha256:5c0632fd0dfe4c49a04d6ea0e1c72ed1a40bafd0c3ff54d1e60f46b9d61d707a',
   content_type: 'application/javascript; charset=utf-8',
-  github_blob_url: 'https://api.github.com/repos/HiiragiNemu/Bilibili-Follower-Snapshot/git/blobs/d7b16814347cbea2080aac41cf5e6e6c4bdeeddf',
+  github_blob_url: 'https://api.github.com/repos/HiiragiNemu/Bilibili-Follower-Snapshot/git/blobs/8a2f12a6db7b936975ac247b39e1df3230e74771',
 };
 
 const NETEASE_LEGACY = {

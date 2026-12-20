@@ -9,9 +9,9 @@ export const STORIES_UNTOLD_RELEASE = {
 export const FEARS_RELEASE = {
   repositoryUrl: 'https://github.com/HiiragiNemu/fears-to-fathom-zh',
   preview: true,
-  version: '0.1.0-preview.6',
-  downloadUrl: 'https://github.com/HiiragiNemu/fears-to-fathom-zh/releases/download/v0.1.0-preview.6/Fears-to-Fathom-zh-CN-0.1.0-preview.6.zip',
-  sha256: 'ebb7135f7943bbed0ef4e604f8b5cde6c7d2a66120bd5b08a760feedc8530e35',
+  version: '0.1.0-preview.7',
+  downloadUrl: 'https://github.com/HiiragiNemu/fears-to-fathom-zh/releases/download/v0.1.0-preview.7/Fears-to-Fathom-zh-CN-0.1.0-preview.7.zip',
+  sha256: '12e51584b213ccace3f73f9f388cc8833a572be0469f58a629f9bec0f9e887b5',
 };
 
 // These are display languages for WORKS, not additional game translations.

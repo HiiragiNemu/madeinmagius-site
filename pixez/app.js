@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const WEB_APP_VERSION = '4.43';
+  const WEB_APP_VERSION = '4.44';
 
   const CATEGORY_META = {
     all: { label: '全部有效标签', short: '全部', colorVar: '--t-accent', badgeClass: 'cat-meta_general' },
@@ -674,17 +674,19 @@
     function sync() {
       const sh = scrollRoot.scrollHeight;
       const ch = scrollRoot.clientHeight;
-      if (sh <= ch + 2) {
-        bar.style.display = 'none';
-        return;
-      }
-      bar.style.display = 'block';
+      // As in Reader, resize and scroll can report the same frame.
+      // Compare inline values without forcing computed style or replacing the thumb.
+      const display = sh <= ch + 2 ? 'none' : 'block';
+      if (bar.style.display !== display) bar.style.display = display;
+      if (display === 'none') return;
       const trackH = bar.clientHeight || ch;
       const thumbH = Math.max(36, Math.round((ch / sh) * trackH));
       const maxTop = Math.max(1, trackH - thumbH);
       const ratio = scrollRoot.scrollTop / Math.max(1, sh - ch);
-      thumb.style.height = `${thumbH}px`;
-      thumb.style.transform = `translateY(${Math.round(ratio * maxTop)}px)`;
+      const height = `${thumbH}px`;
+      const transform = `translateY(${Math.round(ratio * maxTop)}px)`;
+      if (thumb.style.height !== height) thumb.style.height = height;
+      if (thumb.style.transform !== transform) thumb.style.transform = transform;
     }
 
     opticalScrollUpdater = sync;
@@ -705,31 +707,34 @@
 
     let dragStart = null;
     bar.addEventListener('pointerdown', (e) => {
+      if (dragStart || e.button !== 0) return;
       e.preventDefault();
-      const rect = bar.getBoundingClientRect();
-      const sh = scrollRoot.scrollHeight;
-      const ch = scrollRoot.clientHeight;
-      const maxScroll = Math.max(1, sh - ch);
-      if (e.target === thumb) {
-        dragStart = { y: e.clientY, top: scrollRoot.scrollTop };
-      } else {
+      if (e.target !== thumb) {
+        const rect = bar.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
-        scrollRoot.scrollTop = ratio * maxScroll;
-        dragStart = { y: e.clientY, top: scrollRoot.scrollTop };
+        scrollRoot.scrollTop = ratio * (scrollRoot.scrollHeight - scrollRoot.clientHeight);
       }
+      dragStart = { id: e.pointerId, y: e.clientY, top: scrollRoot.scrollTop };
       bar.setPointerCapture?.(e.pointerId);
     });
     bar.addEventListener('pointermove', (e) => {
-      if (!dragStart) return;
-      const rect = bar.getBoundingClientRect();
-      const sh = scrollRoot.scrollHeight;
-      const ch = scrollRoot.clientHeight;
-      const maxScroll = Math.max(1, sh - ch);
+      if (dragStart?.id !== e.pointerId) return;
+      // The 36px minimum breaks the usual content/track ratio on long lists.
+      // Use the rendered travel, including any scaling of the display.
+      const track = bar.getBoundingClientRect().height;
+      const travel = track - thumb.getBoundingClientRect().height;
+      const range = Math.max(0, scrollRoot.scrollHeight - scrollRoot.clientHeight);
       const delta = e.clientY - dragStart.y;
-      scrollRoot.scrollTop = Math.max(0, Math.min(maxScroll, dragStart.top + (delta / Math.max(1, rect.height)) * sh));
+      const next = dragStart.top + delta / Math.max(1, travel > 0 ? travel : track) * range;
+      scrollRoot.scrollTop = Math.max(0, Math.min(range, next));
     });
-    bar.addEventListener('pointerup', () => { dragStart = null; });
-    bar.addEventListener('pointercancel', () => { dragStart = null; });
+    function endDrag(e) {
+      if (dragStart?.id === e.pointerId) dragStart = null;
+    }
+    bar.addEventListener('pointerup', endDrag);
+    bar.addEventListener('pointercancel', endDrag);
+    bar.addEventListener('lostpointercapture', endDrag);
+    window.addEventListener('blur', () => { dragStart = null; });
     requestAnimationFrame(sync);
   }
 

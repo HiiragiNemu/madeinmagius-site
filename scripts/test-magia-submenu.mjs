@@ -294,7 +294,7 @@ test('WORKS languages retain routes; unpublished patch and repository have indep
     assert.ok(!download().includes(t.pending));
     const guide = storiesUntoldHtml('stories-untold-guide', t, config);
     for (const part of [t.install, t.restore, t.compatibility, '2177499', 'Install.cmd', 'Verify.cmd',
-      'Restore.cmd', 'English', 'Stories Untold_Data\\.StoriesZh.restore']) assert.ok(guide.includes(part), part);
+      'Restore.cmd', t.play, 'Stories Untold_Data\\.StoriesZh.restore']) assert.ok(guide.includes(part), part);
   }
 });
 

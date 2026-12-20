@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const WEB_APP_VERSION = '4.41';
+  const WEB_APP_VERSION = '4.42';
 
   const CATEGORY_META = {
     all: { label: '全部有效标签', short: '全部', colorVar: '--t-accent', badgeClass: 'cat-meta_general' },
@@ -2137,6 +2137,13 @@
     return showR18GTab;
   }
 
+  // Pending queries must not change the filters on the displayed results.
+  function resetDatasetView() {
+    state.lockedSubTags.clear();
+    state.tableDisplayLimit = 160;
+    state.galleryPage = 1;
+  }
+
   function recomputeAndRender() {
     syncR18GTabVisibility();
     if (!state.rawDataset) return;
@@ -2595,6 +2602,15 @@
     $('galleryTotalBadge').textContent = activeWorks.length;
   }
 
+  // A non-frequency sort can put the smallest count first.
+  function maxTagCount(rows, skipLocked = false) {
+    let max = 1;
+    for (const row of rows) {
+      if (!skipLocked || !row.isPinnedLocked) max = Math.max(max, row.count);
+    }
+    return max;
+  }
+
   function renderBarChart(scopedList) {
     const container = $('barChartContainer');
     const catMeta = CATEGORY_META[state.activeCategoryScope] || CATEGORY_META.all;
@@ -2606,7 +2622,7 @@
       return;
     }
 
-    const maxCount = top18[0].count || 1;
+    const maxCount = maxTagCount(top18);
     container.innerHTML = top18
       .map((item, idx) => {
         const rankNum = idx + 1;
@@ -2728,10 +2744,14 @@
   const _tableCpsCache = new Map();
   let _tableCpsTimer = null;
 
+  function tableUsesPixiv() {
+    return (state.rawDataset?.source || state.source || 'pixiv') === 'pixiv';
+  }
+
   function scheduleTableCpsLookup(keyword) {
     const q = String(keyword || '').trim().toLowerCase();
     if (!q || q.length < 2) return;
-    if ((state.rawDataset?.source || state.source || 'pixiv') !== 'pixiv') return;
+    if (!tableUsesPixiv()) return;
     // Trigger Pixiv official /rpc/cps.php lookup for Romaji/English/Chinese keywords so Kanji tags
     // (e.g. `hadaka`->`裸`, `rakugaki`->`落書き`, `tamakiiroha`->`環いろは`, `megaha-to`->`目がハート`) match cleanly!
     const isAscii = /^[a-z0-9\s\-_'.]+$/i.test(q);
@@ -2741,7 +2761,8 @@
     if (_tableCpsTimer) clearTimeout(_tableCpsTimer);
     _tableCpsTimer = setTimeout(async () => {
       _tableCpsTimer = null;
-      if (_tableCpsCache.has(q)) return;
+      if (_tableCpsCache.has(q) || !tableUsesPixiv() ||
+          ($('tableFilterInput')?.value || '').trim().toLowerCase() !== q) return;
       const hitSet = new Set();
       try {
         let cands = [];
@@ -2765,8 +2786,8 @@
         }
       } catch (_) {}
       _tableCpsCache.set(q, hitSet);
-      if (hitSet.size > 0 && ($('tableFilterInput')?.value || '').trim().toLowerCase() === q) {
-        renderTable();
+      if (hitSet.size > 0 && tableUsesPixiv() && ($('tableFilterInput')?.value || '').trim().toLowerCase() === q) {
+        renderTable(state.computedCoTags);
       }
     }, 200);
   }
@@ -2784,7 +2805,7 @@
 
     if (keyword) scheduleTableCpsLookup(keyword);
     const normKw = keyword ? normRomajiKey(keyword) : '';
-    const cpsHitSet = keyword ? _tableCpsCache.get(keyword) : null;
+    const cpsHitSet = keyword && tableUsesPixiv() ? _tableCpsCache.get(keyword) : null;
     const filtered = rankedAll.filter(({ item }) => {
       if (item.isPinnedLocked) return true;
       if (keyword) {
@@ -2812,8 +2833,7 @@
       return;
     }
 
-    const firstUnlocked = scopedList.find((x) => !x.isPinnedLocked) || scopedList[0];
-    const maxCount = (firstUnlocked && firstUnlocked.count) || filtered[0].item.count || 1;
+    const maxCount = maxTagCount(scopedList, true);
 
     const visibleRows = filtered.slice(0, state.tableDisplayLimit);
     const hasMore = filtered.length > visibleRows.length;
@@ -2827,7 +2847,7 @@
         const rankLabel = item.isPinnedLocked ? '锁' : String(origRank).padStart(2, '0');
 
         const catInfo = CATEGORY_META[item.category] || CATEGORY_META.meta_general;
-        const barW = Math.max(3, Math.round((item.count / maxCount) * 100));
+        const barW = Math.min(100, Math.max(3, Math.round((item.count / maxCount) * 100)));
         const inBasket = state.basket.has(item.tag);
 
         const thirdDesktopHtml = (item.thirdTags || [])
@@ -2944,7 +2964,6 @@
       el.addEventListener('click', () => {
         const nextTag = el.dataset.pivot;
         $('tagSearchInput').value = nextTag;
-        state.lockedSubTags.clear();
         hideAutocomplete();
         $('queryConsolePanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         showToast(`已填入目标标签 [${nextTag}]，请确认采集深度后点击「开始采样」`);
@@ -2962,7 +2981,6 @@
           showToast(`已加入收集篮: ${t}`);
         }
         saveBasket();
-        renderTable(state.computedCoTags);
       });
     });
   }
@@ -4041,7 +4059,6 @@
           const nextTag = pill.dataset.viewerTag;
           modal.classList.add('hidden');
           $('tagSearchInput').value = nextTag;
-          state.lockedSubTags.clear();
           hideAutocomplete();
           $('queryConsolePanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           showToast(`已填入目标标签 [${nextTag}]，请确认采集深度后点击「开始采样」`);
@@ -4912,7 +4929,7 @@
         state.source = SOURCE_META[rec.source] ? rec.source : 'pixiv';
         applySourceUI();
         $('tagSearchInput').value = rec.primaryTag || '';
-        state.lockedSubTags.clear();
+        resetDatasetView();
         state.rawDataset = rec;
         if (rec.danbooruMap) Object.assign(state.danbooruCache, rec.danbooruMap);
         $('cacheModal')?.classList.add('hidden');
@@ -5370,7 +5387,7 @@
             endDate: userEndDate,
             order
           });
-          state.lockedSubTags.clear();
+          resetDatasetView();
           state.rawDataset = {
             ...preCand,
             mode,
@@ -5604,7 +5621,7 @@
               order,
               limitWorks: sliceLimit
             });
-            state.lockedSubTags.clear();
+            resetDatasetView();
             state.rawDataset = {
               ...cachedRec,
               mode,
@@ -6032,6 +6049,7 @@
     };
 
     const flushDataset = (forceRender = false, stillHasMore = false) => {
+      if (abortCtrl.signal.aborted && !accumWorks.size) return;
       const now = Date.now();
       const count = accumWorks.size;
       const renderInterval = count < 1500 ? 450 : (count < 6000 ? 1200 : (count < 15000 ? 2400 : 4000));
@@ -6041,6 +6059,13 @@
       if (!needRender && !needCkpt) return;
       const rawArr = Array.from(accumWorks.values());
       const worksArr = isDateRangeDepth ? rawArr.filter(isWorkInDateRange) : rawArr;
+      // Reset once for a new result, not at every chunk boundary or same-query resume.
+      if (!lastSnapshotRenderAt) {
+        const previous = state.rawDataset;
+        const resuming = opts.resumeFromCache && previous?.source === source &&
+          previous.primaryTag === primaryResolvedTag && (!previous.mode || previous.mode === mode);
+        if (!resuming) resetDatasetView();
+      }
       state.rawDataset = {
         source,
         primaryTag: primaryResolvedTag,
@@ -6062,7 +6087,6 @@
       if (needRender) {
         lastSnapshotRenderAt = now;
         lastRenderedCount = count;
-        if (forceRender) state.tableDisplayLimit = 160;
         recomputeAndRender();
       }
     };
@@ -8008,7 +8032,7 @@
       }
     ];
 
-    const maxCount = (topTags[0] && topTags[0].count) || 1;
+    const maxCount = maxTagCount(topTags);
     const totalN = topTags.length;
     // Smart 1/2/3-ring radial layout so 5..40 nodes stay legible without crowding
     const rings = [];
@@ -8402,9 +8426,18 @@
   // 11. TAG BASKET & DANBOORU / NOVELAI PROMPT BUILDER
   // =========================================================================
   function saveBasket() {
-    const arr = Array.from(state.basket);
-    localStorage.setItem('pixez_basket', JSON.stringify(arr));
-    $('basketBadge').textContent = arr.length;
+    $('basketBadge').textContent = state.basket.size;
+    $('coTagTableBody').querySelectorAll('[data-basket]').forEach((btn) => {
+      const selected = state.basket.has(btn.dataset.basket);
+      if (btn.classList.contains('t-btn--primary') === selected) return;
+      btn.classList.toggle('t-btn--primary', selected);
+      btn.textContent = selected ? '✓已收' : '+收集';
+    });
+    try {
+      localStorage.setItem('pixez_basket', JSON.stringify(Array.from(state.basket)));
+    } catch (_) {
+      showToast('浏览器未能保存收集篮，本次更改仅在当前页面生效。', 4500);
+    }
   }
 
   function renderBasketModal() {
@@ -8433,7 +8466,6 @@
         state.basket.delete(chip.dataset.removeBasket);
         saveBasket();
         renderBasketModal();
-        renderTable(state.computedCoTags);
       });
     });
 
@@ -9081,7 +9113,6 @@
           applySourceUI();
         }
         $('tagSearchInput').value = item.tag;
-        state.lockedSubTags.clear();
         hideAutocomplete();
         showToast(`已填入历史标签 [${item.tag}]，请确认采集深度后点击「开始采样」`);
       });
@@ -9149,7 +9180,6 @@
     if (!tagName) return;
     $('tagSearchInput').value = tagName;
     hideAutocomplete();
-    state.lockedSubTags.clear();
   }
 
   function renderAutocomplete(candidates) {
@@ -9535,7 +9565,7 @@
       const missingAllow = Math.max(120, Math.round(totalP * 0.05));
       const isIncomplete = Boolean(totalP > 0 && loadedCount < totalP - missingAllow);
       const missingCnt = Math.max(0, totalP - loadedCount);
-      state.lockedSubTags.clear();
+      resetDatasetView();
       state.rawDataset = {
         ...rec,
         pixivTotal: totalP,
@@ -10487,7 +10517,6 @@
       state.basket.clear();
       saveBasket();
       renderBasketModal();
-      renderTable(state.computedCoTags);
     });
 
     $('clearAllCacheBtn')?.addEventListener('click', async () => {
@@ -10533,7 +10562,7 @@
   // Startup initialization
   applyVisualSettings();
   initOpticalScrollbar();
-  saveBasket();
+  $('basketBadge').textContent = state.basket.size;
   refreshCacheBadge();
   initCustomSelects();
   applySourceUI();

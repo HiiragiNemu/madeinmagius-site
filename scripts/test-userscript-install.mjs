@@ -5,14 +5,14 @@ import { renderContent } from '../assets/content.js';
 
 const PINNED_BLOB =
   'https://api.github.com/repos/HiiragiNemu/Bilibili-Follower-Snapshot/git/blobs/' +
-  'cce3b1f4893e91d0bd4252f8d03c753b9ad103e2';
-const PINNED_SIZE = 202703;
+  'd74a6aac12c3e2513ba715811ee9667398f498f3';
+const PINNED_SIZE = 209428;
 const PINNED_DIGEST =
-  'sha256:2e2f67ad21849c050f8637eaa10a2c02e0e36fd5067203fddb57213ab80793ed';
+  'sha256:f27e234e25b2563fe187f2fe900ecaf04c326421eb731553b5b0c09745091ad6';
 const header =
   '// ==UserScript==\n' +
   '// @name 测试脚本\n' +
-  '// @version 0.3.4\n' +
+  '// @version 0.3.5\n' +
   '// @match https://space.bilibili.com/*\n' +
   '// ==/UserScript==\n';
 const body = header + ' '.repeat(PINNED_SIZE - Buffer.byteLength(header));
@@ -67,7 +67,7 @@ try {
   assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
   assert.ok(!JSON.stringify([...response.headers]).includes('fixture-token'));
   assert.equal(await response.text(), body);
-  console.log('GET: pinned 0.3.4 source served directly with JavaScript MIME');
+  console.log('GET: pinned 0.3.5 source served directly with JavaScript MIME');
 
   calls.length = 0;
   const head = await installHead(context({ method: 'HEAD' }));
@@ -127,7 +127,7 @@ try {
           bilibili: {
             assets: {
               userscript: {
-                name: 'bilibili-follower-snapshot-v0.3.4.user.js',
+                name: 'bilibili-follower-snapshot-v0.3.5.user.js',
                 download: './downloads/bilibili/userscript',
                 size: PINNED_SIZE,
                 digest: PINNED_DIGEST,

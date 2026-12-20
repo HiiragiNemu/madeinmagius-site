@@ -16,14 +16,13 @@
 <div id="tube-shell"><div id="tube-ui">
 <header>
  <a href="./" id="wordmark"><img width="40" height="40" src="./app-icon.svg" alt=""><span>MAGIUS<small>NIGHTDESK</small></span></a>
- <nav><button id="play" data-t="play" aria-pressed="true"></button><button id="edit" data-t="edit"></button></nav>
+ <nav><button id="play" data-t="play" aria-pressed="true"></button><button id="edit" data-t="edit"></button></nav><div class="station"><span id="live"></span> <b id="name"></b> <span id="turn"></span></div>
  <div class="tools"><button id="crt" aria-haspopup="dialog" aria-controls="optics">CRT</button><button id="gear" data-t="gear"></button><button id="connect" data-t="connect"></button><select id="locale"></select></div>
 </header>
 <main id="viewer">
  <section id="stage">
-  <div id="room"></div>
-  <div class="station"><span id="live"></span> <b id="name"></b> <span id="turn"></span></div>
-  <div class="camera"><button id="zoom"></button><button id="transcript" data-t="excerpt"></button></div>
+  <div id="room"></div><div id="reading"></div>
+  <div class="camera"><button id="zoom"></button><button id="transcript" data-t="excerpt"></button><button id="immersion"></button><button id="fullscreen" data-t="full"></button></div>
   <article id="text" hidden></article>
   <div id="comms"><span id="seat" hidden></span><button id="page" hidden></button></div>
   <div id="matches" aria-live="polite" hidden></div>
@@ -42,9 +41,9 @@
  <strong data-t="optics" id="optics-title"></strong><button class="close" data-t="close"></button>
 </div><div class="stack" id="optics-controls"></div></dialog>
 <dialog id="settings"><div class="cap"><strong data-t="gear"></strong><button class="close" data-t="close"></button></div><div class="stack">
+ <fieldset id="rig"><legend data-t="equipment"></legend><p data-t="dialHelp"></p></fieldset>
+ <fieldset id="frames"><legend data-t="album"></legend><p data-t="photos"></p></fieldset>
  <fieldset id="look"><legend data-t="appearance"></legend></fieldset>
- <fieldset id="rig"><legend>MAGIUS &nbsp; / &nbsp; HARDWARE</legend></fieldset>
- <fieldset id="frames"><legend data-t="source"></legend><p data-t="photos"></p></fieldset>
 </div></dialog>
 <dialog id="session"><div class="cap"><strong data-t="connect"></strong><button class="close" data-t="close"></button></div><div class="stack" id="peers"></div></dialog>
 <output id="message" aria-live="polite" hidden></output>

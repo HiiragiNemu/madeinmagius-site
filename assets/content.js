@@ -400,7 +400,7 @@ export function nightdeskHtml(subId, t) {
   const links = [['nightdesk',t.deskPlay],['nightdesk-edit',t.deskEdit],['nightdesk-guide',t.deskGuide]]
     .filter(([id]) => id !== subId).map(([id,label]) => '<a href="#works/' + id + '">' + escapeHtml(label) + '</a>');
   const tips = guide ? [t.deskRoomTip, t.deskAuthorTip, t.deskShareTip] : [write ? t.deskAuthorTip : t.deskRoomTip];
-  return '<p class="content-kicker">MAGIUS NIGHTDESK / WEB · 0.2.0 PREVIEW</p><h2>' + escapeHtml(t.deskName) + '</h2>' +
+  return '<p class="content-kicker">MAGIUS NIGHTDESK / WEB · 0.3.0 PREVIEW</p><h2>' + escapeHtml(t.deskName) + '</h2>' +
     '<p>' + escapeHtml(t.deskSummary) + '</p><article class="download-card"><h3>' +
     escapeHtml(guide ? t.deskGuide : write ? t.deskEdit : t.deskPlay) + '</h3>' +
     tips.map(tip => '<p>' + escapeHtml(tip) + '</p>').join('') + button(write) + (guide ? button(true) : '') +

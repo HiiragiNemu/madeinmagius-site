@@ -78,10 +78,10 @@
     return { tubeKey, flatKey };
   }
 
-  // Reader 85500b787: reuse the finished viewport for all three glow radii.
-  // Only split known frost graphs, before insertion. PixEz keeps every lens
-  // (including its neutral floor) mounted across switches, just as before.
-  function splitFrostSignal(node, id) {
+  // Reader 838651400: reuse the finished viewport for all three glow radii.
+  // Also apply the Reader desktop day chain to known graphs before insertion.
+  // Each lens and its neutral floor stay mounted across switches.
+  function splitTubeSignal(node, id) {
     const chain = 'url("#' + id + '-signal") url("#' + id + '-light")';
     if (!window.CSS?.supports?.('filter', chain) ||
         document.getElementById(id + '-signal') || document.getElementById(id + '-light')) return;
@@ -101,6 +101,7 @@
         }
       }
       const result = step.getAttribute('result');
+      if (result && available.has(result)) return;
       if (result) available.add(result);
     }
 
@@ -141,7 +142,7 @@
       const node = document.importNode(parse(markup), true);
       const safeId = 'call-opt-' + instanceId + '-' + key.replace(/[^a-z0-9]+/gi, '-');
       node.setAttribute('id', safeId);
-      const passes = separateBloom && /^frost:(true|false)$/.test(key) && splitFrostSignal(node, safeId);
+      const passes = separateBloom && /^(?:frost|day):(true|false)$/.test(key) && splitTubeSignal(node, safeId);
       const filters = passes ? [node, passes.light] : [node];
       defs.append(...filters);
       filterNodes.push(...filters);
@@ -161,7 +162,7 @@
     });
 
     const materials = mountMaterials(scene);
-    let sizeKey = '';
+    let lastWidth = 0, lastHeight = 0;
     let activeTubeFilter = '';
     let activeFlatFilter = '';
 
@@ -169,24 +170,30 @@
       const width = scene.clientWidth;
       const height = scene.clientHeight;
       if (!(width > 0 && height > 0)) return;
-      const nextSize = width + 'x' + height;
-      if (nextSize === sizeKey) return;
+      if (width === lastWidth && height === lastHeight) return;
+      // Static graphs: resize only the changed axis; never rebuild the lens.
+      const first = !lastWidth;
       for (const filter of filterNodes) {
-        filter.setAttribute('filterUnits', 'userSpaceOnUse');
-        filter.setAttribute('primitiveUnits', 'userSpaceOnUse');
+        if (first) {
+          filter.setAttribute('filterUnits', 'userSpaceOnUse');
+          filter.setAttribute('primitiveUnits', 'userSpaceOnUse');
+        }
         for (const primitive of [filter, ...filter.children]) {
-          primitive.setAttribute('x', '0');
-          primitive.setAttribute('y', '0');
-          primitive.setAttribute('width', String(width));
-          primitive.setAttribute('height', String(height));
+          if (first) {
+            primitive.setAttribute('x', '0');
+            primitive.setAttribute('y', '0');
+          }
+          if (width !== lastWidth) primitive.setAttribute('width', String(width));
+          if (height !== lastHeight) primitive.setAttribute('height', String(height));
         }
       }
-      const scale = width <= 767 ? '38' : '50';
-      for (const disp of dispMaps) {
-        disp.setAttribute('scale', scale);
+      if (first || (width <= 767) !== (lastWidth <= 767)) {
+        const scale = width <= 767 ? '38' : '50';
+        for (const disp of dispMaps) disp.setAttribute('scale', scale);
       }
-      sizeKey = nextSize;
-      scene.dataset.opticalViewport = nextSize;
+      lastWidth = width;
+      lastHeight = height;
+      scene.dataset.opticalViewport = width + 'x' + height;
     }
 
     function sync() {

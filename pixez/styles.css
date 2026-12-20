@@ -543,7 +543,9 @@ a, a:hover, a:focus-visible {
 /* Right-Side Floating Quick Action Rail (Floats cleanly over right edge — ZERO reserved page column!) */
 .call-jump-widget-v7 {
   position: absolute;
+  /* Keep the grip and actions outside the optical scrollbar's hit area. */
   right: 14px;
+  max-height: calc(100% - 12px);
   top: 50%;
   transform: translateY(-50%);
   z-index: 2380;
@@ -565,6 +567,7 @@ a, a:hover, a:focus-visible {
 }
 
 .call-jump-head-v7 {
+  flex: none;
   display: grid;
   grid-template-columns: 1fr 1fr;
   height: 18px;
@@ -598,12 +601,20 @@ a, a:hover, a:focus-visible {
 }
 
 .call-jump-actions-v7 {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
 }
 
+.call-jump-actions-v7::-webkit-scrollbar { display: none; }
+
 .call-jump-actions-v7 button {
-  width: 24px;
+  flex: none;
+  width: 100%;
   height: 24px;
   display: flex;
   align-items: center;
@@ -3207,12 +3218,16 @@ a, a:hover, a:focus-visible {
   }
   .call-jump-widget-v7 {
     width: 24px;
-    right: 2px;
   }
   .call-jump-actions-v7 button {
-    width: 20px;
     height: 21px;
   }
+  /* Let the ranking tools wrap before the default quick rail rather than
+     hiding the JSON action under it. Keep the table itself full width. */
+  .table-panel .panel-title-bar { padding-right: 34px; }
+  .table-controls { min-width: 0; max-width: 100%; }
+  .table-controls .t-input-sm { width: clamp(94px, 30vw, 145px); max-width: 100%; }
+
   .telemetry-item {
     white-space: normal;
     max-width: 100%;

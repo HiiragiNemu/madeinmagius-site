@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  const WEB_APP_VERSION = '4.44';
+  const WEB_APP_VERSION = '4.45';
 
   const CATEGORY_META = {
     all: { label: '全部有效标签', short: '全部', colorVar: '--t-accent', badgeClass: 'cat-meta_general' },
@@ -3883,6 +3883,19 @@
     }
   }
 
+  // The animation canvas is not a page of the previous image.
+  function setViewerControls(pages, frames = 0) {
+    $('viewerPageIndicator').textContent = pages ? (state.viewer.pageIndex + 1) + ' / ' + pages
+      : (frames ? frames + ' 帧' : '… / …');
+    $('viewerPrevPageBtn').disabled = pages <= 1;
+    $('viewerNextPageBtn').disabled = pages <= 1;
+    const quality = $('viewerQualityToggleBtn');
+    quality.disabled = !pages;
+    quality.textContent = pages ? (state.viewer.useOriginal ? '当前: 原图' : '切换原图')
+      : (frames ? '动图' : '加载中');
+    $('viewerThumbStrip').classList.toggle('hidden', pages <= 1);
+  }
+
   async function openIllustViewer(illustId) {
     if (!illustId) return;
     endViewerSession();
@@ -3909,7 +3922,7 @@
       $('viewerThumbStrip').innerHTML = '';
       $('viewerThumbStrip').classList.add('hidden');
     }
-    if ($('viewerPageIndicator')) $('viewerPageIndicator').textContent = '… / …';
+    setViewerControls(0);
     clearViewerDownloadButton($('viewerDownloadCurrentBtn'), '正在解析原图...');
     clearViewerDownloadButton($('viewerDownloadUgoiraZipBtn'), '下载 Ugoira 动图帧 ZIP');
     $('viewerDownloadUgoiraZipBtn')?.classList.add('hidden');
@@ -4113,7 +4126,6 @@
       const thumbStrip = $('viewerThumbStrip');
       const pages = json.pages || [];
       if (pages.length > 1) {
-        thumbStrip.classList.remove('hidden');
         thumbStrip.innerHTML = pages
           .map(
             (p, idx) => `
@@ -4151,6 +4163,9 @@
       }
     } catch (err) {
       if (signal.aborted) return;
+      $('viewerTitle').textContent = '作品加载失败';
+      $('viewerPageIndicator').textContent = '—';
+      $('viewerQualityToggleBtn').textContent = '画质不可用';
       loading.classList.add('hidden');
       clearViewerDownloadButton($('viewerDownloadCurrentBtn'), '原图解析失败');
       showToast(`看图加载失败: ${err.message}`);
@@ -4167,10 +4182,7 @@
     };
 
     const total = pages.length || 1;
-    $('viewerPageIndicator').textContent = `${state.viewer.pageIndex + 1} / ${total}`;
-    if ($('viewerPrevPageBtn')) $('viewerPrevPageBtn').disabled = total <= 1;
-    if ($('viewerNextPageBtn')) $('viewerNextPageBtn').disabled = total <= 1;
-    $('viewerQualityToggleBtn').textContent = state.viewer.useOriginal ? '当前: 原图' : '切换原图';
+    setViewerControls(total);
 
     let activeThumbEl = null;
     document.querySelectorAll('#viewerThumbStrip .viewer-thumb-item').forEach((el, idx) => {
@@ -4325,6 +4337,8 @@
       canvas.width = validFrames[0].img.naturalWidth || 800;
       canvas.height = validFrames[0].img.naturalHeight || 800;
       const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('动画画布不可用');
+      setViewerControls(0, validFrames.length);
 
       mainImg.classList.add('hidden');
       canvas.classList.remove('hidden');
@@ -4336,6 +4350,12 @@
         const frame = validFrames[fIdx];
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.drawImage(frame.img, 0, 0);
+        // A single decodable frame is complete. If decoding ended in a
+        // hidden tab we still draw exactly once on the first resume.
+        if (validFrames.length === 1) {
+          session.renderFrame = null;
+          return;
+        }
         fIdx = (fIdx + 1) % validFrames.length;
         state.viewer.ugoiraTimer = setTimeout(renderFrame, frame.delay);
       }
@@ -4343,6 +4363,7 @@
       renderFrame();
     } catch (_) {
       if (signal.aborted) return;
+      session.renderFrame = null;
       stopUgoiraTimer();
       canvas.classList.add('hidden');
       mainImg.classList.remove('hidden');
@@ -8997,7 +9018,8 @@
 
     // Keep the user's last drag separate from transient bounds (zoom/rotation).
     let preferred = null;
-    let dragging = false;
+    let dragPointer = null;
+    const reserve = widgetEl.id === 'quickJumpRail' ? 8 : 0; // 6px inset + 8px clears the 13px track.
     try {
       const saved = storageKey && JSON.parse(localStorage.getItem(storageKey) || 'null');
       if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) preferred = saved;
@@ -9010,16 +9032,17 @@
       const w = widgetEl.offsetWidth, h = widgetEl.offsetHeight;
       if (!w || !h) return null; // Hidden settings must be measured only after opening.
       const pos = {
-        x: clampAxis(x, (displayRoot ? displayRoot.clientWidth : innerWidth) - w),
+        x: clampAxis(x, (displayRoot ? displayRoot.clientWidth : innerWidth) - w - reserve),
         y: clampAxis(y, (displayRoot ? displayRoot.clientHeight : innerHeight) - h)
       };
-      widgetEl.classList.add('is-positioned');
-      widgetEl.style.left = `${pos.x}px`;
-      widgetEl.style.top = `${pos.y}px`;
+      if (!widgetEl.classList.contains('is-positioned')) widgetEl.classList.add('is-positioned');
+      const left = pos.x + 'px', top = pos.y + 'px';
+      if (widgetEl.style.left !== left) widgetEl.style.left = left;
+      if (widgetEl.style.top !== top) widgetEl.style.top = top;
       return pos;
     };
     const restoreSavedPos = () => {
-      if (!dragging && preferred && (!canDragFn || canDragFn())) positionAt(preferred.x, preferred.y);
+      if (dragPointer === null && preferred && (!canDragFn || canDragFn())) positionAt(preferred.x, preferred.y);
     };
     restoreFloatingPosition.set(widgetEl, restoreSavedPos);
     restoreSavedPos();
@@ -9038,12 +9061,12 @@
     let lastPos = null;
 
     gripEl.addEventListener('pointerdown', (e) => {
-      if (canDragFn && !canDragFn()) return;
+      if (dragPointer !== null || e.button !== 0 || (canDragFn && !canDragFn())) return;
       if (e.target && e.target.closest('button') && e.target.closest('button') !== gripEl) return;
       e.preventDefault();
       const hostRect = (displayRoot || document.body).getBoundingClientRect();
       const rect = widgetEl.getBoundingClientRect();
-      dragging = true;
+      dragPointer = e.pointerId;
       startX = e.clientX;
       startY = e.clientY;
       origLeft = rect.left - hostRect.left;
@@ -9053,13 +9076,13 @@
     });
 
     gripEl.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
+      if (dragPointer !== e.pointerId) return;
       lastPos = positionAt(origLeft + e.clientX - startX, origTop + e.clientY - startY);
     });
 
-    const finishDrag = () => {
-      if (!dragging) return;
-      dragging = false;
+    const finishDrag = (e) => {
+      if (dragPointer === null || (e.type !== 'blur' && dragPointer !== e.pointerId)) return;
+      dragPointer = null;
       if (lastPos) {
         preferred = lastPos;
         if (storageKey) {
@@ -9071,6 +9094,7 @@
     gripEl.addEventListener('pointerup', finishDrag);
     gripEl.addEventListener('pointercancel', finishDrag);
     gripEl.addEventListener('lostpointercapture', finishDrag);
+    window.addEventListener('blur', finishDrag);
 
     gripEl.addEventListener('dblclick', () => {
       preferred = null;
@@ -9959,7 +9983,7 @@
       const m = $('illustViewerModal');
       if (!m || m.classList.contains('hidden')) return;
       if (e.key === 'Escape') return endViewerSession();
-      if (!state.viewer.illust) return;
+      if (!state.viewer.illust || $('viewerPrevPageBtn').disabled) return;
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       const total = (state.viewer.illust.pages || []).length || 1;

@@ -555,6 +555,7 @@ export function renderContent(programId, subId, data) {
         '</div>' +
         (hasReadingList ? '<p>已有导出文件？无需重新登录，点“导入旧清单”打开找回清单。逐首点“网易云搜同名”，核对歌手和版本后手动加回歌单。下次点“继续找回”接着处理。</p>' : '') +
         (releaseAtLeast(releaseTag, 2, 6, 3) ? '<p>长清单可点页码直接跳页，不会改动标记。若上次清单暂时读不到，点“重新读取”；若提示来源读取失败，请重新导入原 HTML。</p>' : '') +
+        (releaseAtLeast(releaseTag, 2, 6, 4) ? '<p>同一首歌要加回多张歌单？切到「按歌单」，选好来源再逐首标记。「按歌曲」保留原来的进度，两种模式独立保存。旧清单缺少歌单 ID 时请核对同名来源。</p>' : '') +
         androidUpdateGuide(releaseTag, 'netease') +
         '<p>Android 11+ 可手动开启所有文件访问，也可继续用系统选择位置保存文件。</p>' +
         '<p>完整版可由用户主动启用刷新助手处理长久未打开的歌单。</p>';

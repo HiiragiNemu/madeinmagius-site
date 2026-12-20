@@ -467,6 +467,7 @@ export function renderContent(programId, subId, data) {
     const returnCopy = '<p>点黑名单里的昵称打开个人空间。切回来时，核对为同一账号后，列表会回到刚才的昵称，方便继续查看下一位。</p>';
     const accountCopy = '<p>切换账号后，旧粉丝名单和比较明细会隐藏。重新读取即可查看当前账号。扫描中途换号或核对失败时保留原来的快照。</p>';
     const pageCopy = '<p>大名单每组每页 50 条，可按昵称或 UID 跨页搜索、直接跳页。筛选不影响完整导出。</p>';
+    const loginWaitCopy = '<p>从本机 B站打开的确认页即使写着「扫码登录」，也无需另扫。核对并确认后如未自动返回，请切回伴侣。要换登录方式，可点左上角「登录」→「停止并选择登录方式」。</p>';
     const offlineCopy = '<p>点 Android 伴侣顶部的“离线名单”，选取已保存的粉丝快照、比较结果或黑名单历史 JSON（最多 16 MiB）。按昵称或 UID 筛选，点一行打开主页。查看文件不会替换比较基准。</p>';
     if (subId === 'android') {
       const releaseTag = project?.tag || 'LATEST';
@@ -490,6 +491,7 @@ export function renderContent(programId, subId, data) {
         (releaseAtLeast(releaseTag, 0, 2, 4) ? returnCopy : '') +
         (releaseAtLeast(releaseTag, 0, 2, 5) ? accountCopy : '') +
         (releaseAtLeast(releaseTag, 0, 2, 6) ? pageCopy : '') +
+        (releaseAtLeast(releaseTag, 0, 2, 7) ? loginWaitCopy : '') +
         androidBehavior + androidUpdateGuide(releaseTag, 'bilibili');
     }
     if (subId === 'userscript') {

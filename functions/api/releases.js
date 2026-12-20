@@ -6,7 +6,7 @@ const BILIBILI_PINNED_USERSCRIPT = {
   digest: 'sha256:f27e234e25b2563fe187f2fe900ecaf04c326421eb731553b5b0c09745091ad6',
   content_type: 'application/javascript; charset=utf-8',
   download: './downloads/bilibili/userscript',
-  source_commit: '5857840cdd106044cee244d63536ced0121daf90',
+  source_commit: 'd63437e8875a794c0d7b1cc95d7865aaad20e28f',
 };
 
 const NETEASE_LEGACY_251 = {

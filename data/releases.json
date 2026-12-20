@@ -1,19 +1,19 @@
 {
   "schema": "madeinmagius-release-snapshot/v1",
-  "generated_at": "2026-12-20T05:23:10.501Z",
+  "generated_at": "2026-12-20T05:40:38.316Z",
   "source": "verified-cloudflare-built-release-snapshot",
   "projects": {
     "bilibili": {
-      "tag": "v0.2.6",
-      "name": "Android 0.2.6 · Cloudflare cloud build",
-      "published_at": "2026-12-20T05:22:34Z",
-      "release_url": "https://github.com/HiiragiNemu/Bilibili-Follower-Snapshot/releases/tag/v0.2.6",
+      "tag": "v0.2.7",
+      "name": "Android 0.2.7 · Cloudflare cloud build",
+      "published_at": "2026-12-20T05:39:49Z",
+      "release_url": "https://github.com/HiiragiNemu/Bilibili-Follower-Snapshot/releases/tag/v0.2.7",
       "assets": {
         "android": {
-          "id": 909183349,
-          "name": "Bilibili-Follower-Snapshot-Companion-v0.2.6.apk",
-          "size": 2598762,
-          "digest": "sha256:adc8315741a32009db3e07b7def8992dc37029ce85e398019fe6ed7c5824fb81",
+          "id": 909230298,
+          "name": "Bilibili-Follower-Snapshot-Companion-v0.2.7.apk",
+          "size": 2602086,
+          "digest": "sha256:2e1604cc889c343b5085995d4ad781071f05159d8b4600729e63465ec8e65942",
           "content_type": "application/vnd.android.package-archive",
           "download": "./downloads/bilibili/android"
         },
@@ -23,7 +23,7 @@
           "digest": "sha256:f27e234e25b2563fe187f2fe900ecaf04c326421eb731553b5b0c09745091ad6",
           "content_type": "application/javascript; charset=utf-8",
           "download": "./downloads/bilibili/userscript",
-          "source_commit": "5857840cdd106044cee244d63536ced0121daf90"
+          "source_commit": "d63437e8875a794c0d7b1cc95d7865aaad20e28f"
         },
         "consoleScript": {
           "name": "bilibili-follower-snapshot-console.js",

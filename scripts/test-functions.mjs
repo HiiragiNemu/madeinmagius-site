@@ -162,7 +162,7 @@ try {
   assert.equal(data.projects.bilibili.assets.userscript.name,'bilibili-follower-snapshot-v0.3.2.user.js');
   assert.equal(data.projects.bilibili.assets.userscript.size,196714);
   assert.equal(data.projects.bilibili.assets.userscript.digest,'sha256:5c0632fd0dfe4c49a04d6ea0e1c72ed1a40bafd0c3ff54d1e60f46b9d61d707a');
-  assert.equal(data.projects.bilibili.assets.userscript.source_commit,'75141b55606dfa2d20cff63dc119482ed378fca3');
+  assert.equal(data.projects.bilibili.assets.userscript.source_commit,'092040f380af794ed481280449d5549cdd178cf1');
   assert.equal(data.projects.bilibili.assets.userscript.download,'./downloads/bilibili/userscript');
   assert.deepEqual(data.projects.bilibili.assets.userscript, staticProjects.bilibili.assets.userscript,
     'API and static mirror must expose the same script, version, bytes and source commit');

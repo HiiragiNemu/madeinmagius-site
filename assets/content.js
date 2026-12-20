@@ -479,6 +479,10 @@ export function renderContent(programId, subId, data) {
         '<div class="download-stack">' +
         downloadCard(data, 'bilibili', 'android', 'ANDROID APK', '签名 Android 伴侣', './downloads/bilibili/android') +
         '</div>' +
+        (releaseAtLeast(releaseTag, 0, 2, 3)
+          ? '<p><strong>在这台手机上登录：</strong>点「打开 B站 APP 登录」，在客户端确认后返回伴侣。已登录会直接进入粉丝页。</p>' +
+            '<p>用另一台手机扫码？点左上角「登录」→「扫码 / 网页登录」。按 B站页面提示完成确认；如未自动返回，点「检查登录」，无需刷新二维码。</p>'
+          : '') +
         (quickApp ? quickCopy + offlineCopy : '') +
         androidBehavior + androidUpdateGuide(releaseTag, 'bilibili');
     }

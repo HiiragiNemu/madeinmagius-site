@@ -9,14 +9,16 @@ export const STORIES_UNTOLD_RELEASE = {
 export const FEARS_RELEASE = {
   repositoryUrl: 'https://github.com/HiiragiNemu/fears-to-fathom-zh',
   preview: true,
-  version: '', downloadUrl: '', sha256: '',
+  version: '0.1.0-preview.1',
+  downloadUrl: 'https://github.com/HiiragiNemu/fears-to-fathom-zh/releases/download/v0.1.0-preview.1/Fears-to-Fathom-zh-CN-0.1.0-preview.1.zip',
+  sha256: '068fc74d38d6b4cf28cfb87c205219f95a26c6fb5d522e919da93f5d902c9f29',
 };
 
 // These are display languages for WORKS, not additional game translations.
 export const WORKS_TEXT = {
   'zh-Hans': {
     language: '中文', languageLabel: '开发作品显示语言', title: '开发作品',
-    fears: '溯源之惧 · 简中补丁', fearsSummary: '《溯源之惧》第一、二集通用简中补丁，需自备相应 Steam 游戏。', fearsPlay: '第二集请在游戏中选择 English（英语）以显示简体中文。',
+    fears: '溯源之惧 · 简中补丁', fearsSummary: '《溯源之惧》第一、二集通用简中补丁，需自备相应 Steam 游戏。', fearsPlay: '简体中文使用原 English 语言槽，第二集菜单中显示为「简体中文」。',
     fearsPlatform: '仅支持以上 Windows Steam 版本。请核对集数和版本号，版本不符时请勿安装。',
     preview: '预览版，尚未完成全流程测试。',
     expand: '展开', collapse: '收起', menu: '子菜单',
@@ -34,7 +36,7 @@ export const WORKS_TEXT = {
   },
   ja: {
     language: '日本語', languageLabel: '開発作品の表示言語', title: '開発作品',
-    fears: '簡体字中国語パッチ', fearsSummary: '第1・2話共通の簡体字中国語パッチです。対応する Steam 版が必要です。', fearsPlay: '第2話では言語を English（英語）に設定すると、簡体字中国語で表示されます。',
+    fears: '簡体字中国語パッチ', fearsSummary: '第1・2話共通の簡体字中国語パッチです。対応する Steam 版が必要です。', fearsPlay: 'English 枠を利用します。第2話の言語メニューでは「简体中文」と表示されます。',
     fearsPlatform: '上記の Windows 向け Steam 版専用です。対象のエピソードとビルド番号を確認し、異なる場合は適用しないでください。',
     preview: 'プレビュー版です。全編の動作確認は完了していません。',
     expand: '開く', collapse: '閉じる', menu: 'サブメニュー',
@@ -52,7 +54,7 @@ export const WORKS_TEXT = {
   },
   en: {
     language: 'English', languageLabel: 'Works display language', title: 'Development projects',
-    fears: 'Simplified Chinese patch', fearsSummary: 'One Simplified Chinese patch for Episodes 1 and 2. Requires the matching Steam game.', fearsPlay: 'In Episode 2, select English in the game to display Simplified Chinese.',
+    fears: 'Simplified Chinese patch', fearsSummary: 'One Simplified Chinese patch for Episodes 1 and 2. Requires the matching Steam game.', fearsPlay: 'The patch uses the English slot. In Episode 2 the menu calls it “简体中文” (Simplified Chinese).',
     fearsPlatform: 'Only these Windows Steam builds are supported. Check the episode and build number before installing.',
     preview: 'Preview release. A full playthrough has not yet been verified.',
     expand: 'Expand', collapse: 'Collapse', menu: 'submenu',

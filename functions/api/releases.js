@@ -1,12 +1,12 @@
 import { resolveExedra } from '../../lib/exedra-releases.js';
 
 const BILIBILI_PINNED_USERSCRIPT = {
-  name: 'bilibili-follower-snapshot-v0.3.2.user.js',
-  size: 196714,
-  digest: 'sha256:5c0632fd0dfe4c49a04d6ea0e1c72ed1a40bafd0c3ff54d1e60f46b9d61d707a',
+  name: 'bilibili-follower-snapshot-v0.3.3.user.js',
+  size: 198341,
+  digest: 'sha256:f3fa1d88b893639ba8d05e03f8fbb87e1c54dc7ec98f503bed7231d522e16277',
   content_type: 'application/javascript; charset=utf-8',
   download: './downloads/bilibili/userscript',
-  source_commit: '092040f380af794ed481280449d5549cdd178cf1',
+  source_commit: '561b40f4d7dd154a5930839949e3a28d9b48678c',
 };
 
 const NETEASE_LEGACY_251 = {

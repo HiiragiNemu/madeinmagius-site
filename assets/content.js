@@ -464,6 +464,7 @@ export function renderContent(programId, subId, data) {
     const quickApp = releaseAtLeast(project?.tag, 0, 2, 0);
     const quickScript = releaseAtLeast(scriptTag, 0, 3, 0);
     const quickCopy = '<p>首次读取就能查看“近 7 天关注”，再次读取后可查看“本轮新增”和“取关候选”。还可一键导出黑名单，查看新增拉黑和移出记录。</p>';
+    const returnCopy = '<p>点黑名单里的昵称打开个人空间。切回来时，核对为同一账号后，列表会回到刚才的昵称，方便继续查看下一位。</p>';
     const offlineCopy = '<p>点 Android 伴侣顶部的“离线名单”，选取已保存的粉丝快照、比较结果或黑名单历史 JSON（最多 16 MiB）。按昵称或 UID 筛选，点一行打开主页。查看文件不会替换比较基准。</p>';
     if (subId === 'android') {
       const releaseTag = project?.tag || 'LATEST';
@@ -484,6 +485,7 @@ export function renderContent(programId, subId, data) {
             '<p>用另一台手机扫码？点左上角「登录」→「扫码 / 网页登录」。按 B站页面提示完成确认；如未自动返回，点「检查登录」，无需刷新二维码。</p>'
           : '') +
         (quickApp ? quickCopy + offlineCopy : '') +
+        (releaseAtLeast(releaseTag, 0, 2, 4) ? returnCopy : '') +
         androidBehavior + androidUpdateGuide(releaseTag, 'bilibili');
     }
     if (subId === 'userscript') {
@@ -493,6 +495,7 @@ export function renderContent(programId, subId, data) {
         '</div>' +
         '<p>已安装并启用 Tampermonkey？点击“安装到油猴”，在插件打开的确认页点击“安装”。安装完成后打开自己的 B站空间，进入“粉丝快照”，读取并保存 JSON / CSV；以后可以导入旧快照比较。</p>' +
         (quickScript ? quickCopy : '') +
+        (releaseAtLeast(scriptTag, 0, 3, 3) ? returnCopy : '') +
         '<p>若只显示代码或下载文件，请检查油猴已启用并获准访问本站；Chrome / Edge 用户还需在扩展设置中允许用户脚本运行。也可用“下载脚本文件”，在油猴管理面板中导入。</p>';
     }
     if (subId === 'console') {

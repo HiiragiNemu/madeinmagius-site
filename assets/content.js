@@ -1,4 +1,4 @@
-import magirecoRelease from './magireco-release185.js';
+import magirecoRelease from './magireco-release186.js';
 import { makeWorksProgram, FEARS_RELEASE, STORIES_UNTOLD_RELEASE, WORKS_TEXT } from './works.js';
 export { makeWorksProgram, WORKS_TEXT };
 
@@ -293,9 +293,9 @@ function magirecoClientHtml() {
   return '<p class="content-kicker">MAGIRECO / ANDROID</p><h2>魔法纪录中文化私服</h2>' +
     '<article class="download-card"><h3>正式客户端 '+release.version+'</h3>' +
     '<p>覆盖安装保留现有存档与资源；无需卸载。本版配套累计脚本 JS101、最终补丁 Pack68。</p>' +
-    '<p>1.8.5 修复「幸福的魔女」等心魔战因残留助战信息而无法开战的问题，并修复安装补字字体等自定义素材后更新反复暂停的问题。改进剧情编辑器的暴雨试播、分支图片、配音和部分转场，补充部分历史卡池和商店。请保留存档并覆盖安装，已装好的 JS101 和 Pack68 无需重下。</p>' +
+    '<p>1.8.6 修复第 6 项基础包下载后反复安装失败的问题，并更正下载页的版本显示。资源下载可选 Cloudflare 或 GitHub，均提供相同的 18 项资源，重开后保留所选线路。已装好的资源无需重下。剧情图鉴现可进入剧情编辑器，另修复部分关卡和首页轮播图显示。</p>' +
     '<p class="meta-line">版本代码：'+release.version_code+' · APK：'+release.size+' 字节</p>' +
-    '<a class="download-button" href="'+release.download+'" target="_blank" rel="noopener noreferrer">下载正式 APK ↗</a><p><a class="download-button" href="https://github.com/HiiragiNemu/ProgettoMagius-1/releases/tag/v1.8.5" target="_blank" rel="noopener noreferrer">手动下载全部资源（第 1–18 项）与导入说明 ↗</a></p>' +
+    '<a class="download-button" href="'+release.download+'" target="_blank" rel="noopener noreferrer">下载正式 APK ↗</a><p><a class="download-button" href="https://github.com/HiiragiNemu/ProgettoMagius-1/releases/tag/v1.8.6" target="_blank" rel="noopener noreferrer">手动下载全部资源（第 1–18 项）与导入说明 ↗</a></p>' +
     '<p>APK SHA-256：<code>'+release.sha256+'</code></p>' +
     '<p>对应源码 ZIP 精确绑定此正式 APK，包含 '+release.version+' 的对应源码、构建材料和许可证。</p>' +
     '<a class="download-button" href="'+source.url+'" target="_blank" rel="noopener noreferrer">下载对应源码 ZIP ↗</a>' +

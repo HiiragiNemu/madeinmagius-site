@@ -8,7 +8,7 @@ import * as android from '../functions/downloads/magireco/android.js';
 import * as pinned from '../functions/downloads/pinned/[project]/[version].js';
 import * as legacy from '../functions/downloads/legacy/[[path]].js';
 import pinnedAssets from '../data/pinned-assets.js';
-import release185 from '../assets/magireco-release185.js';
+import release186 from '../assets/magireco-release186.js';
 import {createMagirecoSnapshot} from './update-magireco-snapshot.mjs';
 import {readPublishedBundle,prepareSnapshotUpdate} from './sync-magireco-release.mjs';
 let checks=0,networkRequests=0;
@@ -36,9 +36,9 @@ for(const [key,asset] of Object.entries(pinnedAssets)){
  eq(r.status,200,key);eq(r.headers.get('content-length'),String(asset.size));eq(r.headers.get('x-release-digest'),asset.digest);
 }
 for(const value of [null,{state:'loading'},{state:'error'},{state:'ready',version:'1.4.4',download:'https://old.invalid/current.apk'}]){
- const html=renderContent('home','magireco-private-server',{magireco:value});ok(html.includes('正式客户端 1.8.5'));ok(!html.includes('本项目停止公开分发'));ok(!html.includes('old.invalid'));ok(html.includes(release185.download));ok(html.includes(release185.corresponding_source.url));eq((html.match(/<a\b/g)||[]).length,3);assert.deepEqual([...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(m=>m[1]),[release185.download,'https://github.com/HiiragiNemu/ProgettoMagius-1/releases/tag/v1.8.5',release185.corresponding_source.url]);ok(!html.includes('magireco-direct-downloads-20261029.html'));
+ const html=renderContent('home','magireco-private-server',{magireco:value});ok(html.includes('正式客户端 1.8.6'));ok(!html.includes('本项目停止公开分发'));ok(!html.includes('old.invalid'));ok(html.includes(release186.download));ok(html.includes(release186.corresponding_source.url));eq((html.match(/<a\b/g)||[]).length,3);assert.deepEqual([...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(m=>m[1]),[release186.download,'https://github.com/HiiragiNemu/ProgettoMagius-1/releases/tag/v1.8.6',release186.corresponding_source.url]);ok(!html.includes('magireco-direct-downloads-20261029.html'));
 }
-let offers=[];eq(await loadMagirecoReleaseData({fetcher:globalThis.fetch,onUpdate:v=>offers.push(v)}),{...release185,state:'ready'});eq(offers,[{...release185,state:'ready'}]);
+let offers=[];eq(await loadMagirecoReleaseData({fetcher:globalThis.fetch,onUpdate:v=>offers.push(v)}),{...release186,state:'ready'});eq(offers,[{...release186,state:'ready'}]);
 for(const name of ['magireco-release.json','magireco-release.signed.json']){await access(new URL('../data/'+name,import.meta.url));checks++;}
 eq((await readdir(new URL('../assets/',import.meta.url))).filter(x=>x.startsWith('magireco-source')&&x.endsWith('.html')),[]);
 const direct=await readFile(new URL('../assets/magireco-direct-downloads-20261029.html',import.meta.url),'utf8');

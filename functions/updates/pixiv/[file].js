@@ -8,13 +8,13 @@ const PUBLIC_APK_URL = 'https://madeinmagius-site.pages.dev/downloads/pixiv/andr
 const FALLBACK = Object.freeze({
   "schema": "madeinmagius-android-update/v1",
   "packageName": "com.hiiraginemu.pixezpulse",
-  "version": "2.2.9",
-  "versionCode": 10010318,
+  "version": "2.2.10",
+  "versionCode": 10010319,
   "minSdk": 24,
   "apk_url": "https://madeinmagius-site.pages.dev/downloads/pixiv/android",
-  "size": 55723148,
-  "sha256": "2bcb07f1bb67c15d0362ab5c61d817082e2c4435e42a2731a09a9c1b70840b49",
-  "releaseNotes": "PixEz Pulse v2.2.9 更新说明：\n- 修复语言切换后仍显示旧语言的问题。选择中文后，引导、网络设置和登录页立即切换，不需要重启应用。\n- 引导按钮跟随当前语言，窄屏和横屏可滚动查看完整语言列表。防止连续点击重复推进，修复旧设备语言序号异常时的启动问题。\n- 保留 2.2.8 的按需存储授权、保存结果和更新包校验改进。"
+  "size": 55776132,
+  "sha256": "d4a0fcb4a0746f379b8b1a0daadd6597d5b2125493cd99efe4ca4e904897e3de",
+  "releaseNotes": "PixEz Pulse v2.2.10 更新说明：\n- 根治后台 Mali GL / GPU 显存堆积：新增全局 PixEzMemoryGuard 生命周期守卫，收紧 Flutter ImageCache 上限（60 张 / 64 MiB），切后台在系统冻结前同步卸载常驻图片与动图帧并触发原生 GPU / Coil 缓存清理，同时恢复 Flutter 3.47.9 原生 Impeller Vulkan 渲染后端。\n- 全链路按需降采样与泄漏修复：为首页瀑布流、画廊网格、详情页、缩放页、头像与个人主页启用像素级 memCacheWidth / ResizeImage 降采样；修复拓扑图导出 ui.Image、缩放页 PageController 与横屏详情 ScrollController 泄漏，加固 MainActivity 通道解绑与低内存 GIF 编码。\n- 高刷流畅度优化：移除底栏全宽 BackdropFilter 实时模糊，增加卡片 RepaintBoundary 并消除相关作品网格逐格全表分配与重复系统栏 IPC。\n- 保留 2.2.8 / 2.2.9 语言即时切换、按需存储授权与更新包安全校验。"
 });
 
 function githubHeaders(token, accept = 'application/vnd.github+json') {

@@ -8,13 +8,13 @@ const PUBLIC_APK_URL = 'https://madeinmagius-site.pages.dev/downloads/pixiv/andr
 const FALLBACK = Object.freeze({
   "schema": "madeinmagius-android-update/v1",
   "packageName": "com.hiiraginemu.pixezpulse",
-  "version": "2.2.10",
-  "versionCode": 10010319,
+  "version": "2.2.11",
+  "versionCode": 10010320,
   "minSdk": 24,
   "apk_url": "https://madeinmagius-site.pages.dev/downloads/pixiv/android",
-  "size": 55776132,
-  "sha256": "d4a0fcb4a0746f379b8b1a0daadd6597d5b2125493cd99efe4ca4e904897e3de",
-  "releaseNotes": "PixEz Pulse v2.2.10 更新说明：\n- 根治后台 Mali GL / GPU 显存堆积：新增全局 PixEzMemoryGuard 生命周期守卫，收紧 Flutter ImageCache 上限（60 张 / 64 MiB），切后台在系统冻结前同步卸载常驻图片与动图帧并触发原生 GPU / Coil 缓存清理，同时恢复 Flutter 3.47.9 原生 Impeller Vulkan 渲染后端。\n- 全链路按需降采样与泄漏修复：为首页瀑布流、画廊网格、详情页、缩放页、头像与个人主页启用像素级 memCacheWidth / ResizeImage 降采样；修复拓扑图导出 ui.Image、缩放页 PageController 与横屏详情 ScrollController 泄漏，加固 MainActivity 通道解绑与低内存 GIF 编码。\n- 高刷流畅度优化：移除底栏全宽 BackdropFilter 实时模糊，增加卡片 RepaintBoundary 并消除相关作品网格逐格全表分配与重复系统栏 IPC。\n- 保留 2.2.8 / 2.2.9 语言即时切换、按需存储授权与更新包安全校验。"
+  "size": 55781644,
+  "sha256": "856ac98bda65a687bed2a49ba1d7604ebbdd6bdd9b8621ac3c25095a85370545",
+  "releaseNotes": "PixEz Pulse v2.2.11 更新说明：\n- 新增通用 Android 高刷与自适应刷新率（ARR）适配：默认自动选择当前分辨率最高刷新率，同时兼容 60/90/120/144/165Hz 离散档位切换设备（preferredDisplayModeId + preferredRefreshRate + Surface.setFrameRate）与 Android 15/16 原生 ARR 设备（View.REQUESTED_FRAME_RATE_CATEGORY_HIGH）。\n- 支持省电模式自动回落、切前后台/窗口焦点/显示变化自动重应用；「平台设置 → 显示模式」新增「自动最高刷新率（推荐）」与实时刷新率显示，并保留手动锁定档位选项。\n- 保留 2.2.10 Impeller Vulkan 渲染后端、后台 GPU 显存自动清理与全链路按需降采样优化。"
 });
 
 function githubHeaders(token, accept = 'application/vnd.github+json') {

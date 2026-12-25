@@ -8,13 +8,13 @@ const PUBLIC_APK_URL = 'https://madeinmagius-site.pages.dev/downloads/pixiv/andr
 const FALLBACK = Object.freeze({
   "schema": "madeinmagius-android-update/v1",
   "packageName": "com.hiiraginemu.pixezpulse",
-  "version": "2.2.11",
-  "versionCode": 10010320,
+  "version": "2.2.12",
+  "versionCode": 10010321,
   "minSdk": 24,
   "apk_url": "https://madeinmagius-site.pages.dev/downloads/pixiv/android",
-  "size": 55781644,
-  "sha256": "856ac98bda65a687bed2a49ba1d7604ebbdd6bdd9b8621ac3c25095a85370545",
-  "releaseNotes": "PixEz Pulse v2.2.11 更新说明：\n- 新增通用 Android 高刷与自适应刷新率（ARR）适配：默认自动选择当前分辨率最高刷新率，同时兼容 60/90/120/144/165Hz 离散档位切换设备（preferredDisplayModeId + preferredRefreshRate + Surface.setFrameRate）与 Android 15/16 原生 ARR 设备（View.REQUESTED_FRAME_RATE_CATEGORY_HIGH）。\n- 支持省电模式自动回落、切前后台/窗口焦点/显示变化自动重应用；「平台设置 → 显示模式」新增「自动最高刷新率（推荐）」与实时刷新率显示，并保留手动锁定档位选项。\n- 保留 2.2.10 Impeller Vulkan 渲染后端、后台 GPU 显存自动清理与全链路按需降采样优化。"
+  "size": 55785564,
+  "sha256": "660a32f1f476ed54731c791a8cdf5d759d5942e369400d1ee54cf3b88883b53d",
+  "releaseNotes": "PixEz Pulse v2.2.12 更新说明：\n- 全面适配 LTPO（1-120/144Hz）、Android 15/16 原生 ARR 与三档离散无缝屏（60/90/120Hz）：触摸及 4 秒惯性滚动窗口内全速跑满最高刷，静止看图后自动释放锁频投票允许 LTPO 降频至 1-24Hz / 三档屏降频至 60Hz 省电降温；自动模式统一采用仅无缝切换策略，老旧非无缝机型不反复切屏、零闪烁；60Hz 屏零介入，省电模式自动回落，手动档位持续锁定。\n- 修复复查发现的 3 处退后台与清晰度细节：多 P 缩放页退后台切回精准恢复当前页码不再跳回首张；竖排无显式高度多 P 作品退后台挂起保留上次渲染高度防偏移；瀑布流自适应列宽同步精准计算降采样尺寸。\n- 完整保留 2.2.10/2.2.11 Impeller Vulkan 渲染后端、后台 GPU 显存清理与 2.2.8/2.2.9 全部功能。"
 });
 
 function githubHeaders(token, accept = 'application/vnd.github+json') {

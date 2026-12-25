@@ -76,23 +76,23 @@ const NETEASE_LEGACY_251 = {
 
 const PIXIV_FALLBACK_V100 = {
   "tag": "v1.0.0",
-  "name": "MadeInMagius PixEz Pulse v2.2.11 (GPL-3.0)",
+  "name": "MadeInMagius PixEz Pulse v2.2.12 (GPL-3.0)",
   "published_at": "2026-11-23T17:10:46Z",
   "release_url": "https://madeinmagius-site.pages.dev/#pixiv",
   "assets": {
     "android": {
-      "id": 941514593,
+      "id": 941580065,
       "name": "PixEz-Pulse-v1.0.0-android-release.apk",
-      "size": 55781644,
-      "digest": "sha256:856ac98bda65a687bed2a49ba1d7604ebbdd6bdd9b8621ac3c25095a85370545",
+      "size": 55785564,
+      "digest": "sha256:660a32f1f476ed54731c791a8cdf5d759d5942e369400d1ee54cf3b88883b53d",
       "content_type": "application/vnd.android.package-archive",
       "download": "./downloads/pixiv/android"
     },
     "source": {
-      "id": 941514592,
+      "id": 941580066,
       "name": "PixEz-Pulse-v1.0.0-source.tar.gz",
-      "size": 14832304,
-      "digest": "sha256:53de5e77b681b012cee40101a52d0cff777d5d653c20686db6b2873583923b2d",
+      "size": 14834746,
+      "digest": "sha256:bf646928466889e8488a23d669aa976a075b15b26e709c35f2db55403e4e89f0",
       "content_type": "application/x-gtar",
       "download": "./downloads/pixiv/source"
     },

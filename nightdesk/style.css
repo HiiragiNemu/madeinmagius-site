@@ -375,6 +375,74 @@ body.cinema #tourStrip,#viewer #room.touring+#reading{display:none}
 @media(max-width:590px){#tourStrip{flex-wrap:wrap;justify-content:center}#tourStrip small{width:100%;text-align:center}#viewer .camera{max-width:99%;white-space:nowrap}#viewer .camera button{font-size:12px;padding:5px 4px}}
 @media(max-width:385px){#viewer .camera #fullscreen{display:none}}
 
+/* Host cue book: a cue strip sits beside the in-world preview, not over the CRT. */
+#cueTab{margin-bottom:7px}
+#cueTab button{flex:1}
+#cueBook{--tag:#f4be74;min-width:0;overflow-wrap:anywhere}
+[data-theme=paper] #cueBook{--tag:#783918}
+#cueBook label,#cueBook summary{font-size:14px}
+#cueBook select,#cueBook input,#cueBook textarea{padding:5px 8px;min-width:0;max-width:100%}
+#cueBook button{padding:6px 9px}
+#cueBook small,#cueCount,#cueGuard,#cueSummary{font-size:14px;color:var(--muted)}
+.cue-files,.cue-line,.cue-strip,.cue-title,.cue-splice{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#cueBook .cue-files button{flex:1;white-space:nowrap}
+.cue-title{margin:10px 0;gap:9px}
+#cueName,#cueJump,#cueFX{flex:1}
+#cueBook #cueName{border:0;border-bottom:1px solid var(--line);background:transparent;font-size:18px}
+.cue-strip{border:1px solid var(--line);padding:6px;background:var(--panel);margin-bottom:10px}
+#cueBook #cueJump{color:var(--tag);background:var(--bg)}
+.cue-fields{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(95px,1fr);gap:8px}
+.cue-fields input,.cue-fields select,#cueBook textarea{display:block;width:100%;margin-top:3px}
+.cue-line{justify-content:space-between;margin-top:10px}
+#cueBook textarea{background:var(--bg);resize:vertical;line-height:1.5;font-size:17px}
+#cueBook #cueText{min-height:106px;max-height:28dvh;padding:9px}
+.cue-splice{margin:7px 0}
+#cueChips{display:flex;flex-wrap:wrap;gap:4px}
+#cueChips span{background:var(--panel);color:var(--tag);font-size:13px;padding:2px 6px;border-left:2px solid currentColor}
+#cueChips span[data-fx=red]{color:#f47960}
+#cueChips span[data-fx=violet]{color:#c694fb}
+#cueChips span[data-fx=emerald]{color:#5bd39c}
+#cuePrivate{margin:10px 0}
+#cueSummary{cursor:pointer}
+.cue-stage,#cueInfo{border:1px solid var(--line);padding:9px 10px;margin:10px 0;background:var(--panel)}
+#cueBook .cue-stage .cue-line{margin:0;gap:4px}
+#cueBook .cue-stage button{background:var(--bg)}
+#cueBook #cueSend{color:var(--deep);background:var(--accent)}
+#cueSeat{flex:1}
+#cueBook #cueGuard{margin:9px 0;color:var(--tag)}
+#cueBook #cueResult{display:block;color:var(--accent);font-size:15px;white-space:pre-line;margin-top:6px;min-height:1.45em}
+#cueBook #cueResult.gm-bad,#cueBook #cueLocal.gm-bad{color:#ef8968}
+#cueBook #cueTarget[data-direct=true]{color:var(--tag);border-color:var(--tag)}
+#cueInfo{border-color:var(--tag);margin-top:0}
+#cueInfo strong{color:var(--tag)}
+#cueExcerpt{max-height:23dvh;overflow:auto;white-space:pre-wrap;margin:8px 0;font-size:15px}
+#cueBook #cueURL{font-size:14px;color:var(--muted);margin-bottom:10px}
+@media(max-width:660px){
+ #viewer #waiting.gm-dock{gap:5px;padding-inline:9px}
+ #viewer #waiting.gm-dock button{padding:7px 5px;font-size:15px}
+ #cueBook button,#cueBook select,#cueBook input{font-size:14px;padding:5px 6px}
+ #cueBook .cue-files{gap:3px}
+ #cueBook .cue-files button{font-size:13px;padding:6px 3px}
+ #cueBook .cue-stage{padding:7px}
+ #cueBook .cue-stage .cue-line label{font-size:13px}
+ #cueBook .cue-stage #cueSeat{min-width:54px}
+ #cueBook .cue-strip{padding:4px}
+}
+@media(min-width:701px) and (max-width:950px){#viewer #waiting.gm-dock small{display:none}#viewer #waiting.gm-dock button{min-width:0;padding-inline:12px}}
+
+@media(max-width:370px){
+ #gmPanel .cap{padding-inline:7px}
+ #gmPanel .cap strong,#gmPanel #gmStatus{font-size:12px}
+ #gmPanel #cueBook .cue-files button{padding-inline:2px}
+}
+#gmPanel:has(#cueBook:not([hidden])) .gm-body{gap:7px}
+#gmPanel:has(#cueBook:not([hidden])) #gmSeatRow:empty{display:none}
+#gmPanel:has(#cueBook:not([hidden])) #gmSeatRow{margin:0}
+#gmPanel:has(#cueBook:not([hidden])) .cue-stage{position:sticky;bottom:0;z-index:1}
+@media(max-height:700px),(max-width:890px){
+ #gmPanel:has(#cueBook:not([hidden])) .cue-stage{position:static}
+}
+
 /* NIGHTDESK • manuscript window. The shell supplies both phosphor and paper palettes. */
 .editor {
   container: manuscript / inline-size;

@@ -36,6 +36,7 @@
   <div><strong data-t="roomTitle"></strong><small data-t="roomSub"></small></div>
   <button class="primary" id="hostGroup" data-t="hostGroup"></button>
   <button id="joinGroup" data-t="joinGroup"></button>
+  <button id="openBook" data-t="gmBook"></button>
  </div>
  <div id="operate" class="gm-dock" hidden>
   <div><strong>GM / 317</strong><small data-t="gmSub"></small></div>
@@ -66,6 +67,8 @@
   <div class="gm-tools"><button id="gmStart">主持自由团</button><button id="gmInvite">加入跑团</button></div>
   <div id="gmSeatRow"><span>指定行动</span><div id="gmSeats"></div></div>
   <div id="gmHost">
+   <div id="cueTab" class="gm-tools"><button id="cueTabQuick" aria-pressed="true">即时台</button><button id="cueTabOpen" aria-pressed="false">主持稿</button></div>
+   <div id="gmComposer">
    <div id="gmRecipients">
     <label>旁白发给<select id="gmTarget"></select></label>
     <label>插入效果给<select id="gmRoute"></select></label>
@@ -79,6 +82,45 @@
    <div id="gmQuick"></div>
    <div class="gm-tools gm-clock"><input id="gmClock" aria-label="机顶钟时间" type="time" value="03:17"><button id="gmClockAdd">插入钟点</button><button id="gmClockBack">插入本地时间</button></div>
    <p>玩家只看见文字。写在句首，效果和第一字同时出现；写在句尾，读到那里才触发。用 P2、P3 等席位可单独指定。断电重启时自动等屏幕恢复。</p>
+   </div>
+<section id="cueBook" hidden aria-label="主持稿">
+    <div id="cueInfo" hidden>
+     <strong id="cueHeading"></strong>
+     <div id="cueExcerpt"></div>
+     <textarea id="cueURL" readonly rows="2" spellcheck="false" aria-label="公开副本链接" hidden></textarea>
+     <div class="gm-tools"><button id="cueAccept" class="primary"></button><button id="cueDismiss">取消</button></div>
+    </div>
+    <div class="cue-files">
+     <button id="cueNew">新建</button><button id="cueDemo">示例</button><button id="cueImport">导入</button><button id="cueExport" title="含私发、段名及主持备注">导出全稿</button><button id="cueShare">分享副本</button>
+     <input id="cueFile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <div class="cue-title"><label for="cueName">主持稿</label><input id="cueName" maxlength="48" placeholder="给这场跑团起个名字"><small id="cueLocal"></small></div>
+    <div class="cue-strip">
+     <button id="cuePrev" aria-label="上一段">‹</button><select id="cueJump" aria-label="选择段落"></select><button id="cueNext" aria-label="下一段">›</button><button id="cueAdd">＋ 加段</button>
+    </div>
+    <div class="cue-fields">
+     <label>段名 · 仅 GM<input maxlength="36" id="cueLabel" placeholder="如：楼梯转角"></label>
+     <label>旁白发给<select id="cueTarget"></select></label>
+    </div>
+    <div class="cue-line"><label for="cueText">场景旁白</label><span id="cueCount"></span></div>
+    <textarea id="cueText" rows="4" maxlength="1200" spellcheck="false" placeholder="自由输入。把光标放在某个字后，插入声光提示。"></textarea>
+    <div class="cue-splice"><select id="cueAudience" aria-label="效果对象"></select><select id="cueFX" aria-label="效果"></select><input id="cueTime" type="time" aria-label="指定时间" value="03:17" hidden><button id="cueInsert">插入</button></div>
+    <div id="cueChips" aria-label="效果顺序"></div>
+    <details id="cuePrivate">
+     <summary id="cueSummary">主持备注 · 仅本机和全稿</summary>
+     <textarea id="cueNote" rows="3" maxlength="360" placeholder="只给主持人看，不随本段发给玩家。" aria-label="主持备注"></textarea>
+    </details>
+    <div class="cue-stage">
+     <div class="cue-line"><label for="cueSeat">本机试演</label><select id="cueSeat" aria-label="试演视角"></select><button id="cuePlay">本段</button><button id="cueAll">连排</button><button id="cueStop">停止</button></div>
+     <div id="cueLive" hidden>
+      <div id="cueGuard"></div>
+      <div class="gm-tools"><button id="cueArm">确认席位</button><button id="cueSend" class="primary">发送本段</button></div>
+     </div>
+     <output id="cueResult" aria-live="polite"></output>
+    </div>
+    <div class="cue-files"><button id="cueUp">上移</button><button id="cueDown">下移</button><button id="cueCopy">复制段</button><button id="cueRemove">删段</button></div>
+    <p>连排仅供离线排练。主持时逐段发送，Ctrl + Enter 发送当前段，不自动发下一段。完整 JSON 含私发和备注；分享链接只保留公开旁白与公共声光。主持稿与分支剧本分别保存。</p>
+   </section>
   </div>
   <div class="gm-bar">本局记录 <span>最近 80 条 · 仅本机 · 离开清空</span></div>
   <div id="gmHistory" role="log"></div>

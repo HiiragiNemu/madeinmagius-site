@@ -95,6 +95,10 @@
      <input id="cueFile" type="file" accept=".json,application/json" hidden>
     </div>
     <div class="cue-title"><label for="cueName">主持稿</label><input id="cueName" maxlength="48" placeholder="给这场跑团起个名字"><small id="cueLocal"></small></div>
+    <aside id="cueConflict" role="status" hidden>
+     <div id="cueConflictMessage"></div>
+     <div class="gm-tools"><button id="cueUseSaved">载入本机稿</button><button id="cueKeepHere">用本页替换</button></div>
+    </aside>
     <div class="cue-strip">
      <button id="cuePrev" aria-label="上一段">‹</button><select id="cueJump" aria-label="选择段落"></select><button id="cueNext" aria-label="下一段">›</button><button id="cueAdd">＋ 加段</button>
     </div>

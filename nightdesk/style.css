@@ -387,6 +387,8 @@ body.cinema #tourStrip,#viewer #room.touring+#reading{display:none}
 .cue-files,.cue-line,.cue-strip,.cue-title,.cue-splice{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 #cueBook .cue-files button{flex:1;white-space:nowrap}
 .cue-title{margin:10px 0;gap:9px}
+#cueConflict{padding:10px;border:1px solid var(--tag);color:var(--tag);font-size:14px;margin-bottom:10px}
+#cueConflictMessage{margin-bottom:7px}
 #cueName,#cueJump,#cueFX{flex:1}
 #cueBook #cueName{border:0;border-bottom:1px solid var(--line);background:transparent;font-size:18px}
 .cue-strip{border:1px solid var(--line);padding:6px;background:var(--panel);margin-bottom:10px}

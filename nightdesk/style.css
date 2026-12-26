@@ -293,6 +293,15 @@ body.cinema #viewer #bar #command{width:3px;padding:0;min-width:3px}
 body.cinema #viewer #room{inset:0;height:100%}
 body.cinema #viewer #room canvas{cursor:none}
 
+#peers{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+#peers .peer-stun{justify-content:flex-start;font-size:16px}
+#peers .peer-stun input{flex:none}
+#peers fieldset{background:var(--panel);border-color:var(--accent)}
+#peers legend,.peer-line,[data-peer=receipt]{color:var(--accent)}
+[data-peer=fire]{background:var(--accent);color:var(--deep)}
+[data-peer=receipt]:empty{display:none}
+#settings .thumbnail canvas[width="1536"]{height:51px;width:53px;object-fit:cover;object-position:center}
+
 /* NIGHTDESK • manuscript window. The shell supplies both phosphor and paper palettes. */
 .editor {
   container: manuscript / inline-size;

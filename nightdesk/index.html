@@ -17,18 +17,32 @@
 <header>
  <a href="./" id="wordmark"><img width="40" height="40" src="./app-icon.svg" alt=""><span>MAGIUS<small>NIGHTDESK</small></span></a>
  <nav><button id="play" data-t="play" aria-pressed="true"></button><button id="edit" data-t="edit"></button></nav><div class="station"><span id="live"></span> <b id="name"></b> <span id="turn"></span></div>
- <div class="tools"><button id="crt" aria-haspopup="dialog" aria-controls="optics">CRT</button><button id="gear" data-t="gear"></button><button id="connect" data-t="connect"></button><select id="locale"></select></div>
+ <div class="tools"><button id="crt" aria-haspopup="dialog" aria-controls="optics">CRT</button><button id="gear" data-t="gear"></button><button id="gm" aria-haspopup="dialog" aria-controls="gmPanel">GM</button><button id="connect" data-t="connect"></button><select id="locale"></select></div>
 </header>
 <main id="viewer">
  <section id="stage">
   <span id="answer" role="status" aria-live="polite"></span>
   <div id="room"></div><div id="reading"></div>
-  <div class="camera"><button id="zoom"></button><button id="transcript" data-t="excerpt"></button><button id="immersion"></button><button id="fullscreen" data-t="full"></button></div>
+  <div class="camera"><button id="tour" aria-pressed="false"></button><button id="zoom"></button><button id="transcript" data-t="excerpt"></button><button id="immersion"></button><button id="fullscreen" data-t="full"></button></div>
+  <div id="tourStrip" hidden>
+   <small data-t="lookHelp"></small>
+   <button id="leftView" data-t="leftView"></button><button id="turnRoom" data-t="turnRoom"></button><button id="rightView" data-t="rightView"></button>
+  </div>
   <article id="text" hidden></article>
   <div id="comms"><span id="seat" hidden></span><button id="page" hidden></button></div>
   <div id="hints" hidden></div>
  </section>
- <div id="bar">
+ <div id="waiting" class="gm-dock">
+  <div><strong data-t="roomTitle"></strong><small data-t="roomSub"></small></div>
+  <button class="primary" id="hostGroup" data-t="hostGroup"></button>
+  <button id="joinGroup" data-t="joinGroup"></button>
+ </div>
+ <div id="operate" class="gm-dock" hidden>
+  <div><strong>GM / 317</strong><small data-t="gmSub"></small></div>
+  <button id="callGM" class="primary" data-t="gmWrite"></button>
+  <button id="linkMore" data-t="inviteMore"></button>
+ </div>
+ <div id="bar" hidden>
   <button id="hint" data-t="hint"></button>
   <label id="line"><i>&gt;</i><input id="command" maxlength="256" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
   <div id="matches" aria-live="polite" hidden></div>
@@ -46,6 +60,30 @@
  <fieldset id="frames"><legend data-t="album"></legend><p data-t="photos"></p></fieldset>
  <fieldset id="look"><legend data-t="appearance"></legend></fieldset>
 </div></dialog>
-<dialog id="session"><div class="cap"><strong data-t="connect"></strong><button class="close" data-t="close"></button></div><div class="stack" id="peers"></div></dialog>
+<dialog id="gmPanel" aria-label="GM 跑团台">
+ <div class="cap"><strong>GM　/　跑团台</strong><span id="gmStatus"></span><button class="close" data-t="close"></button></div>
+ <div class="gm-body">
+  <div class="gm-tools"><button id="gmStart">主持自由团</button><button id="gmInvite">加入跑团</button></div>
+  <div id="gmSeatRow"><span>指定行动</span><div id="gmSeats"></div></div>
+  <div id="gmHost">
+   <div id="gmRecipients">
+    <label>旁白发给<select id="gmTarget"></select></label>
+    <label>插入效果给<select id="gmRoute"></select></label>
+   </div>
+   <div class="gm-tools gm-sources"><select id="gmTemplate" aria-label="情景预设"><option value="">情景预设</option><option value="storm">末班车 · 雷雨</option><option value="power">跳闸 · 停电重启</option><option value="violet">倒影 · 破晓</option><option value="twins">两人异象 · P2 / P3</option></select><select id="gmCards" aria-label="本机台词"></select><button id="gmBookmark">收录台词</button></div>
+   <div class="gm-bar"><label for="gmText">场景旁白</label><span id="gmCount"></span><button id="gmDemo">示例</button><button id="gmLast">上次</button></div>
+   <textarea id="gmText" rows="4" maxlength="1200" spellcheck="false" placeholder="在需要场景变化的位置点选下方效果。"></textarea>
+   <div class="gm-tools"><button id="gmPreview">本机试演</button><button id="gmStop">停止试演</button><button class="primary" id="gmSend">发送旁白　Ctrl ↵</button></div>
+   <output id="gmReceipt" aria-live="polite"></output>
+   <label class="gm-toggle"><input id="gmFire" type="checkbox">一键即发 <span>关闭时在光标处插入效果</span></label>
+   <div id="gmQuick"></div>
+   <div class="gm-tools gm-clock"><input id="gmClock" aria-label="机顶钟时间" type="time" value="03:17"><button id="gmClockAdd">插入钟点</button><button id="gmClockBack">插入本地时间</button></div>
+   <p>玩家只看见文字。写在句首，效果和第一字同时出现；写在句尾，读到那里才触发。用 P2、P3 等席位可单独指定。断电重启时自动等屏幕恢复。</p>
+  </div>
+  <div class="gm-bar">本局记录 <span>最近 80 条 · 仅本机 · 离开清空</span></div>
+  <div id="gmHistory" role="log"></div>
+ </div>
+</dialog>
+<dialog id="session"><div class="cap"><strong data-t="connect"></strong><button id="openDesk">GM / 跑团台</button><button class="close" data-t="close"></button></div><div class="stack" id="peers"></div></dialog>
 <output id="message" aria-live="polite" hidden></output>
 </body></html>

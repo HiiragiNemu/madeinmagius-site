@@ -302,6 +302,14 @@ body.cinema #viewer #room canvas{cursor:none}
 [data-peer=receipt]:empty{display:none}
 #settings .thumbnail canvas[width="1536"]{height:51px;width:53px;object-fit:cover;object-position:center}
 
+#answer{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;pointer-events:none}
+
+/* The terminal owns the reply. Optional completions stay in the typing rail. */
+#bar #matches{position:static;flex-wrap:nowrap;max-width:34%;padding:0;border:0;background:transparent;box-shadow:none;overflow:auto}
+#bar #matches span{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+#bar #matches button{white-space:nowrap;padding:7px 10px;color:#f0d7a1}
+@media(max-width:660px){#bar:has(#matches:not([hidden])){flex-wrap:wrap}#bar #matches{order:5;flex-basis:100%;max-width:100%}}
+
 /* NIGHTDESK • manuscript window. The shell supplies both phosphor and paper palettes. */
 .editor {
   container: manuscript / inline-size;

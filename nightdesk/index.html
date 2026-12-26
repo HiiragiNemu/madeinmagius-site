@@ -21,16 +21,17 @@
 </header>
 <main id="viewer">
  <section id="stage">
+  <span id="answer" role="status" aria-live="polite"></span>
   <div id="room"></div><div id="reading"></div>
   <div class="camera"><button id="zoom"></button><button id="transcript" data-t="excerpt"></button><button id="immersion"></button><button id="fullscreen" data-t="full"></button></div>
   <article id="text" hidden></article>
   <div id="comms"><span id="seat" hidden></span><button id="page" hidden></button></div>
-  <div id="matches" aria-live="polite" hidden></div>
   <div id="hints" hidden></div>
  </section>
  <div id="bar">
   <button id="hint" data-t="hint"></button>
   <label id="line"><i>&gt;</i><input id="command" maxlength="256" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <div id="matches" aria-live="polite" hidden></div>
   <button id="submit" class="primary" data-t="send"></button>
   <button id="restart" data-t="again"></button>
  </div>

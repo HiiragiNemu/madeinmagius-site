@@ -445,6 +445,14 @@ body.cinema #tourStrip,#viewer #room.touring+#reading{display:none}
  #gmPanel:has(#cueBook:not([hidden])) .cue-stage{position:static}
 }
 
+.sound-actions{display:flex;flex-wrap:wrap;gap:6px}
+.sound-actions button{flex:1;padding:6px;font-size:15px}
+#keyGain{min-width:58px;flex:1;accent-color:var(--accent);padding:0}
+#soundControls summary{cursor:pointer;color:var(--accent)}
+#soundControls p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font:14px/1.6 sans-serif}
+#soundControls label{font-size:15px}
+#soundClue{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
 /* NIGHTDESK • manuscript window. The shell supplies both phosphor and paper palettes. */
 .editor {
   container: manuscript / inline-size;

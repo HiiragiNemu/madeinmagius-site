@@ -1,8 +1,8 @@
-const VERSION = "98487ab7107d797b70801fc8"
+const VERSION = "b0a8116ad66bb2fdeb946bcb"
 const FILES = {
   "index.html": "sha256-8cGmqACx2D63J/LYFs7qyuLN84qPipWU320UGXc1vVk=",
   "style.css": "sha256-kp9tMQjIJLaxqtk0Ao8odg9TvUOxcjrpno0tQqyVg6U=",
-  "app.js": "sha256-XgUZKYvShJ1tADwAV0UfGhSVuI/uNxR+Gt3BtTMJc6U=",
+  "app.js": "sha256-EZ6TYI7elnlb5S4+k/Ynr5yN36GqxualeJaQuqcU6oE=",
   "manifest.webmanifest": "sha256-RpNOP1V/iDylzBg0w9YNmOiETC7dYs1QrqYcwt/Yq98=",
   "app-icon.svg": "sha256-271UAqU2iyyu1Qwafp++eBKa81yiuw/NMmP6Q1wkHi0=",
   "app-icon-192.png": "sha256-16IfcYBGWmmpboSn2igWc5aMpKKM/LTAYMN2jBm7uQY=",

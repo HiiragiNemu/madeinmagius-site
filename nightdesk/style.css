@@ -495,6 +495,11 @@ body.cinema #tourStrip,#viewer #room.touring+#reading{display:none}
 #soundControls label{font-size:15px}
 #soundClue{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
+#landscape-hint {display:none}
+@media (orientation:portrait) and (pointer:coarse) {
+ #viewer:not([hidden]) #landscape-hint {display:grid;position:fixed;inset:0;z-index:1000;place-items:center;background:#0a1116;color:#ccede3;font:18px var(--pixel);text-align:center;padding:20px}
+}
+
 /* NIGHTDESK • manuscript window. The shell supplies both phosphor and paper palettes. */
 .editor {
   container: manuscript / inline-size;

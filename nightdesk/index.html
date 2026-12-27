@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820"><title>夜班书桌 · MAGIUS NIGHTDESK</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./app-icon.svg"><link rel="apple-touch-icon" href="./app-icon-192.png">
-<link rel="stylesheet" href="./style.css?asset=b14e1aaed4e52ab5"><script type="module" src="./app.js?asset=b14e1aaed4e52ab5"></script>
+<link rel="stylesheet" href="./style.css?asset=42e4fcea4fd83d8a"><script type="module" src="./app.js?asset=42e4fcea4fd83d8a"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -20,6 +20,7 @@
  <div class="tools"><button id="crt" aria-haspopup="dialog" aria-controls="optics">CRT</button><button id="gear" data-t="gear"></button><button id="gm" aria-haspopup="dialog" aria-controls="gmPanel">GM</button><button id="connect" data-t="connect"></button><select id="locale"></select></div>
 </header>
 <main id="viewer">
+ <div id="landscape-hint" data-t="landscapeHint"></div>
  <section id="stage">
   <span id="soundClue" role="status" aria-live="polite"></span>
   <span id="answer" role="status" aria-live="polite"></span>
@@ -57,7 +58,7 @@
 </main>
 <main id="studio" hidden></main>
 <div id="tube-glass" aria-hidden="true"><div id="tube-raster"></div></div></div></div>
-<dialog id="optics" aria-labelledby="optics-title"><div class="cap"><small id="signal-version">0.8.4</small>
+<dialog id="optics" aria-labelledby="optics-title"><div class="cap"><small id="signal-version">0.8.5</small>
  <strong data-t="optics" id="optics-title"></strong><button class="close" data-t="close"></button>
 </div><div class="stack" id="optics-controls"></div></dialog>
 <dialog id="settings"><div class="cap"><strong data-t="gear"></strong><button class="close" data-t="close"></button></div><div class="stack">

@@ -1,4 +1,4 @@
-import magirecoRelease from './magireco-release187.js';
+import magirecoRelease from './magireco-release188.js';
 import { makeWorksProgram, FEARS_RELEASE, STORIES_UNTOLD_RELEASE, WORKS_TEXT } from './works.js';
 export { makeWorksProgram, WORKS_TEXT };
 
@@ -293,9 +293,9 @@ function magirecoClientHtml() {
   return '<p class="content-kicker">MAGIRECO / ANDROID</p><h2>魔法纪录中文化私服</h2>' +
     '<article class="download-card"><h3>正式客户端 '+release.version+'</h3>' +
     '<p>覆盖安装保留现有存档与资源；无需卸载。本版配套累计脚本 JS101、最终补丁 Pack68。</p>' +
-    '<p>1.8.7 修复前端资源安装反复回滚、歼灭战和镜之魔女跨队调人问题。剧情编辑器移至游戏内剧情图鉴，可从剧情行编辑副本、切换草稿并使用原生演出试播。补充部分历史活动。请保留数据直接覆盖安装，已装好的资源无需重下。</p>' +
+    '<p>1.8.8 修复在线歼灭战确认难度时报错、胜利后无法继续操作，以及部分国服导入档编辑后进入时出现的 409 错误。请保留编辑前的备份，直接覆盖安装，不要清除数据。已删除的内容不会自动恢复。角色档案战斗语音新增58条为列表字幕，原生全屏新增字幕补充不含在本次。</p>' +
     '<p class="meta-line">版本代码：'+release.version_code+' · APK：'+release.size+' 字节</p>' +
-    '<a class="download-button" href="'+release.download+'" target="_blank" rel="noopener noreferrer">下载正式 APK ↗</a><p><a class="download-button" href="https://github.com/HiiragiNemu/ProgettoMagius-1/releases/tag/v1.8.7" target="_blank" rel="noopener noreferrer">手动下载全部资源（第 1–18 项）与导入说明 ↗</a></p>' +
+    '<a class="download-button" href="'+release.download+'" target="_blank" rel="noopener noreferrer">下载正式 APK ↗</a><p><a class="download-button" href="https://github.com/HiiragiNemu/ProgettoMagius-1/releases/tag/v1.8.8" target="_blank" rel="noopener noreferrer">手动下载全部资源（第 1–18 项）与导入说明 ↗</a></p>' +
     '<p>APK SHA-256：<code>'+release.sha256+'</code></p>' +
     '<p>对应源码 ZIP 精确绑定此正式 APK，包含 '+release.version+' 的对应源码、构建材料和许可证。</p>' +
     '<a class="download-button" href="'+source.url+'" target="_blank" rel="noopener noreferrer">下载对应源码 ZIP ↗</a>' +

@@ -34,13 +34,13 @@
   <div id="hints" hidden></div>
  </section>
  <div id="waiting" class="gm-dock">
-  <div><strong data-t="roomTitle"></strong><small data-t="roomSub"></small></div>
+  <div><strong id="lobbyName" dir="auto"></strong><small data-t="roomSub"></small></div>
   <button class="primary" id="hostGroup" data-t="hostGroup"></button>
   <button id="joinGroup" data-t="joinGroup"></button>
   <button id="openBook" data-t="gmBook"></button>
  </div>
  <div id="operate" class="gm-dock" hidden>
-  <div><strong>GM / 317</strong><small data-t="gmSub"></small></div>
+  <div><strong id="operateName" dir="auto"></strong><small data-t="gmSub"></small></div>
   <button id="callGM" class="primary" data-t="gmWrite"></button>
   <button id="linkMore" data-t="inviteMore"></button>
  </div>
@@ -66,6 +66,13 @@
 <dialog id="gmPanel" aria-label="GM 跑团台">
  <div class="cap"><strong>GM　/　跑团台</strong><span id="gmStatus"></span><button class="close" data-t="close"></button></div>
  <div class="gm-body">
+  <div id="gmTitleRow">
+   <label for="gmTitle" data-t="tableLabel"></label>
+   <input id="gmTitle" dir="auto" autocomplete="off" spellcheck="false" aria-describedby="gmTitleHint gmTitleStatus">
+   <button id="gmApplyTitle" type="button" data-t="tableApply"></button>
+   <small id="gmTitleHint" data-t="tableHint"></small>
+   <output id="gmTitleStatus" aria-live="polite"></output>
+  </div>
   <div class="gm-tools"><button id="gmStart">主持自由团</button><button id="gmInvite">加入跑团</button></div>
   <div id="gmSeatRow"><span>指定行动</span><div id="gmSeats"></div></div>
   <div id="gmHost">
@@ -96,7 +103,7 @@
      <button id="cueNew">新建</button><button id="cueDemo">示例</button><button id="cueImport">导入</button><button id="cueExport" title="含私发、段名及主持备注">导出全稿</button><button id="cueShare">分享副本</button>
      <input id="cueFile" type="file" accept=".json,application/json" hidden>
     </div>
-    <div class="cue-title"><label for="cueName">主持稿</label><input id="cueName" maxlength="48" placeholder="给这场跑团起个名字"><small id="cueLocal"></small></div>
+    <div class="cue-title"><label for="cueName">主持稿</label><input id="cueName" maxlength="48" placeholder="稿件标题 · 不作为公开团名"><small id="cueLocal"></small></div>
     <aside id="cueConflict" role="status" hidden>
      <div id="cueConflictMessage"></div>
      <div class="gm-tools"><button id="cueUseSaved">载入本机稿</button><button id="cueKeepHere">用本页替换</button></div>

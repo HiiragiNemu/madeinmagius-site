@@ -355,12 +355,40 @@ export function storiesUntoldHtml(subId, t, release = STORIES_UNTOLD_RELEASE) {
 }
 
 export function fearsHtml(subId, t, release = FEARS_RELEASE) {
-  // Keep the repository independent. A partial release record must never enable a download.
-  const ready = typeof release.version === 'string' && release.version.trim() &&
-    /^[a-f0-9]{64}$/i.test(release.sha256) && /^https:\/\/[^/\s]+\/[^\s]+$/.test(release.downloadUrl);
-  return patchHtml(subId, { ...t, patchSummary: t.fearsSummary, play: t.fearsPlay, platform: t.fearsPlatform },
-    'fears-to-fathom', 'Fears to Fathom', ready ? release : { repositoryUrl: release.repositoryUrl }, 'MagiusFTF-Backup',
-    ['EP1 Home Alone · Windows Steam 12639265', 'EP2 Norwood Hitchhike · Windows Steam 11738415']);
+  const games = [['Home Alone', '12639265'], ['Norwood Hitchhike', '11738415']];
+  const builds = games.map(([title, build], i) => 'EP' + (i + 1) + ' ' + title + ' · Windows Steam ' + build);
+  const repositoryUrl = release?.repositoryUrl === FEARS_RELEASE.repositoryUrl ? release.repositoryUrl : '';
+  const slug = 'fears-to-fathom';
+  // Only enable the verified pair. The repository and instructions remain independent.
+  const ready = repositoryUrl && release.preview === true && release.version === FEARS_RELEASE.version &&
+    release.tag === 'v' + release.version && release.releaseUrl === repositoryUrl + '/releases/tag/' + release.tag &&
+    Array.isArray(release.episodes) && release.episodes.length === games.length &&
+    games.every(([title, build], i) => {
+      const ep = release.episodes[i];
+      const filename = 'Fears-to-Fathom-EP' + (i + 1) + '-' + title.replaceAll(' ', '-') + '-zh-CN-' + release.version + '.zip';
+      return ep?.episode === i + 1 && ep.title === title && ep.build === build && ep.filename === filename &&
+        ep.downloadUrl === repositoryUrl + '/releases/download/' + release.tag + '/' + filename &&
+        Number.isSafeInteger(ep.size) && ep.size > 0 && ep.size === FEARS_RELEASE.episodes[i].size &&
+        /^[a-f0-9]{64}$/i.test(ep.sha256) && ep.sha256 === FEARS_RELEASE.episodes[i].sha256;
+    });
+  if (subId !== slug || !ready) {
+    const page = patchHtml(subId, { ...t, patchSummary: t.fearsSummary, play: t.fearsPlay, platform: t.fearsPlatform,
+      folder: t.fearsFolder, apply: t.fearsApply, remove: t.fearsRemove },
+      slug, 'Fears to Fathom', { repositoryUrl }, 'MagiusFTF-Backup', builds);
+    return subId === slug + '-guide' && repositoryUrl
+      ? page + '<p>' + publicLink(repositoryUrl + '/blob/main/docs/GUIDE.md', t.fearsDetails, t.pending) + '</p>'
+      : page;
+  }
+  return '<p class="content-kicker">WORKS / FEARS TO FATHOM</p><h2>Fears to Fathom</h2>' +
+    '<p>' + escapeHtml(t.fearsSummary) + '</p><p>' + escapeHtml(t.preview) + '</p>' +
+    '<h3>' + escapeHtml(t.compatibility) + '</h3><div class="download-stack">' +
+    release.episodes.map((ep, i) => '<article class="download-card"><h3>' + escapeHtml(builds[i]) + '</h3>' +
+      publicLink(ep.downloadUrl, t.download + ' · EP' + ep.episode + ' · ' + formatBytes(ep.size), t.pending) +
+      '<p class="works-release">' + escapeHtml(release.version) + ' · SHA-256 <code class="works-backup">' +
+      escapeHtml(ep.sha256) + '</code></p></article>').join('') + '</div>' +
+    '<p>' + escapeHtml(t.fearsPlatform) + '</p><div class="quick-links">' +
+    '<a href="#works/fears-to-fathom-guide">' + escapeHtml(t.guide) + '</a>' +
+    '<a href="#works/fears-to-fathom-github">' + escapeHtml(t.repository) + '</a></div>';
 }
 
 function patchHtml(subId, t, slug, name, release, backup, builds) {
@@ -400,7 +428,7 @@ export function nightdeskHtml(subId, t) {
   const links = [['nightdesk',t.deskPlay],['nightdesk-edit',t.deskEdit],['nightdesk-guide',t.deskGuide]]
     .filter(([id]) => id !== subId).map(([id,label]) => '<a href="#works/' + id + '">' + escapeHtml(label) + '</a>');
   const tips = guide ? [t.deskRoomTip, t.deskAuthorTip, t.deskShareTip] : [write ? t.deskAuthorTip : t.deskRoomTip];
-  return '<p class="content-kicker">MAGIUS NIGHTDESK / WEB · 0.7.0 PREVIEW</p><h2>' + escapeHtml(t.deskName) + '</h2>' +
+  return '<p class="content-kicker">MAGIUS NIGHTDESK / WEB · 0.8.1 PREVIEW</p><h2>' + escapeHtml(t.deskName) + '</h2>' +
     '<p>' + escapeHtml(t.deskSummary) + '</p><article class="download-card"><h3>' +
     escapeHtml(guide ? t.deskGuide : write ? t.deskEdit : t.deskPlay) + '</h3>' +
     tips.map(tip => '<p>' + escapeHtml(tip) + '</p>').join('') + button(write) + (guide ? button(true) : '') +

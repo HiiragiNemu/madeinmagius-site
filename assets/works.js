@@ -8,10 +8,30 @@ export const STORIES_UNTOLD_RELEASE = {
 
 export const FEARS_RELEASE = {
   repositoryUrl: 'https://github.com/HiiragiNemu/fears-to-fathom-zh',
+  version: '0.1.0-preview.11',
+  tag: 'v0.1.0-preview.11',
   preview: true,
-  version: '0.1.0-preview.10-rc.1',
-  downloadUrl: 'https://github.com/HiiragiNemu/fears-to-fathom-zh/releases/download/v0.1.0-preview.10-rc.1/Fears-to-Fathom-zh-CN-0.1.0-preview.10-rc.1.zip',
-  sha256: '4285754f4f0e6dfe8e2ff3bb9b51ef93b3c2a757fa20a39860198ca29694b0a6',
+  releaseUrl: 'https://github.com/HiiragiNemu/fears-to-fathom-zh/releases/tag/v0.1.0-preview.11',
+  episodes: [
+    {
+      episode: 1,
+      title: 'Home Alone',
+      build: '12639265',
+      filename: 'Fears-to-Fathom-EP1-Home-Alone-zh-CN-0.1.0-preview.11.zip',
+      downloadUrl: 'https://github.com/HiiragiNemu/fears-to-fathom-zh/releases/download/v0.1.0-preview.11/Fears-to-Fathom-EP1-Home-Alone-zh-CN-0.1.0-preview.11.zip',
+      sha256: 'fc7759d39dcf05910c669107efbc3c7372bdaea265850e670d56f95e9a2631ec',
+      size: 437327
+    },
+    {
+      episode: 2,
+      title: 'Norwood Hitchhike',
+      build: '11738415',
+      filename: 'Fears-to-Fathom-EP2-Norwood-Hitchhike-zh-CN-0.1.0-preview.11.zip',
+      downloadUrl: 'https://github.com/HiiragiNemu/fears-to-fathom-zh/releases/download/v0.1.0-preview.11/Fears-to-Fathom-EP2-Norwood-Hitchhike-zh-CN-0.1.0-preview.11.zip',
+      sha256: '7b7b65a8c405d97b65e6bc78fe3f3bc20c0be55457ffe1565d34ae9520084952',
+      size: 308352
+    }
+  ]
 };
 
 // These are display languages for WORKS, not additional game translations.
@@ -26,7 +46,12 @@ export const WORKS_TEXT = {
     deskAuthorTip: '点「主持稿」编排旁白、声光和私发段；开桌前可按 P2–P8 视角试演。也可用「剧本编辑 → 中文速写」创作分支故事。在「设备与相册」换房间，点「环顾」转身，Esc 回桌。',
     deskShareTip: '主持稿 JSON 含私发和备注，只交给可信的 GM。「分享副本」仅含全体旁白与公共声光，先预览再分享。分支剧本的分享链接则包含全部分支。照片和团录留在本机。',
     language: '中文', languageLabel: '开发作品显示语言', title: '开发作品',
-    fears: '溯源之惧 · 简中补丁', fearsSummary: '《溯源之惧》第一、二集通用简中补丁，需自备相应 Steam 游戏。', fearsPlay: '简体中文使用原 English 语言槽，第二集菜单中显示为「简体中文」。',
+    fears: '溯源之惧 · 简中补丁', fearsSummary: '《溯源之惧》第一、二集分别提供简中补丁。请自备对应的 Steam 游戏，按集数和版本号下载。',
+    fearsFolder: '退出游戏。将对应分集的补丁包完整解压到独立文件夹。第九版或 RC1 文件完整时可直接升级。',
+    fearsDetails: '完整安装与手动覆盖教程',
+    fearsApply: '双击「一键安装.exe」，程序会自动检测游戏目录、备份并校验。若找不到游戏，请手动选择含游戏 EXE 的根目录，或运行「手动安装.exe」。也可以把解压出的整个补丁文件夹放进游戏根目录，再运行其中的「一键安装.exe」。',
+    fearsRemove: '退出游戏，运行补丁文件夹中的「卸载汉化.exe」，选择同一游戏目录以还原原版文件。',
+    fearsPlay: '简体中文使用原 English 语言槽，第二集菜单中显示为「简体中文」。',
     fearsPlatform: '仅支持以上 Windows Steam 版本。请核对集数和版本号，版本不符时请勿安装。',
     preview: '预览版，尚未完成全流程测试。',
     expand: '展开', collapse: '收起', menu: '子菜单',
@@ -52,7 +77,12 @@ export const WORKS_TEXT = {
     deskAuthorTip: '進行台本に語り・音・光を配置し、開卓前に各席の視点で試演できます。分岐作品は脚本編集から。部屋を見回したら Esc で机に戻ります。',
     deskShareTip: '台本 JSON は個別送信とメモを含むため、信頼する GM のみに渡してください。台本の共有リンクは公開部分のみ。分岐作品のリンクには全ルートが含まれます。写真や卓の記録は端末内に残ります。',
     language: '日本語', languageLabel: '開発作品の表示言語', title: '開発作品',
-    fears: '簡体字中国語パッチ', fearsSummary: '第1・2話共通の簡体字中国語パッチです。対応する Steam 版が必要です。', fearsPlay: 'English 枠を利用します。第2話の言語メニューでは「简体中文」と表示されます。',
+    fears: '簡体字中国語パッチ', fearsSummary: '第1話と第2話の簡体字中国語パッチは別々です。お持ちの Steam 版のエピソードとビルド番号に合うものを選んでください。',
+    fearsFolder: 'ゲームを終了し、該当するエピソードのパッチを専用のフォルダーにすべて展開します。第9版または RC1 のファイルがすべて揃っていれば、そのまま更新できます。',
+    fearsDetails: 'インストール・手動上書き手順',
+    fearsApply: '「一键安装.exe」をダブルクリックすると、ゲームの場所を自動検出し、バックアップと検証を行います。見つからない場合はゲームの EXE があるルートフォルダーを指定するか、「手动安装.exe」を実行してください。展開したパッチのフォルダーを丸ごとゲームのルートフォルダーに入れてから、中の「一键安装.exe」を実行する方法もあります。',
+    fearsRemove: 'ゲームを終了し、パッチのフォルダーにある「卸载汉化.exe」を実行します。同じゲームフォルダーを指定して元のファイルに戻します。',
+    fearsPlay: 'English 枠を利用します。第2話の言語メニューでは「简体中文」と表示されます。',
     fearsPlatform: '上記の Windows 向け Steam 版専用です。対象のエピソードとビルド番号を確認し、異なる場合は適用しないでください。',
     preview: 'プレビュー版です。全編の動作確認は完了していません。',
     expand: '開く', collapse: '閉じる', menu: 'サブメニュー',
@@ -78,7 +108,12 @@ export const WORKS_TEXT = {
     deskAuthorTip: 'Prepare private lines, lights and sound in GM script. Rehearse from each seat before hosting. Use Write for branching stories, Rig for rooms and Esc to return from Look around.',
     deskShareTip: 'Full GM JSON includes private lines and notes. The public copy contains only group text and group cues. Story links include every branch. Photos and session logs stay local.',
     language: 'English', languageLabel: 'Works display language', title: 'Development projects',
-    fears: 'Simplified Chinese patch', fearsSummary: 'One Simplified Chinese patch for Episodes 1 and 2. Requires the matching Steam game.', fearsPlay: 'The patch uses the English slot. In Episode 2 the menu calls it “简体中文” (Simplified Chinese).',
+    fears: 'Simplified Chinese patch', fearsSummary: 'Episodes 1 and 2 have separate Simplified Chinese patches. Choose the one that matches the episode and build of your Steam game.',
+    fearsFolder: 'Close the game. Extract the entire patch for your episode into a separate folder. You can upgrade directly from Preview 9 or RC1 if all files are intact.',
+    fearsDetails: 'Full installation and manual replacement guide',
+    fearsApply: 'Double-click 一键安装.exe to detect the game folder, back up files and verify the installation. If detection fails, select the root folder containing the game EXE or run 手动安装.exe. You can also move the entire extracted patch folder into the game root and run 一键安装.exe inside the patch folder.',
+    fearsRemove: 'Close the game, run 卸载汉化.exe from the patch folder and select the same game folder to restore the original files.',
+    fearsPlay: 'The patch uses the English slot. In Episode 2 the menu calls it “简体中文” (Simplified Chinese).',
     fearsPlatform: 'Only these Windows Steam builds are supported. Check the episode and build number before installing.',
     preview: 'Preview release. A full playthrough has not yet been verified.',
     expand: 'Expand', collapse: 'Collapse', menu: 'submenu',

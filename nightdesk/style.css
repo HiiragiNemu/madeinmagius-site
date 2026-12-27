@@ -313,6 +313,13 @@ body.cinema #viewer #room canvas{cursor:none}
 #viewer .gm-dock{display:flex;align-items:center;gap:12px;min-height:62px;padding:9px max(5vw,16px);color:#f2e1ba;background:#0c100f;border-top:1px solid #63503a}
 #viewer .gm-dock div{display:flex;flex-wrap:wrap;gap:15px;align-items:center;margin-right:auto}
 #viewer .gm-dock small{color:#cabfaf;font-size:15px}
+#viewer .gm-dock div{min-width:0}
+#viewer .gm-dock strong{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#gmTitleRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 8px}
+#gmTitle{min-width:0;width:100%;padding:6px}
+#gmTitleRow :is(small,output){grid-column:1/-1;color:var(--muted);font-size:14px}
+#gmTitleStatus:empty{display:none}
+#gmTitleRow #gmTitleStatus.gm-bad{color:#fe9361}
 #viewer .gm-dock button{min-width:148px;padding:9px 22px;border:1px solid #8a704a;background:#151814;color:#ffe4ae}
 #viewer .gm-dock .primary{color:#20170b;background:#ffda88}
 #viewer .gm-dock button:hover{box-shadow:0 0 16px #ffda8860;border-color:#ffeabd}

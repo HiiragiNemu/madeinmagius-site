@@ -1,3 +1,4 @@
+import {FEARS_RELEASE} from '../assets/works.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -506,10 +507,11 @@ test('FTF keeps both supported builds, a public repository and independent resto
   for (const t of Object.values(WORKS_TEXT)) {
     const guide = fearsHtml('fears-to-fathom-guide', t);
     for (const word of [t.fearsPlay, t.fearsPlatform, 'Home Alone · Windows Steam 12639265',
-      'Norwood Hitchhike · Windows Steam 11738415', 'Install.cmd', 'Verify.cmd', 'Restore.cmd', 'MagiusFTF-Backup']) {
+      'Norwood Hitchhike · Windows Steam 11738415', '一键安装.exe', '手动安装.exe', '卸载汉化.exe', 'MagiusFTF-Backup']) {
       assert.ok(guide.includes(escapeHtml(word)), word);
     }
-    assert.ok(guide.indexOf('Install.cmd') < guide.indexOf('Verify.cmd'));
+    assert.ok(guide.includes(repo + '/blob/main/docs/GUIDE.md'));
+    assert.ok(guide.includes(t.fearsDetails));
     assert.doesNotMatch(guide, /StoriesZh|2177499|stories-untold/);
     assert.ok(fearsHtml('fears-to-fathom-github', t).includes('href="' + repo + '"'));
     for (const suffix of ['', '-guide', '-github']) {
@@ -521,27 +523,25 @@ test('FTF keeps both supported builds, a public repository and independent resto
   }
 });
 
-test('FTF requires the full release record, without hiding its independent GitHub link', () => {
-  const data = {
-    repositoryUrl: 'https://github.com/example/project',
-    downloadUrl: 'https://github.com/example/project/releases/download/v1/preview.zip',
-    version: 'v1-preview-1', sha256: '01Ab'.repeat(16), preview: true,
-  };
+test('FTF requires both pinned packages without losing repository or instructions', () => {
   for (const t of Object.values(WORKS_TEXT)) {
-    const download = override => fearsHtml('fears-to-fathom', t, { ...data, ...override });
-    for (const change of [{ downloadUrl: '' }, { downloadUrl: 'http://example.test/patch.zip' },
-      { version: ' ' }, { sha256: '' }, { sha256: 'z'.repeat(64) }, { sha256: 'a'.repeat(63) }]) {
-      const html = download(change);
-      assert.ok(html.includes(t.pending));
-      assert.doesNotMatch(html, /download-button|https?:|SHA-256/);
-      assert.ok(fearsHtml('fears-to-fathom-github', t, { ...data, ...change }).includes('href="' + data.repositoryUrl + '"'));
+    const render = data => fearsHtml('fears-to-fathom', t, data);
+    const html = render(FEARS_RELEASE);
+    assert.equal((html.match(/class="download-card"/g)||[]).length, 2);
+    assert.ok(html.includes(t.preview));
+    for (const ep of FEARS_RELEASE.episodes) {
+      for(const value of [ep.downloadUrl,ep.sha256,ep.title,ep.build,FEARS_RELEASE.version]) assert.ok(html.includes(value),value);
     }
-    const preview = download({});
-    for (const value of [t.preview, data.version, data.sha256, 'href="' + data.downloadUrl + '"']) {
-      assert.ok(preview.includes(value));
+    const bad = [data => data.episodes.pop(),data => data.episodes.reverse(),data => {data.preview=false},data => {data.version=' '},
+      data => {data.episodes[1].downloadUrl='http://example.test/bad'}, data => {data.episodes[0].sha256='0'.repeat(64)},
+      data => {data.episodes[0].size=0}, data=>{data.episodes[0].build='wrong'}];
+    for (const change of bad) {
+      const data=structuredClone(FEARS_RELEASE); change(data);
+      const page=render(data);
+      assert.ok(page.includes(t.pending));
+      assert.doesNotMatch(page,/download-button|https?:|SHA-256/);
+      assert.ok(fearsHtml('fears-to-fathom-github',t,data).includes('href="'+FEARS_RELEASE.repositoryUrl+'"'));
     }
-    assert.ok(!preview.includes(t.pending));
-    assert.ok(!download({ preview: false }).includes(t.preview));
   }
 });
 

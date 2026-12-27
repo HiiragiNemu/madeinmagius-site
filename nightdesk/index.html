@@ -35,7 +35,8 @@
  </section>
  <div id="waiting" class="gm-dock">
   <div><strong id="lobbyName" dir="auto"></strong><small data-t="roomSub"></small></div>
-  <button class="primary" id="hostGroup" data-t="hostGroup"></button>
+  <button class="primary" id="openTalk" data-t="openTalk"></button>
+  <button id="hostGroup" data-t="hostGroup"></button>
   <button id="joinGroup" data-t="joinGroup"></button>
   <button id="openBook" data-t="gmBook"></button>
  </div>
@@ -45,6 +46,8 @@
   <button id="linkMore" data-t="inviteMore"></button>
  </div>
  <div id="bar" hidden>
+  <button id="talkLog" hidden></button>
+  <button id="talkDrafts" hidden></button>
   <button id="hint" data-t="hint"></button>
   <label id="line"><i>&gt;</i><input id="command" maxlength="256" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
   <div id="matches" aria-live="polite" hidden></div>
@@ -73,7 +76,7 @@
    <small id="gmTitleHint" data-t="tableHint"></small>
    <output id="gmTitleStatus" aria-live="polite"></output>
   </div>
-  <div class="gm-tools"><button id="gmStart">主持自由团</button><button id="gmInvite">加入跑团</button></div>
+  <div class="gm-tools"><button id="gmTalk">自由模式开团</button><button id="gmStart">轮流开团</button><button id="gmInvite">加入跑团</button></div>
   <div id="gmSeatRow"><span>指定行动</span><div id="gmSeats"></div></div>
   <div id="gmHost">
    <div id="cueTab" class="gm-tools"><button id="cueTabQuick" aria-pressed="true">即时台</button><button id="cueTabOpen" aria-pressed="false">主持稿</button></div>

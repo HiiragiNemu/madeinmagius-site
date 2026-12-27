@@ -342,6 +342,19 @@ body.cinema #viewer #room canvas{cursor:none}
 #viewer .gm-dock button{min-width:148px;padding:9px 22px;border:1px solid #8a704a;background:#151814;color:#ffe4ae}
 #viewer .gm-dock .primary{color:#20170b;background:#ffda88}
 #viewer .gm-dock button:hover{box-shadow:0 0 16px #ffda8860;border-color:#ffeabd}
+#viewer #waiting.gm-dock button{min-width:0;padding-inline:16px}
+#viewer #waiting.gm-dock #openTalk{padding-inline:24px}
+#bar:has(#talkLog:not([hidden])) #command{padding-inline:9px}
+@media(max-width:700px){
+ #viewer #waiting.gm-dock{gap:6px;padding-inline:8px}
+ #viewer #waiting.gm-dock :is(button,#openTalk){min-width:0;padding:9px 4px}
+ #bar:has(#talkLog:not([hidden])){flex-wrap:wrap}
+ #bar:has(#talkLog:not([hidden])) #line{min-width:45%}
+}
+@media(max-width:390px){
+ #viewer #waiting.gm-dock :is(button,#openTalk){font-size:14px}
+ #viewer #waiting.gm-dock #openBook{flex:.82}
+}
 body.cinema #viewer .gm-dock{display:none}
 @media(max-width:700px){#viewer .gm-dock div{display:none}#viewer .gm-dock button{min-width:0;flex:1;padding-inline:5px}}
 #gmPanel{width:min(568px,46vw);max-width:98vw;max-height:94dvh;margin:auto 2vw auto auto;box-shadow:0 15px 60px #0008;background:var(--bg);font:16px/1.5 var(--pixel)}

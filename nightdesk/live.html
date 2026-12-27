@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820"><title>夜班书桌 · MAGIUS NIGHTDESK</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./app-icon.svg"><link rel="apple-touch-icon" href="./app-icon-192.png">
-<link rel="stylesheet" href="./style.css?build=e406a4f7c7ec1a14"><script type="module" src="./app.js?build=e406a4f7c7ec1a14"></script>
+<link rel="stylesheet" href="./style.css?build=f89917749f62d5c9"><script type="module" src="./app.js?build=f89917749f62d5c9"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -17,6 +17,10 @@
 <header>
  <a href="./" id="wordmark"><img width="40" height="40" src="./app-icon.svg" alt=""><span>MAGIUS<small>NIGHTDESK</small></span></a>
  <nav><button id="play" data-t="play" aria-pressed="true"></button><button id="edit" data-t="edit"></button></nav><div class="station"><span id="live"></span> <b id="name"></b> <span id="turn"></span></div>
+ <div class="author-shortcuts">
+  <button id="authorLinks" type="button" aria-haspopup="dialog" aria-controls="authorPanel"><span></span><span></span></button>
+  <a id="sponsor" target="_blank" rel="noopener noreferrer" href="https://afdian.com/a/madeinmagius"><span aria-hidden="true">♥</span><span></span></a>
+ </div>
  <div class="tools"><button id="crt" aria-haspopup="dialog" aria-controls="optics">CRT</button><button id="gear" data-t="gear"></button><button id="gm" aria-haspopup="dialog" aria-controls="gmPanel">GM</button><button id="connect" data-t="connect"></button><select id="locale"></select></div>
 </header>
 <main id="viewer">
@@ -58,7 +62,15 @@
 </main>
 <main id="studio" hidden></main>
 <div id="tube-glass" aria-hidden="true"><div id="tube-raster"></div></div></div></div>
-<dialog id="optics" aria-labelledby="optics-title"><div class="cap"><small id="signal-version">0.8.6</small>
+<dialog id="authorPanel" aria-labelledby="authorTitle">
+ <div class="cap"><strong id="authorTitle"></strong><button class="close" type="button" data-t="close"></button></div>
+ <div id="authorList"></div>
+ <div class="author-foot">
+  <p id="authorRights"></p>
+  <span lang="en">Made with ❤️ by MadeInMagius</span>
+ </div>
+</dialog>
+<dialog id="optics" aria-labelledby="optics-title"><div class="cap"><small id="signal-version">0.8.7</small>
  <strong data-t="optics" id="optics-title"></strong><button class="close" data-t="close"></button>
 </div><div class="stack" id="optics-controls"></div></dialog>
 <dialog id="settings"><div class="cap"><strong data-t="gear"></strong><button class="close" data-t="close"></button></div><div class="stack">

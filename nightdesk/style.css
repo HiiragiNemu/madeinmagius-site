@@ -407,6 +407,9 @@ body.cinema #viewer .gm-dock{display:none}
 
 #room.touring canvas{cursor:grab}
 #room.touring canvas:active{cursor:grabbing}
+#viewer #restoreSignal,#opt-restore{background:var(--accent);color:var(--deep);border-color:var(--deep)}
+#signal-version{font-size:14px;color:var(--deep)}
+@media(max-width:760px){#viewer .camera:has(#restoreSignal:not([hidden])){flex-wrap:wrap;justify-content:flex-end}}
 #tourStrip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#080d10cf;color:#ddd4bb;border:1px solid #b2a57a50;padding:5px;white-space:nowrap}
 #tourStrip small{margin:0 8px}
 #tourStrip button{padding:5px 10px}

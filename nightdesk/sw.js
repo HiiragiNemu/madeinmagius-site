@@ -1,8 +1,8 @@
-const VERSION = "a9c975545a5b94804bdf426d"
+const VERSION = "2cd784b8849f68a4c2064597"
 const FILES = {
-  "index.html": "sha256-VPSpOzmrvZBhGkrUHabPNVAhJGqNBhC81FMrdt589lk=",
-  "style.css": "sha256-lpZaz911RMxw9GOJ31tZRNSS79xuPu4Crm0sieSJVZc=",
-  "app.js": "sha256-Eu/2JEFCRBpYIlS4vVBd9KK5p9Grmh/lbYH8oBfjkhY=",
+  "index.html": "sha256-kOlzHbwBcWmE8TfKdRuJYqh3zigbHvejGeFun7AgT9E=",
+  "style.css": "sha256-6zhtuS1Gjd+Tw/6h1oU2b0QQm4NOYI8PxVJgt5/RnzI=",
+  "app.js": "sha256-r9O3cgL3RX7PGLyx1udUUTJmWrP626UlZOuB/qgq1eM=",
   "manifest.webmanifest": "sha256-RpNOP1V/iDylzBg0w9YNmOiETC7dYs1QrqYcwt/Yq98=",
   "app-icon.svg": "sha256-271UAqU2iyyu1Qwafp++eBKa81yiuw/NMmP6Q1wkHi0=",
   "app-icon-192.png": "sha256-16IfcYBGWmmpboSn2igWc5aMpKKM/LTAYMN2jBm7uQY=",
@@ -10,6 +10,7 @@ const FILES = {
   "fonts/fusion-pixel-12px-monospaced-ja.2026.07.20.woff2": "sha256-xZxAZz/n5mQWk9qTIkWWyIr0+uRkYR+okTG+jsvesyo=",
   "fonts/fusion-pixel-12px-monospaced-zh_hans.2026.07.20.woff2": "sha256-egiqK/iXDRC8D5Aukla4ZijxfhGe/Nm7zWxKFpKQ2Gc="
 }
+const ASSET_VERSION = "b14e1aaed4e52ab5"
 // build.mjs supplies VERSION and FILES (an exact path -> SRI map).
 const scope = self.registration.scope
 const prefix = 'nightdesk:' + scope + ':'
@@ -20,13 +21,13 @@ const shell = new Map(Object.entries(FILES).map(([name, hash]) => [
   name === 'index.html' ? scope : new URL(name, scope).href, hash
 ]))
 
-// Install a complete, matching release or keep the previous one. Do not force
-// an update while another window may be editing an unsaved story.
+// Only take over after every file has passed integrity. No document reload:
+// running sessions and unsaved editors keep their in-memory code and state.
 self.addEventListener('install', event => {
   const requests = Array.from(shell, ([url, integrity]) => new Request(url, {
     integrity, cache: 'reload', mode: 'same-origin', credentials: 'omit', redirect: 'error'
   }))
-  event.waitUntil(caches.open(current).then(cache => cache.addAll(requests)))
+  event.waitUntil(caches.open(current).then(cache => cache.addAll(requests)).then(()=>self.skipWaiting()))
 })
 
 self.addEventListener('activate', event => {
@@ -47,6 +48,12 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url)
   url.hash = ''
   if (request.mode === 'navigate') url.search = ''
+  else if (/^\?asset=[a-f0-9]{16}$/.test(url.search) &&
+    ['app.js','style.css'].some(name=>url.origin+url.pathname===new URL(name,scope).href)){
+    // An older worker must not serve its own asset for a newer document.
+    if (url.search !== '?asset=' + ASSET_VERSION) return
+    url.search=''
+  }
   const key = url.href === index ? scope : url.href
   if (!shell.has(key)) return
   event.respondWith(caches.match(key, { cacheName: current }).then(hit => hit || fetch(request)))

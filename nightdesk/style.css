@@ -391,6 +391,8 @@ body.cinema #viewer .gm-dock{display:none}
 #gmQuick .gm-group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 #gmQuick .gm-group span{grid-column:1/-1;font-size:14px;color:var(--muted)}
 #gmQuick button{padding:5px 1px}
+#gmQuick .gm-curtains{grid-template-columns:repeat(3,minmax(0,1fr))}
+#gmQuick .gm-curtains button{white-space:normal;overflow-wrap:anywhere;height:100%}
 #gmQuick .gm-group button:hover{background:var(--accent);color:var(--deep)}
 #gmQuick.gm-live button{border-color:#c25932}
 #gmQuick [data-fx=red],#gmQuick [data-fx=violet],#gmQuick [data-fx=emerald]{border-left:5px solid #fa6046}
@@ -407,15 +409,16 @@ body.cinema #viewer .gm-dock{display:none}
 
 #room.touring canvas{cursor:grab}
 #room.touring canvas:active{cursor:grabbing}
-#viewer #restoreSignal,#opt-restore{background:var(--accent);color:var(--deep);border-color:var(--deep)}
 #signal-version{font-size:14px;color:var(--deep)}
-@media(max-width:760px){#viewer .camera:has(#restoreSignal:not([hidden])){flex-wrap:wrap;justify-content:flex-end}}
 #tourStrip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#080d10cf;color:#ddd4bb;border:1px solid #b2a57a50;padding:5px;white-space:nowrap}
 #tourStrip small{margin:0 8px}
 #tourStrip button{padding:5px 10px}
 body.cinema #tourStrip,#viewer #room.touring+#reading{display:none}
 @media(max-width:590px){#tourStrip{flex-wrap:wrap;justify-content:center}#tourStrip small{width:100%;text-align:center}#viewer .camera{max-width:99%;white-space:nowrap}#viewer .camera button{font-size:12px;padding:5px 4px}}
 @media(max-width:385px){#viewer .camera #fullscreen{display:none}}
+@media(max-width:560px){#viewer .camera:lang(en) button{font-size:11px;padding-inline:3px}}
+@media(max-width:445px){#viewer .camera:lang(en) button{padding-inline:2px;font-size:10px}}
+@media(max-width:350px){#viewer .camera button{padding-inline:2px;font-size:11px}#viewer .camera:lang(en) button{font-size:9px}}
 
 /* Host cue book: a cue strip sits beside the in-world preview, not over the CRT. */
 #cueTab{margin-bottom:7px}

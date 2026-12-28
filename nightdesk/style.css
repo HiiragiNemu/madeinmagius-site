@@ -537,6 +537,46 @@ html.virtual-landscape #viewer #seat{overflow:hidden;text-overflow:ellipsis;whit
 html.virtual-landscape #viewer #text{inset:42px 10px 6px}
 html.virtual-landscape body>#message{top:calc(var(--play-start) + var(--play-length) / 2);bottom:auto;transform:translate(-50%,-50%) rotate(90deg);max-width:calc(var(--play-length) - 30px)}
 
+/* One command line is present at every desk, including the local preview.
+   A narrow landscape still leaves a usable text target. */
+#deskControls{display:flex;align-items:center;min-width:0;gap:12px;background:#0d1010;border-top:1px solid #574a36;padding:9px clamp(10px,2.1vw,42px)}
+#deskControls #bar{flex:1;min-width:0;border:0;padding:0}
+#deskControls .gm-dock{padding:0;min-height:0;border:0;gap:7px;background:none}
+#deskControls #waiting.gm-dock :is(button,#openTalk),#deskControls #operate button{padding:9px 13px;white-space:nowrap;min-width:0}
+#deskControls #bar #endPreview{color:#ffc97c;border-color:#ae7948}
+#deskControls #line{min-width:80px}
+#deskControls #bar #submit{min-width:4.2em}
+#deskControls .gm-dock>div{display:none}
+#deskControls #waiting #openTalk{position:relative;padding-block:4px}
+#deskControls #waiting #openTalk::after{content:'Google STUN · IP';display:block;font-size:10px;color:#d8b784}
+
+#deskControls #waiting #openTalk{border-color:#896f47}
+#viewer #tvPower::before{content:'⏻';display:inline-block;margin-right:.36em;font-family:system-ui}
+#viewer #tvPower[aria-pressed=true]{background:#0f1615cb;border-color:#706049;color:#e4dcc8}
+#viewer #tvPower[aria-pressed=true]::before{color:#ff965d}
+#viewer #tvPower[aria-pressed=false]{color:#ffd794;border-color:#dfa358;background:#301f10}
+#viewer.screen-sleep :is(#reading,#text,#hints,#comms){display:none}
+#viewer.screen-sleep #line{opacity:.72}
+body.cinema #viewer #deskControls{height:0;border:0;padding:0}
+#viewer #bar:has(#hint[hidden]) #restart:not([hidden]){display:block}
+@media(max-width:1030px),(max-height:520px){
+ #deskControls{padding:5px 8px;gap:6px}
+ #deskControls #waiting.gm-dock :is(button,#openTalk),#deskControls #operate button,#deskControls #bar button{padding:6px 8px;font-size:14px}
+ #deskControls #bar #command{padding:6px 5px}
+ #deskControls .gm-dock{gap:4px}
+}
+@media(max-width:730px){
+ #deskControls{flex-wrap:wrap;gap:5px}
+ #deskControls #bar{flex-basis:100%}
+ #deskControls .gm-dock{width:100%;overflow-x:auto}
+ #deskControls #waiting.gm-dock :is(button,#openTalk){flex:auto}
+}
+html.virtual-landscape #deskControls{flex-wrap:nowrap;gap:5px;padding:4px 6px}
+html.virtual-landscape #deskControls .gm-dock{width:auto;min-height:0;padding:0;overflow:visible}
+html.virtual-landscape #deskControls #bar{flex-basis:0;padding:0}
+html.virtual-landscape #deskControls #waiting.gm-dock :is(button,#openTalk){padding:6px 5px;font-size:13px}
+@media(max-width:630px){#viewer #tvPower{font-size:0}#viewer #tvPower::before{font-size:14px;margin:0}}
+
 /* NIGHTDESK • manuscript window. The shell supplies both phosphor and paper palettes. */
 .editor {
   container: manuscript / inline-size;
@@ -752,6 +792,8 @@ dialog.sketch {width:min(760px,94vw);max-height:92dvh}
  #peers .peer-field label{font-size:16px}
  #peers .peer-note{font-size:15px}
 }
+
+#session [data-peer=vpnHint]{color:#e3ce9e;margin:0;padding:.48em .72em;background:#242319;border-left:3px solid #bc9859;line-height:1.5}
 
 /* Auxiliary keys stay alongside the station controls, outside the game view. */
 .author-shortcuts{display:flex;align-items:center;gap:4px;margin-left:auto;white-space:nowrap}

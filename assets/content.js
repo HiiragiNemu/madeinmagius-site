@@ -1,4 +1,4 @@
-import magirecoRelease from './magireco-release188.js';
+import magirecoRelease from './magireco-release189.js';
 import { makeWorksProgram, FEARS_RELEASE, STORIES_UNTOLD_RELEASE, WORKS_TEXT } from './works.js';
 export { makeWorksProgram, WORKS_TEXT };
 
@@ -292,10 +292,10 @@ function magirecoClientHtml() {
   const release=magirecoRelease, source=release.corresponding_source;
   return '<p class="content-kicker">MAGIRECO / ANDROID</p><h2>魔法纪录中文化私服</h2>' +
     '<article class="download-card"><h3>正式客户端 '+release.version+'</h3>' +
-    '<p>覆盖安装保留现有存档与资源；无需卸载。本版配套累计脚本 JS101、最终补丁 Pack68。</p>' +
-    '<p>1.8.8 修复在线歼灭战确认难度时报错、胜利后无法继续操作，以及部分国服导入档编辑后进入时出现的 409 错误。请保留编辑前的备份，直接覆盖安装，不要清除数据。已删除的内容不会自动恢复。角色档案战斗语音新增58条为列表字幕，原生全屏新增字幕补充不含在本次。</p>' +
+    '<p>覆盖安装保留现有存档与资源；无需卸载。本版配套累计脚本 JS102、最终补丁 Pack68。</p>' +
+    '<p>1.8.9 修复部分歼灭战活动加成、装备筛选、自动编成和历史活动重进问题，修正小丘比语音出场角色并补充字幕。请直接覆盖安装后更新资源，不要卸载或清除数据。本版是阶段修复版，未开放真人镜层联机或真人天梯，无需注册邮箱；原版镜层玩法不变。</p>' +
     '<p class="meta-line">版本代码：'+release.version_code+' · APK：'+release.size+' 字节</p>' +
-    '<a class="download-button" href="'+release.download+'" target="_blank" rel="noopener noreferrer">下载正式 APK ↗</a><p><a class="download-button" href="https://github.com/HiiragiNemu/ProgettoMagius-1/releases/tag/v1.8.8" target="_blank" rel="noopener noreferrer">手动下载全部资源（第 1–18 项）与导入说明 ↗</a></p>' +
+    '<a class="download-button" href="'+release.download+'" target="_blank" rel="noopener noreferrer">下载正式 APK ↗</a><p><a class="download-button" href="https://github.com/HiiragiNemu/ProgettoMagius-1/releases/tag/v1.8.9" target="_blank" rel="noopener noreferrer">手动下载全部资源（第 1–18 项）与导入说明 ↗</a></p>' +
     '<p>APK SHA-256：<code>'+release.sha256+'</code></p>' +
     '<p>对应源码 ZIP 精确绑定此正式 APK，包含 '+release.version+' 的对应源码、构建材料和许可证。</p>' +
     '<a class="download-button" href="'+source.url+'" target="_blank" rel="noopener noreferrer">下载对应源码 ZIP ↗</a>' +

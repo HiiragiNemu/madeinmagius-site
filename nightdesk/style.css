@@ -516,7 +516,7 @@ html.virtual-landscape #tube-shell{
  width:var(--play-length);height:100vw;margin:0;
  padding:env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top)
 }
-html.virtual-landscape dialog[open]:is(#settings,#optics,#session,#gmPanel,#authorPanel,#historyPanel){
+html.virtual-landscape dialog[open]:is(#settings,#optics,#session,#gmPanel,#authorPanel,#historyPanel,#savePanel){
  position:fixed;inset:calc(var(--play-start) + var(--play-length) / 2) auto auto 50%;
  transform:translate(-50%,-50%) rotate(90deg);height:auto;
  width:min(540px,calc(var(--play-length) - 32px));max-width:none;
@@ -554,7 +554,7 @@ html.virtual-landscape body>#message{top:calc(var(--play-start) + var(--play-len
 #deskControls #bar #submit{min-width:4.2em}
 #deskControls .gm-dock>div{display:none}
 #deskControls #waiting #openTalk{position:relative;padding-block:4px}
-#deskControls #waiting #openTalk::after{content:'CF + Google · IP';display:block;font-size:10px;color:#d8b784}
+#deskControls #waiting #openTalk::after{content:'JP · CF · Google';display:block;font-size:10px;color:#d8b784}
 
 #deskControls #waiting #openTalk{border-color:#896f47}
 #viewer.screen-sleep :is(#reading,#text,#hints,#comms){display:none}
@@ -602,14 +602,14 @@ body:has(#viewer:not([hidden])) dialog.room-look::backdrop{
 }
 body:has(#viewer:not([hidden])) dialog.room-look.look-drag::backdrop{cursor:grabbing}
 body:has(dialog.room-look[open]) #viewer :is(#tourStrip,.camera){visibility:hidden}
-body:has(#viewer:not([hidden])) dialog.room-look:is(#session,#historyPanel){margin:auto 2vw auto auto}
+body:has(#viewer:not([hidden])) dialog.room-look:is(#session,#savePanel,#historyPanel){margin:auto 2vw auto auto}
 @media(max-width:899px) and (orientation:portrait){
- html:not(.virtual-landscape) body:has(#viewer:not([hidden])) dialog.room-look:is(#session,#historyPanel,#gmPanel,#optics){
+ html:not(.virtual-landscape) body:has(#viewer:not([hidden])) dialog.room-look:is(#session,#savePanel,#historyPanel,#gmPanel,#optics){
   margin:auto auto 0;max-height:65dvh
  }
 }
 @media(max-width:899px) and (orientation:landscape){
- html:not(.virtual-landscape) body:has(#viewer:not([hidden])) dialog.room-look:is(#gmPanel,#session,#historyPanel){
+ html:not(.virtual-landscape) body:has(#viewer:not([hidden])) dialog.room-look:is(#gmPanel,#session,#savePanel,#historyPanel){
   width:min(514px,max(320px,64vw),88vw);margin:auto 0 auto auto;max-height:96dvh
  }
  html:not(.virtual-landscape) body:has(#viewer:not([hidden])) dialog.room-look:is(#settings,#optics){
@@ -619,11 +619,31 @@ body:has(#viewer:not([hidden])) dialog.room-look:is(#session,#historyPanel){marg
  html:not(.virtual-landscape) body:has(#gmPanel[open]) #viewer #room{inset:0;height:100%}
 }
 /* In a CSS-rotated portrait viewport, physical Y is the play surface's X. */
-html.virtual-landscape body:has(#viewer:not([hidden])) dialog.room-look[open]:is(#gmPanel,#session,#historyPanel,#settings,#optics){
+html.virtual-landscape body:has(#viewer:not([hidden])) dialog.room-look[open]:is(#gmPanel,#session,#savePanel,#historyPanel,#settings,#optics){
  --sheet:min(540px,max(320px,calc(var(--play-length) * .64)),calc(var(--play-length) - 16px));
  width:var(--sheet);top:calc(var(--play-start) + var(--play-length) - 8px - var(--sheet) / 2)
 }
 html.virtual-landscape body:has(#gmPanel[open]) #viewer #room{inset:0;height:100%}
+
+#savePanel{width:min(510px,95vw);max-height:90dvh;overscroll-behavior:contain}
+#savePanel .save-body{padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;font-size:16px}
+#savePanel p{margin:0;line-height:1.55;overflow-wrap:anywhere}
+#savePanel .save-body>p:first-child{color:var(--muted);font-size:14px}
+#savePanel .save-heading,#savePanel .save-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#savePanel .save-heading{justify-content:space-between}
+#savePanel .save-actions button{flex:1}
+#savePanel :is(.save-heading,.save-actions) button{padding:8px 10px;min-height:40px}
+#saveList{width:100%;padding:10px 6px}
+#saveExcerpt{padding:10px 12px;border-left:3px solid var(--accent);background:var(--panel);white-space:pre-line}
+#savePanel :is(#saveNote,#saveExcerpt):empty{display:none}
+#saveNote{color:var(--accent)}
+#saveCloud{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:590px){
+ #viewer .camera{overflow-x:auto;max-width:98vw}
+ #viewer .camera button{flex:none}
+ #savePanel .save-body{padding:12px;gap:9px}
+ #savePanel .save-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 
 /* NIGHTDESK • manuscript window. The shell supplies both phosphor and paper palettes. */
 .editor {
@@ -878,6 +898,10 @@ html.virtual-landscape #replyDock{padding:5px 10px}
 #peers[data-phase=retry] .peer-actions:has([data-peer=join]){order:-2}
 #peers[data-phase=retry] [data-peer=backToLobby]{order:-1}
 #peers [data-peer=tryBridge]{order:-3}
+
+#peers [data-peer=approve]{order:-4;min-height:48px}
+#peers [data-peer=useManual]{order:-2;min-height:42px}
+#peers:has([data-peer=approve]:not([hidden])) [data-peer=step]{order:-5}
 
 /* Auxiliary keys stay alongside the station controls, outside the game view. */
 .author-shortcuts{display:flex;align-items:center;gap:4px;margin-left:auto;white-space:nowrap}

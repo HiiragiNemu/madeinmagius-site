@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820"><title>夜班书桌 · MAGIUS NIGHTDESK</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./app-icon.svg"><link rel="apple-touch-icon" href="./app-icon-192.png">
-<link rel="stylesheet" href="./style.css?asset=478d755c8d547964"><script type="module" src="./app.js?asset=478d755c8d547964"></script>
+<link rel="stylesheet" href="./style.css?asset=ccd70e1a98dba6f5"><script type="module" src="./app.js?asset=ccd70e1a98dba6f5"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -34,7 +34,7 @@
   <span id="soundClue" role="status" aria-live="polite"></span>
   <span id="answer" role="status" aria-live="polite"></span>
   <div id="room"></div><div id="reading"></div>
-  <div class="camera"><button id="historyButton" aria-haspopup="dialog" aria-controls="historyPanel" data-t="lineLog"></button><button id="transcript" data-t="excerpt"></button><button id="immersion"></button><button id="fullscreen" data-t="full"></button></div>
+  <div class="camera"><button id="saveButton" type="button" aria-haspopup="dialog" aria-controls="savePanel" data-t="saves"></button><button id="historyButton" aria-haspopup="dialog" aria-controls="historyPanel" data-t="lineLog"></button><button id="transcript" data-t="excerpt"></button><button id="immersion"></button><button id="fullscreen" data-t="full"></button></div>
   <div id="tourStrip" hidden>
    <small data-t="lookHelp"></small>
    <button id="returnDesk" data-t="goDesk"></button><button id="leftView" data-t="leftView"></button><button id="turnRoom" data-t="turnRoom"></button><button id="rightView" data-t="rightView"></button>
@@ -73,6 +73,24 @@
 </main>
 <main id="studio" hidden></main>
 <div id="tube-glass" aria-hidden="true"><div id="tube-raster"></div></div></div></div>
+<dialog id="savePanel" aria-labelledby="saveTitle">
+ <div class="cap"><strong id="saveTitle" data-t="saveTitle"></strong><button class="close" type="button" data-t="close"></button></div>
+ <div class="save-body">
+  <p data-t="saveAbout"></p>
+  <div class="save-heading"><label for="saveList" data-t="saveHere"></label><button id="saveManual" type="button" data-t="saveManual"></button></div>
+  <select id="saveList" aria-describedby="saveExcerpt"></select>
+  <p id="saveExcerpt"></p>
+  <div class="save-actions">
+   <button id="saveResume" type="button" class="primary" data-t="saveResume"></button>
+   <button id="saveExport" type="button" data-t="saveExport"></button>
+   <button id="saveImport" type="button" data-t="saveImport"></button>
+   <button id="saveDelete" type="button" data-t="remove"></button>
+  </div>
+  <input id="saveFile" type="file" accept=".json,application/json" hidden>
+  <p id="saveNote" role="status"></p>
+  <section id="saveCloud" hidden></section>
+ </div>
+</dialog>
 <dialog id="historyPanel" aria-labelledby="historyTitle">
  <div class="cap"><strong id="historyTitle" data-t="lineLog"></strong><small id="historyCount"></small><button class="close" type="button" data-t="close"></button></div>
  <div class="line-tools"><input id="historyFind" type="search" autocomplete="off" spellcheck="false"><button id="historyClear" type="button" data-t="clearLines"></button></div>
@@ -87,7 +105,7 @@
   <span lang="en">Made with ❤️ by MadeInMagius</span>
  </div>
 </dialog>
-<dialog id="optics" aria-labelledby="optics-title"><div class="cap"><small id="signal-version">0.8.12</small>
+<dialog id="optics" aria-labelledby="optics-title"><div class="cap"><small id="signal-version">0.8.13</small>
  <strong data-t="optics" id="optics-title"></strong><button class="close" data-t="close"></button>
 </div><div class="stack" id="optics-controls"></div></dialog>
 <dialog id="settings"><div class="cap"><strong data-t="gear"></strong><button class="close" data-t="close"></button></div><div class="stack">

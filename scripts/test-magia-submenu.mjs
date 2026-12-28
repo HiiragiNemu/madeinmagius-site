@@ -560,7 +560,7 @@ test('Nightdesk keeps the original three groups intact and supports direct deskt
       assert.ok(html.includes(t.deskName));
       assert.ok(html.includes(sub==='nightdesk-edit'?'href="./nightdesk/#edit"':'href="./nightdesk/"'));
       assert.ok(!html.includes('github.com'));
-      assert.ok(html.includes('0.8.11 PREVIEW'));
+      assert.ok(html.includes('0.8.12 PREVIEW'));
       if (sub !== 'nightdesk-edit') assert.match(html,/自由模式|自由会話|Free chat/);
       if(sub==='nightdesk-guide'){
         assert.ok(html.includes(t.deskShareTip));

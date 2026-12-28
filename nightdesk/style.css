@@ -554,7 +554,7 @@ html.virtual-landscape body>#message{top:calc(var(--play-start) + var(--play-len
 #deskControls #bar #submit{min-width:4.2em}
 #deskControls .gm-dock>div{display:none}
 #deskControls #waiting #openTalk{position:relative;padding-block:4px}
-#deskControls #waiting #openTalk::after{content:'Google STUN · IP';display:block;font-size:10px;color:#d8b784}
+#deskControls #waiting #openTalk::after{content:'CF + Google · IP';display:block;font-size:10px;color:#d8b784}
 
 #deskControls #waiting #openTalk{border-color:#896f47}
 #viewer.screen-sleep :is(#reading,#text,#hints,#comms){display:none}
@@ -594,6 +594,36 @@ html.virtual-landscape #deskControls #waiting.gm-dock :is(button,#openTalk){padd
 #historyList li div{margin-top:5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 #historyPanel p{color:#acb7ac;margin:0;padding:10px 16px;font-size:14px;line-height:1.45}
 #historyPanel #historyEmpty{text-align:center;padding:35px}
+
+/* Preserve native dialog modality. Only the visible room behind the sheet
+   accepts camera gestures, not keystrokes or clicks on the scene. */
+body:has(#viewer:not([hidden])) dialog.room-look::backdrop{
+ backdrop-filter:none;background:#05060916;cursor:grab;touch-action:none
+}
+body:has(#viewer:not([hidden])) dialog.room-look.look-drag::backdrop{cursor:grabbing}
+body:has(dialog.room-look[open]) #viewer :is(#tourStrip,.camera){visibility:hidden}
+body:has(#viewer:not([hidden])) dialog.room-look:is(#session,#historyPanel){margin:auto 2vw auto auto}
+@media(max-width:899px) and (orientation:portrait){
+ html:not(.virtual-landscape) body:has(#viewer:not([hidden])) dialog.room-look:is(#session,#historyPanel,#gmPanel,#optics){
+  margin:auto auto 0;max-height:65dvh
+ }
+}
+@media(max-width:899px) and (orientation:landscape){
+ html:not(.virtual-landscape) body:has(#viewer:not([hidden])) dialog.room-look:is(#gmPanel,#session,#historyPanel){
+  width:min(514px,max(320px,64vw),88vw);margin:auto 0 auto auto;max-height:96dvh
+ }
+ html:not(.virtual-landscape) body:has(#viewer:not([hidden])) dialog.room-look:is(#settings,#optics){
+  width:min(390px,72vw);margin:auto 0 auto auto;max-height:96dvh
+ }
+ html:not(.virtual-landscape) body.rig-open #tube-shell{height:100dvh}
+ html:not(.virtual-landscape) body:has(#gmPanel[open]) #viewer #room{inset:0;height:100%}
+}
+/* In a CSS-rotated portrait viewport, physical Y is the play surface's X. */
+html.virtual-landscape body:has(#viewer:not([hidden])) dialog.room-look[open]:is(#gmPanel,#session,#historyPanel,#settings,#optics){
+ --sheet:min(540px,max(320px,calc(var(--play-length) * .64)),calc(var(--play-length) - 16px));
+ width:var(--sheet);top:calc(var(--play-start) + var(--play-length) - 8px - var(--sheet) / 2)
+}
+html.virtual-landscape body:has(#gmPanel[open]) #viewer #room{inset:0;height:100%}
 
 /* NIGHTDESK • manuscript window. The shell supplies both phosphor and paper palettes. */
 .editor {
@@ -842,6 +872,12 @@ html.virtual-landscape #session #peers{padding:10px 14px;font-size:15px;gap:8px}
 #session #peers[data-phase=answer] [data-peer=output]{font-size:16px;min-height:44px;max-height:70px}
 html.virtual-landscape #session>.cap{padding-block:5px}
 html.virtual-landscape #replyDock{padding:5px 10px}
+
+#peers[data-phase=retry] [data-peer=status]{order:-4;color:var(--ink);border-left:3px solid var(--accent);padding:8px 12px;background:#1a2921}
+#peers[data-phase=retry] .peer-field:not([hidden]){order:-3}
+#peers[data-phase=retry] .peer-actions:has([data-peer=join]){order:-2}
+#peers[data-phase=retry] [data-peer=backToLobby]{order:-1}
+#peers [data-peer=tryBridge]{order:-3}
 
 /* Auxiliary keys stay alongside the station controls, outside the game view. */
 .author-shortcuts{display:flex;align-items:center;gap:4px;margin-left:auto;white-space:nowrap}

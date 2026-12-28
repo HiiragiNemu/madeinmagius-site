@@ -498,10 +498,44 @@ body.cinema #tourStrip,#viewer #room.touring+#reading{display:none}
 #soundControls label{font-size:15px}
 #soundClue{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-#landscape-hint {display:none}
-@media (orientation:portrait) and (pointer:coarse) {
- #viewer:not([hidden]) #landscape-hint {display:grid;position:fixed;inset:0;z-index:1000;place-items:center;background:#0a1116;color:#ccede3;font:18px var(--pixel);text-align:center;padding:20px}
+#landscape-hint{position:fixed;inset:0;z-index:1000;display:grid;align-content:center;justify-items:center;gap:12px;background:#0d1010;color:#ffe4ae;font:18px/1.6 var(--pixel);text-align:center;padding:20px}
+#landscape-hint p{max-width:20em;margin:0 0 8px;text-wrap:balance}
+#landscape-hint button{width:min(100%,270px);min-height:46px;background:#151814;color:#ffe4ae;border-color:#8a704a}
+#landscape-hint .primary{color:#20170b;background:#ffda88}
+#landscape-exit{position:absolute;z-index:2;left:5px;top:4px;background:#0d1010df;color:#ffe4ae;border-color:#8a704a;font-size:13px;min-height:32px;padding:5px 7px}
+/* Rotate only the play surface. Top-layer modals do not inherit transforms. */
+html.virtual-landscape,html.virtual-landscape body{overflow:hidden}
+html.virtual-landscape #tube-shell{
+ position:fixed;top:var(--play-start);left:100%;transform-origin:0 0;transform:rotate(90deg);
+ width:var(--play-length);height:100vw;margin:0;
+ padding:env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top)
 }
+html.virtual-landscape dialog[open]:is(#settings,#optics,#session,#gmPanel,#authorPanel){
+ position:fixed;inset:calc(var(--play-start) + var(--play-length) / 2) auto auto 50%;
+ transform:translate(-50%,-50%) rotate(90deg);height:auto;
+ width:min(540px,calc(var(--play-length) - 32px));max-width:none;
+ /* Override the portrait-only bottom sheet when the GM host is visible. */
+ margin:0!important;max-height:94vw!important
+}
+html.virtual-landscape #viewer #room{position:absolute;inset:0;height:100%}
+html.virtual-landscape #viewer #reading{display:none}
+html.virtual-landscape body:not(.cinema,.rig-open) #tube-ui header{display:flex;flex-wrap:nowrap;gap:4px;padding:3px 6px;overflow-x:auto}
+html.virtual-landscape #tube-ui header .tools{width:auto;flex:none;margin-left:auto}
+html.virtual-landscape #tube-ui header #wordmark span{display:none}
+html.virtual-landscape #tube-ui header :is(nav,.tools,.author-shortcuts)>*{flex:none;min-width:max-content}
+html.virtual-landscape #tube-ui header #locale{flex:none;width:82px}
+html.virtual-landscape #viewer .camera{left:auto;right:5px;top:4px;transform:none;max-width:calc(100% - 130px);overflow-x:auto}
+html.virtual-landscape #viewer .camera button{flex:none;font-size:13px;padding:5px 6px;min-height:32px}
+html.virtual-landscape #viewer .gm-dock{min-height:44px;padding:5px 8px}
+html.virtual-landscape #viewer #bar{padding-block:4px}
+html.virtual-landscape #viewer #bar :is(button,#command){padding-block:6px}
+html.virtual-landscape #viewer #bar #line{min-width:100px}
+html.virtual-landscape #viewer #bar:has(#talkLog:not([hidden])){flex-wrap:wrap}
+html.virtual-landscape #viewer #bar button{flex:none}
+html.virtual-landscape #viewer #comms{max-width:95%}
+html.virtual-landscape #viewer #seat{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.virtual-landscape #viewer #text{inset:42px 10px 6px}
+html.virtual-landscape body>#message{top:calc(var(--play-start) + var(--play-length) / 2);bottom:auto;transform:translate(-50%,-50%) rotate(90deg);max-width:calc(var(--play-length) - 30px)}
 
 /* NIGHTDESK • manuscript window. The shell supplies both phosphor and paper palettes. */
 .editor {
@@ -703,6 +737,16 @@ dialog.sketch {width:min(760px,94vw);max-height:92dvh}
 #peers .peer-actions:has([data-peer=leave]){order:2}
 #peers .peer-note{line-height:1.4}
 #peers [data-peer=output],#peers [data-peer=input]{scroll-margin-top:72px}
+#networkDiagnostics,.peer-diag{min-width:0}
+.peer-diag{border:1px solid var(--line);font-size:16px;overflow-wrap:anywhere}
+.peer-diag summary{cursor:pointer;padding:11px 12px;min-height:44px;background:var(--panel)}
+.peer-diag summary:focus-visible{outline-offset:-3px}
+.peer-diag[open]>*:not(summary){margin:10px 12px;line-height:1.5}
+.peer-diag [data-peer=diagCurrent],.peer-diag [data-peer=diagHistory]{white-space:pre-line}
+.peer-diag [data-peer=diagHistory]{border-top:1px dotted var(--line);padding-top:8px;color:var(--muted);max-height:12em;overflow:auto}
+.peer-diag [data-peer=diagMessage]:empty{display:none}
+.peer-diag textarea{display:block;width:calc(100% - 24px);min-height:5em}
+.peer-diag .peer-actions button{min-height:44px;white-space:normal;flex:1 1 auto;padding:7px 10px}
 @media(max-width:460px){
  #peers .peer-actions button{flex:1 1 7.8em}
  #peers .peer-field label{font-size:16px}

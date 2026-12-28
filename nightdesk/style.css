@@ -638,6 +638,24 @@ html.virtual-landscape body:has(#gmPanel[open]) #viewer #room{inset:0;height:100
 #savePanel :is(#saveNote,#saveExcerpt):empty{display:none}
 #saveNote{color:var(--accent)}
 #saveCloud{border-top:1px solid var(--line);padding-top:12px}
+#saveCloud summary{cursor:pointer;line-height:1.55;padding:9px 5px;color:var(--accent);overflow-wrap:anywhere}
+#saveCloud summary:focus-visible{outline-offset:1px}
+#cloudBody,#cloudLogin,#cloudChallenge,#cloudSession{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#cloudBody{padding-top:8px}
+#saveCloud p,#cloudPermission{font-size:14px;line-height:1.55}
+#cloudScope,#cloudLogin>p{color:var(--muted)}
+#cloudPermission{display:flex;align-items:flex-start;gap:9px;cursor:pointer}
+#cloudConsent{flex:none;width:20px;height:20px;accent-color:var(--accent);margin:1px 0}
+#cloudEmail,#cloudCode{width:100%;min-height:44px;padding:8px;font-size:16px}
+#cloudCode{font:20px monospace;letter-spacing:.28em}
+#cloudSlot{padding:10px;border-left:3px solid var(--accent);background:var(--panel);white-space:pre-line}
+#cloudDetails{scroll-margin-block-start:56px}
+#cloudAccount,#cloudTransfers{display:flex;flex-wrap:wrap;gap:7px}
+#saveCloud button{flex:1 1 124px;padding:8px;min-height:42px;white-space:normal;overflow-wrap:anywhere}
+#cloudDelete{color:#fbac93;border-color:#a96b56}
+[data-theme=paper] #cloudDelete{color:#862c16}
+#cloudStatus{color:var(--accent)}
+#cloudStatus:empty{display:none}
 @media(max-width:590px){
  #viewer .camera{overflow-x:auto;max-width:98vw}
  #viewer .camera button{flex:none}

@@ -1,8 +1,8 @@
-const VERSION = "85433755b7836df5d19206a0"
+const VERSION = "be394fa70fb9955329502a4a"
 const FILES = {
-  "index.html": "sha256-ml5BQrJtKfxCW+jIWHQge0vwSwx1bku4n27qCmO0HTA=",
-  "style.css": "sha256-YqbXFW3Un8DQYYse0r9cma5IXSA3c1o39pTnkqY+pG8=",
-  "app.js": "sha256-Rk+72cyc77zHbBwjnhoYk+UA98AqPkNKHr9b8aNvq2A=",
+  "index.html": "sha256-poRF4AZoVeTydWIjOlU6wDR+dNzRxPjFfMnSYIsKAIs=",
+  "style.css": "sha256-Otf93UvR84oKp4epxSk4Dp7g7tFnKMc6Sd/Vs+HYdVM=",
+  "app.js": "sha256-nuozo6/Y2ND9ZDALZTjJy7r0RPJvNOxjaLuz5M77RB4=",
   "manifest.webmanifest": "sha256-RpNOP1V/iDylzBg0w9YNmOiETC7dYs1QrqYcwt/Yq98=",
   "app-icon.svg": "sha256-271UAqU2iyyu1Qwafp++eBKa81yiuw/NMmP6Q1wkHi0=",
   "app-icon-192.png": "sha256-16IfcYBGWmmpboSn2igWc5aMpKKM/LTAYMN2jBm7uQY=",
@@ -10,7 +10,7 @@ const FILES = {
   "fonts/fusion-pixel-12px-monospaced-ja.2026.07.20.woff2": "sha256-xZxAZz/n5mQWk9qTIkWWyIr0+uRkYR+okTG+jsvesyo=",
   "fonts/fusion-pixel-12px-monospaced-zh_hans.2026.07.20.woff2": "sha256-egiqK/iXDRC8D5Aukla4ZijxfhGe/Nm7zWxKFpKQ2Gc="
 }
-const ASSET_VERSION = "e6a3f5bef4caef61"
+const ASSET_VERSION = "5c9fca1225b888e2"
 // build.mjs supplies VERSION and FILES (an exact path -> SRI map).
 const scope = self.registration.scope
 const prefix = 'nightdesk:' + scope + ':'

@@ -510,7 +510,7 @@ html.virtual-landscape #tube-shell{
  width:var(--play-length);height:100vw;margin:0;
  padding:env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) env(safe-area-inset-top)
 }
-html.virtual-landscape dialog[open]:is(#settings,#optics,#session,#gmPanel,#authorPanel){
+html.virtual-landscape dialog[open]:is(#settings,#optics,#session,#gmPanel,#authorPanel,#historyPanel){
  position:fixed;inset:calc(var(--play-start) + var(--play-length) / 2) auto auto 50%;
  transform:translate(-50%,-50%) rotate(90deg);height:auto;
  width:min(540px,calc(var(--play-length) - 32px));max-width:none;
@@ -551,10 +551,6 @@ html.virtual-landscape body>#message{top:calc(var(--play-start) + var(--play-len
 #deskControls #waiting #openTalk::after{content:'Google STUN · IP';display:block;font-size:10px;color:#d8b784}
 
 #deskControls #waiting #openTalk{border-color:#896f47}
-#viewer #tvPower::before{content:'⏻';display:inline-block;margin-right:.36em;font-family:system-ui}
-#viewer #tvPower[aria-pressed=true]{background:#0f1615cb;border-color:#706049;color:#e4dcc8}
-#viewer #tvPower[aria-pressed=true]::before{color:#ff965d}
-#viewer #tvPower[aria-pressed=false]{color:#ffd794;border-color:#dfa358;background:#301f10}
 #viewer.screen-sleep :is(#reading,#text,#hints,#comms){display:none}
 #viewer.screen-sleep #line{opacity:.72}
 body.cinema #viewer #deskControls{height:0;border:0;padding:0}
@@ -575,7 +571,23 @@ html.virtual-landscape #deskControls{flex-wrap:nowrap;gap:5px;padding:4px 6px}
 html.virtual-landscape #deskControls .gm-dock{width:auto;min-height:0;padding:0;overflow:visible}
 html.virtual-landscape #deskControls #bar{flex-basis:0;padding:0}
 html.virtual-landscape #deskControls #waiting.gm-dock :is(button,#openTalk){padding:6px 5px;font-size:13px}
-@media(max-width:630px){#viewer #tvPower{font-size:0}#viewer #tvPower::before{font-size:14px;margin:0}}
+
+#settings .case-row{flex-wrap:nowrap}
+#settings .case-row #opt-color{min-width:34px;width:28%;flex:1}
+#resetCase{flex:none;padding:6px 8px;font-size:14px}
+#historyPanel{width:min(650px,95vw);background:#101615;border:1px solid #806c4d;color:#e6dbc4}
+#historyPanel[open]{display:flex;flex-direction:column;overflow:hidden}
+#historyPanel .cap{background:#ffdb91;color:#211912}
+#historyPanel .cap .close{color:inherit;border-color:#554328;background:none}
+#historyPanel .line-tools{display:flex;padding:12px;gap:7px}
+#historyFind{min-width:0;flex:1;padding:7px}
+#historyList{flex:auto;min-height:0;max-height:53dvh;overflow:auto;list-style:none;padding:0 16px;margin:0;overscroll-behavior:contain}
+#historyList li{border-top:1px solid #41463b;padding:12px 0}
+#historyList strong{color:#f3cc89;font-weight:400}
+#historyList time{font-size:.86em;color:#91ac9c;margin-right:15px}
+#historyList li div{margin-top:5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+#historyPanel p{color:#acb7ac;margin:0;padding:10px 16px;font-size:14px;line-height:1.45}
+#historyPanel #historyEmpty{text-align:center;padding:35px}
 
 /* NIGHTDESK • manuscript window. The shell supplies both phosphor and paper palettes. */
 .editor {
@@ -794,6 +806,36 @@ dialog.sketch {width:min(760px,94vw);max-height:92dvh}
 }
 
 #session [data-peer=vpnHint]{color:#e3ce9e;margin:0;padding:.48em .72em;background:#242319;border-left:3px solid #bc9859;line-height:1.5}
+
+/* No full-page scroll or scroll chaining while pairing. Short landscape
+   and rotated portrait share one scroll body and one stable action row. */
+html:has(#session[open]),body:has(#session[open]){overscroll-behavior:none;overflow:hidden}
+#session[open]{display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;max-height:92dvh}
+#session>.cap,#session>#replyDock{flex:none}
+#session>.cap{position:relative}
+#session #peers{overflow:auto;overscroll-behavior:contain;overflow-anchor:none;min-height:0;grid-auto-rows:max-content;align-content:start}
+#session #peers textarea{overscroll-behavior:contain;resize:none}
+#session #peers[data-phase=answer] [data-peer=outgoing]{order:-2}
+#session #peers[data-phase=answer] [data-peer=outgoing] .peer-actions{display:none}
+#session #peers[data-phase=answer] [data-peer=status]{order:-1}
+#session #peers[data-phase=answer] [data-peer=leave]{margin-top:24px}
+#replyDock{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#1a2921;color:#e3e7d8;border-bottom:1px solid var(--line);font-size:16px;line-height:1.35}
+#replyDock button{margin-left:auto;min-width:105px;min-height:44px;white-space:nowrap;touch-action:manipulation}
+#resumePair{position:absolute;z-index:4;bottom:12px;left:12px;min-height:42px}
+body:has(#session[open]) #resumePair{display:none}
+@media (max-height:500px){
+ #session[open]{max-height:96dvh}
+ #session>.cap{padding:5px 10px}
+ #replyDock{padding:5px 10px;font-size:14px}
+ #session #peers{gap:9px;padding:10px 14px;font-size:15px}
+}
+html.virtual-landscape #session[open]{max-height:94vw}
+html.virtual-landscape #session #peers{padding:10px 14px;font-size:15px;gap:8px}
+
+#session button,#resumePair{touch-action:manipulation}
+#session #peers[data-phase=answer] [data-peer=output]{font-size:16px;min-height:44px;max-height:70px}
+html.virtual-landscape #session>.cap{padding-block:5px}
+html.virtual-landscape #replyDock{padding:5px 10px}
 
 /* Auxiliary keys stay alongside the station controls, outside the game view. */
 .author-shortcuts{display:flex;align-items:center;gap:4px;margin-left:auto;white-space:nowrap}

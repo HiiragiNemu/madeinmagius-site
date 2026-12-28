@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111820"><title>夜班书桌 · MAGIUS NIGHTDESK</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./app-icon.svg"><link rel="apple-touch-icon" href="./app-icon-192.png">
-<link rel="stylesheet" href="./style.css?asset=12ef195546a9e7ec"><script type="module" src="./app.js?asset=12ef195546a9e7ec"></script>
+<link rel="stylesheet" href="./style.css?asset=5e62d86eee2bb6aa"><script type="module" src="./app.js?asset=5e62d86eee2bb6aa"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -34,12 +34,13 @@
   <span id="soundClue" role="status" aria-live="polite"></span>
   <span id="answer" role="status" aria-live="polite"></span>
   <div id="room"></div><div id="reading"></div>
-  <div class="camera"><button id="tvPower" type="button" aria-pressed="true"></button><button id="transcript" data-t="excerpt"></button><button id="immersion"></button><button id="fullscreen" data-t="full"></button></div>
+  <div class="camera"><button id="historyButton" aria-haspopup="dialog" aria-controls="historyPanel" data-t="lineLog"></button><button id="transcript" data-t="excerpt"></button><button id="immersion"></button><button id="fullscreen" data-t="full"></button></div>
   <div id="tourStrip" hidden>
    <small data-t="lookHelp"></small>
    <button id="returnDesk" data-t="goDesk"></button><button id="leftView" data-t="leftView"></button><button id="turnRoom" data-t="turnRoom"></button><button id="rightView" data-t="rightView"></button>
   </div>
   <article id="text" hidden></article>
+  <button id="resumePair" type="button" class="primary" data-t="resumePair" hidden></button>
   <div id="comms"><span id="seat" hidden></span><button id="page" hidden></button></div>
   <div id="hints" hidden></div>
  </section>
@@ -72,6 +73,12 @@
 </main>
 <main id="studio" hidden></main>
 <div id="tube-glass" aria-hidden="true"><div id="tube-raster"></div></div></div></div>
+<dialog id="historyPanel" aria-labelledby="historyTitle">
+ <div class="cap"><strong id="historyTitle" data-t="lineLog"></strong><small id="historyCount"></small><button class="close" type="button" data-t="close"></button></div>
+ <div class="line-tools"><input id="historyFind" type="search" autocomplete="off" spellcheck="false"><button id="historyClear" type="button" data-t="clearLines"></button></div>
+ <p id="historyEmpty" data-t="emptyLines"></p><ol id="historyList" tabindex="0"></ol>
+ <p data-t="linesNote"></p>
+</dialog>
 <dialog id="authorPanel" aria-labelledby="authorTitle">
  <div class="cap"><strong id="authorTitle"></strong><button class="close" type="button" data-t="close"></button></div>
  <div id="authorList"></div>
@@ -80,7 +87,7 @@
   <span lang="en">Made with ❤️ by MadeInMagius</span>
  </div>
 </dialog>
-<dialog id="optics" aria-labelledby="optics-title"><div class="cap"><small id="signal-version">0.8.9</small>
+<dialog id="optics" aria-labelledby="optics-title"><div class="cap"><small id="signal-version">0.8.10</small>
  <strong data-t="optics" id="optics-title"></strong><button class="close" data-t="close"></button>
 </div><div class="stack" id="optics-controls"></div></dialog>
 <dialog id="settings"><div class="cap"><strong data-t="gear"></strong><button class="close" data-t="close"></button></div><div class="stack">
@@ -167,6 +174,6 @@
   <div id="gmHistory" role="log"></div>
  </div>
 </dialog>
-<dialog id="session"><div class="cap"><strong data-t="connect"></strong><button id="openDesk">GM / 跑团台</button><button class="close" data-t="close"></button></div><div class="stack" id="peers"></div></dialog>
+<dialog id="session"><div class="cap"><strong data-t="connect"></strong><button id="openDesk">GM / 跑团台</button><button class="close" data-t="close"></button></div><div id="replyDock" hidden><span id="replyState" role="status"></span></div><div class="stack" id="peers"></div></dialog>
 <output id="message" aria-live="polite" hidden></output>
 </body></html>

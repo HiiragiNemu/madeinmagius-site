@@ -412,6 +412,12 @@ body.cinema #viewer .gm-dock{display:none}
 #signal-version{font-size:14px;color:var(--deep)}
 #tourStrip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#080d10cf;color:#ddd4bb;border:1px solid #b2a57a50;padding:5px;white-space:nowrap}
 #tourStrip small{margin:0 8px}
+#room.over-desk~#tourStrip{inset:10px auto auto 10px;transform:none;width:auto}
+#room.over-desk~#tourStrip small{display:none}
+@media(max-width:940px),(max-height:510px){
+ #room.over-desk~#tourStrip{top:52px;padding:2px}
+ #room.over-desk~#tourStrip button:not(#returnDesk){display:none}
+}
 #tourStrip button{padding:5px 10px}
 body.cinema #tourStrip,#viewer #room.touring+#reading{display:none}
 @media(max-width:590px){#tourStrip{flex-wrap:wrap;justify-content:center}#tourStrip small{width:100%;text-align:center}#viewer .camera{max-width:99%;white-space:nowrap}#viewer .camera button{font-size:12px;padding:5px 4px}}

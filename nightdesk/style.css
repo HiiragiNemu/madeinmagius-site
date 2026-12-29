@@ -924,11 +924,13 @@ html.virtual-landscape #replyDock{padding:5px 10px}
 /* Auxiliary keys stay alongside the station controls, outside the game view. */
 .author-shortcuts{display:flex;align-items:center;gap:4px;margin-left:auto;white-space:nowrap}
 #tube-ui header .tools{margin-left:0}
-#tube-ui header #authorLinks,#sponsor{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:5px 9px;font-size:16px;border:1px solid transparent;border-radius:1px;text-decoration:none;color:inherit;background:transparent}
-#tube-ui header #authorLinks:hover,#sponsor:hover{border-color:currentColor}
+#tube-ui header #authorLinks,#sponsor,#sponsorGlobal{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:5px 9px;font-size:16px;border:1px solid transparent;border-radius:1px;text-decoration:none;color:inherit;background:transparent}
+#tube-ui header #authorLinks:hover,#sponsor:hover,#sponsorGlobal:hover{border-color:currentColor}
 #authorLinks span+span{display:none}
 #sponsor span:first-child{font:17px/1 system-ui,sans-serif;color:#fa89ac}
+#sponsorGlobal span:first-child{font:16px/1 system-ui,sans-serif;color:#7dd3fc}
 [data-theme=paper] #tube-ui:has(#viewer[hidden]) #sponsor span:first-child{color:#912944}
+[data-theme=paper] #tube-ui:has(#viewer[hidden]) #sponsorGlobal span:first-child{color:#1d4ed8}
 @media(max-width:1320px){
  #tube-ui header{gap:12px;padding-inline:14px}
  #tube-ui header button,#tube-ui header select{padding-inline:9px}
@@ -937,7 +939,7 @@ html.virtual-landscape #replyDock{padding:5px 10px}
 @media(max-width:1120px){
  #tube-ui header{gap:7px;padding-inline:10px}
  #tube-ui header :is(.tools,nav){gap:3px}
- #tube-ui header button,#tube-ui header select,#tube-ui header #authorLinks,#sponsor{padding-inline:6px;font-size:15px}
+ #tube-ui header button,#tube-ui header select,#tube-ui header #authorLinks,#sponsor,#sponsorGlobal{padding-inline:6px;font-size:15px}
 }
 @media(max-width:970px){
  #tube-ui header #wordmark span{display:none}
@@ -961,12 +963,12 @@ html.virtual-landscape #replyDock{padding:5px 10px}
 }
 @media(max-width:510px){
  #tube-ui header #wordmark span{display:none}
- #tube-ui header #authorLinks,#sponsor{font-size:14px;padding-inline:5px;min-height:33px}
+ #tube-ui header #authorLinks,#sponsor,#sponsorGlobal{font-size:14px;padding-inline:5px;min-height:33px}
  #tube-ui header nav button[data-t]{padding-inline:5px;flex:none}
 }
 @media(max-width:390px){
- #sponsor span+span{display:none}
- #tube-ui header #sponsor{min-width:32px}
+ #sponsor span+span,#sponsorGlobal span+span{display:none}
+ #tube-ui header #sponsor,#tube-ui header #sponsorGlobal{min-width:32px}
  #tube-ui header #wordmark img{width:22px;height:22px}
  #tube-ui header nav button{padding-inline:3px;font-size:13px}
 }

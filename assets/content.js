@@ -324,7 +324,8 @@ function contactHtml(locale = 'zh-Hans') {
     '<a href="https://github.com/HiiragiNemu" target="_blank" rel="noreferrer">GITHUB</a>' +
     '<a href="https://pd.qq.com/qqweb/qunpro/share?_wv=3&amp;_wwv=128&amp;appChannel=share&amp;inviteCode=2oaXZG3lL1g&amp;attaContentID=e5616861ea2047e3820bf63bb854aa8e&amp;businessType=9&amp;from=181074&amp;biz=ka&amp;mainSourceId=share&amp;subSourceId=others&amp;b=9" target="_blank" rel="noopener noreferrer">' + escapeHtml(ui.qqGroup) + '</a>' +
     '<a href="https://www.ifdian.net/a/madeinmagius" target="_blank" rel="noreferrer">' + escapeHtml(ui.afdian) + '</a>' +
-    '<a href="./support/" target="_blank" rel="noopener noreferrer">' + escapeHtml(L(locale, '支持与授权中心', 'サポート・ライセンス', 'SUPPORT & LICENSES')) + '</a>' +
+    '<a href="https://madeinmagius.com/" target="_blank" rel="noopener noreferrer">' + escapeHtml(L(locale, 'MADEINMAGIUS.COM 官网与软件', 'MADEINMAGIUS.COM 公式サイト', 'MADEINMAGIUS.COM OFFICIAL HUB')) + '</a>' +
+    '<a href="https://madeinmagius.com/support/" target="_blank" rel="noopener noreferrer">' + escapeHtml(L(locale, '授权与发码中心', 'ライセンス・サポート', 'LICENSES & CHECKOUT')) + '</a>' +
     '</div>';
 }
 
@@ -636,7 +637,13 @@ export function renderContent(programId, subId, data, locale = 'zh-Hans') {
           '<p class="meta-line">' + escapeHtml(new URL(site.url).hostname) + '</p>' +
           '<a class="download-button" href="' + escapeHtml(site.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(ui.openSite) + ' ↗</a>' +
           '</article>';
-      }).join('') + '</div>';
+      }).join('') +
+      '<article class="download-card">' +
+      '<h3>MADE IN MAGIUS // OFFICIAL HUB</h3>' +
+      '<p>' + escapeHtml(L(lang, '原生 Windows / Android 实用工具（DroidDrive 等）、授权中心、爱发电与全站导航总枢', 'ネイティブ Windows / Android ツール（DroidDrive 等）・ライセンス窓口・総合ポータル', 'Native Windows & Android utilities (DroidDrive & more), licensing hub, and full portal gateway')) + '</p>' +
+      '<p class="meta-line">madeinmagius.com</p>' +
+      '<a class="download-button" href="https://madeinmagius.com/" target="_blank" rel="noopener noreferrer">' + escapeHtml(ui.openSite) + ' ↗</a>' +
+      '</article></div>';
   }
 
   if (programId === 'bilibili') {
@@ -1242,6 +1249,7 @@ export function renderContent(programId, subId, data, locale = 'zh-Hans') {
       '<p>イラスト・キャラクター創作・コスプレおよびソフトウェア開発を行っています。好きな作品を単なるゲームコンテンツにとどめず、閲覧・検索・対話・長期保存できるデジタルプロジェクトとして形にしています。</p><p>現在は主に『マギアレコード』『Magia Exedra』関連の開発を行いつつ、蓄積した知見を他のゲームや作品にも広げています。</p><p>『マギアレコード』関連では、北米版私服ベースの中国語化クライアント、ADV 再生統合型の Live2D サイト、キャラクター呼称・身長検索、ストーリー検索、同時登場統計、魔女文字 OCR などを制作し、検索結果からそのまま閲覧や再生へつながる仕組みを構築しています。ストーリー閲覧機能も単一作品向けから汎用 ADV リーダーへと発展させています。</p><p>『Magia Exedra』関連では 3D キャラクター対話システムを開発しており、ステージ演出・キーフレームタイムライン・リアルタイム演出の実現を進めています。</p><p>そのほか、NetEase Cloud Music 配信停止曲エクスポートツールや Bilibili フォロワー変動スナップショットツールなどの独立ユーティリティも制作しています。</p>',
       '<p>I work on illustration, character creation, cosplay, and software development—turning works I love from standalone game content into digital projects that can be read, searched, interacted with, and preserved long-term.</p><p>My main focus is around Magia Record and Magia Exedra, gradually expanding the tools and experience built here to other games and visual novels.</p><p>For Magia Record, I built a Chinese-localized client based on the NA private server, a Live2D viewer with integrated ADV story playback, character form-of-address & height search, story search, co-appearance statistics, and Witch-rune OCR—linking these tools so search results open directly into reading and playback. The story reader is also evolving into a general-purpose ADV viewer supporting multiple titles.</p><p>For Magia Exedra, I am building an interactive 3D character viewer with stage choreography, keyframe timelines, and a full real-time performance system.</p><p>I also build standalone utilities such as the NetEase Cloud Music delisted playlist exporter and Bilibili follower snapshot & diff tracker.</p>'
     ) +
-    '<div class="quick-links"><a href="https://github.com/HiiragiNemu" target="_blank" rel="noreferrer">GITHUB ↗</a>' +
+    '<div class="quick-links"><a href="https://madeinmagius.com/" target="_blank" rel="noopener noreferrer">MADEINMAGIUS.COM ↗</a>' +
+    '<a href="https://github.com/HiiragiNemu" target="_blank" rel="noreferrer">GITHUB ↗</a>' +
     '<a href="https://space.bilibili.com/625821" target="_blank" rel="noreferrer">BILIBILI ↗</a></div>';
 }

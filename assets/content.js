@@ -322,6 +322,7 @@ function contactHtml(locale = 'zh-Hans') {
     '<div class="contact-grid">' +
     '<a href="https://space.bilibili.com/625821" target="_blank" rel="noreferrer">BILIBILI</a>' +
     '<a href="https://github.com/HiiragiNemu" target="_blank" rel="noreferrer">GITHUB</a>' +
+    '<a href="https://discord.gg/WeQkBp5xn" target="_blank" rel="noopener noreferrer">' + escapeHtml(L(locale, '官方 DISCORD 社区（全球）', '公式 DISCORD コミュニティ (GLOBAL)', 'DISCORD COMMUNITY (GLOBAL)')) + '</a>' +
     '<a href="https://pd.qq.com/qqweb/qunpro/share?_wv=3&amp;_wwv=128&amp;appChannel=share&amp;inviteCode=2oaXZG3lL1g&amp;attaContentID=e5616861ea2047e3820bf63bb854aa8e&amp;businessType=9&amp;from=181074&amp;biz=ka&amp;mainSourceId=share&amp;subSourceId=others&amp;b=9" target="_blank" rel="noopener noreferrer">' + escapeHtml(ui.qqGroup) + '</a>' +
     '<a href="https://www.ifdian.net/a/madeinmagius" target="_blank" rel="noreferrer">' + escapeHtml(ui.afdian) + '</a>' +
     '<a href="https://madeinmagius.com/" target="_blank" rel="noopener noreferrer">' + escapeHtml(L(locale, 'MADEINMAGIUS.COM 官网与软件', 'MADEINMAGIUS.COM 公式サイト', 'MADEINMAGIUS.COM OFFICIAL HUB')) + '</a>' +
@@ -1250,6 +1251,7 @@ export function renderContent(programId, subId, data, locale = 'zh-Hans') {
       '<p>I work on illustration, character creation, cosplay, and software development—turning works I love from standalone game content into digital projects that can be read, searched, interacted with, and preserved long-term.</p><p>My main focus is around Magia Record and Magia Exedra, gradually expanding the tools and experience built here to other games and visual novels.</p><p>For Magia Record, I built a Chinese-localized client based on the NA private server, a Live2D viewer with integrated ADV story playback, character form-of-address & height search, story search, co-appearance statistics, and Witch-rune OCR—linking these tools so search results open directly into reading and playback. The story reader is also evolving into a general-purpose ADV viewer supporting multiple titles.</p><p>For Magia Exedra, I am building an interactive 3D character viewer with stage choreography, keyframe timelines, and a full real-time performance system.</p><p>I also build standalone utilities such as the NetEase Cloud Music delisted playlist exporter and Bilibili follower snapshot & diff tracker.</p>'
     ) +
     '<div class="quick-links"><a href="https://madeinmagius.com/" target="_blank" rel="noopener noreferrer">MADEINMAGIUS.COM ↗</a>' +
+    '<a href="https://discord.gg/WeQkBp5xn" target="_blank" rel="noopener noreferrer">DISCORD ↗</a>' +
     '<a href="https://github.com/HiiragiNemu" target="_blank" rel="noreferrer">GITHUB ↗</a>' +
     '<a href="https://space.bilibili.com/625821" target="_blank" rel="noreferrer">BILIBILI ↗</a></div>';
 }

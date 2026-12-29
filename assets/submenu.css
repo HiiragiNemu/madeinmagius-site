@@ -313,7 +313,7 @@ html[data-fx-off~="fringe"] .sub-child__tag {
     min-height: 34px;
   }
 
-  .stage.is-works .subsystem > .section-label {
+  .subsystem > .section-label {
     height: auto;
     align-items: center;
   }

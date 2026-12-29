@@ -32,22 +32,49 @@ export function setupCrtEffects(options) {
   const echo = document.querySelector('#crt-warp feOffset');
   const originalBlur = blur.getAttribute('stdDeviation');
   const originalEcho = echo.getAttribute('dx');
-  const labels = ['全开','清晰','平面','无扫描线','无栅格','无颗粒','无色散','全关'];
-  const nextActions = ['关模糊','关曲率','关扫描线','关栅格','关颗粒','关色散','关暗角','恢复全开'];
+  const fxCopy = {
+    'zh-Hans': {
+      labels: ['全开','清晰','平面','无扫描线','无栅格','无颗粒','无色散','全关'],
+      nextActions: ['关模糊','关曲率','关扫描线','关栅格','关颗粒','关色散','关暗角','恢复全开'],
+      standard: '标准',
+      restoreStandard: '恢复标准',
+      title: (label, next) => '逐项关闭特效｜当前：' + label + '；点击：' + next,
+    },
+    ja: {
+      labels: ['全開','鮮明','平面','走査線オフ','グリッドオフ','粒子オフ','色収差オフ','全オフ'],
+      nextActions: ['ぼかしオフ','曲面オフ','走査線オフ','グリッドオフ','粒子オフ','色収差オフ','ビネットオフ','全開に戻す'],
+      standard: '標準',
+      restoreStandard: '標準に戻す',
+      title: (label, next) => 'CRT 効果を段階オフ｜現在：' + label + '／クリック：' + next,
+    },
+    en: {
+      labels: ['Full','Sharp','Flat','No scanlines','No grid','No grain','No fringe','Off'],
+      nextActions: ['Blur off','Curve off','Scanlines off','Grid off','Grain off','Fringe off','Vignette off','Restore all'],
+      standard: 'Standard',
+      restoreStandard: 'Restore standard',
+      title: (label, next) => 'Step CRT effects | Now: ' + label + ' | Click: ' + next,
+    },
+  };
+  let activeLocale = options.locale && fxCopy[options.locale] ? options.locale : 'zh-Hans';
   const nextStep = () => (+root.dataset.fxStep < stages.length ? +root.dataset.fxStep + 1 : first);
   function applyStep(step) {
     root.dataset.fxStep = String(step);
     root.dataset.fxOff = stages.slice(0, step).join(' ');
+    const copy = fxCopy[activeLocale] || fxCopy['zh-Hans'];
     const mode = String(step - first + 1).padStart(2, '0');
-    const label = first && step === first ? '标准' : labels[step];
-    const next = first && step === stages.length ? '恢复标准' : nextActions[step];
+    const label = first && step === first ? copy.standard : copy.labels[step];
+    const next = first && step === stages.length ? copy.restoreStandard : copy.nextActions[step];
     control.textContent = 'FX ' + mode + ' · ' + label + ' › ' + next;
-    control.title = '逐项关闭特效｜当前：' + label + '；点击：' + next;
+    control.title = copy.title(label, next);
     control.setAttribute('aria-label', control.title);
     if (!first) {
       blur.setAttribute('stdDeviation', step ? '0' : originalBlur);
       echo.setAttribute('dx', step ? '0' : originalEcho);
     }
+  }
+  function setLocale(locale) {
+    activeLocale = locale && fxCopy[locale] ? locale : 'zh-Hans';
+    applyStep(+root.dataset.fxStep);
   }
   function cycle() {
     const step = nextStep();
@@ -68,7 +95,7 @@ export function setupCrtEffects(options) {
   if (root.dataset.crtPlatform === 'ios-webkit') {
     root.dataset.crtEngine = 'ios-static-css';
     curveDisplacement?.setAttribute('scale', '0');
-    return { pulse() {}, scan() {}, addEnergy() {}, destroy() { control.removeEventListener('click', cycle); } };
+    return { pulse() {}, scan() {}, addEnergy() {}, setLocale, destroy() { control.removeEventListener('click', cycle); } };
   }
   // Other platforms keep the existing static optical path. A phone is not a reason to
   // discard the lens. There is no animation or per-frame texture allocation.
@@ -123,6 +150,7 @@ export function setupCrtEffects(options) {
     pulse() {},
     scan() {},
     addEnergy() {},
+    setLocale,
     destroy() {
       control.removeEventListener('click', cycle);
       resizeObserver.disconnect();

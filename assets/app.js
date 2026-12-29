@@ -1,4 +1,4 @@
-import { PROGRAMS, WORKS_TEXT, escapeHtml, findSubItem, flattenSubs, makeWorksProgram, renderContent, resolveHashRoute, serviceUrl } from './content.js?v=20261220-works1';
+import { PROGRAMS, SITE_UI, WORKS_TEXT, detectSiteLocale, escapeHtml, findSubItem, flattenSubs, getLocalizedSubMeta, makeWorksProgram, renderContent, resolveHashRoute, serviceUrl } from './content.js?v=20261220-works1';
 import { setupCrtEffects } from './effects.js?v=20260921-iosnative1';
 import { loadMagirecoReleaseData } from './magireco-loader.js';
 
@@ -27,6 +27,7 @@ const mobileMode = matchMedia('(max-width: 760px)');
 
 const data = { releases: null, docs: new Map(), integrity: null, magireco: null };
 const expandedGroups = new Set();
+let siteLocale = 'zh-Hans';
 let magirecoLoading = false;
 let programId = 'home';
 let subId = 'welcome';
@@ -130,17 +131,27 @@ function placeContentPanel(scrollIntoView = false) {
   }
 }
 
+function localizeSubItem(targetProgramId, item) {
+  return getLocalizedSubMeta(targetProgramId, item, siteLocale);
+}
+
 function initWorksLanguage() {
   for (const [locale, text] of Object.entries(WORKS_TEXT)) {
     const option = new Option(text.language, locale);
     option.lang = locale;
     worksLanguage.add(option);
   }
-  try { PROGRAMS.works = makeWorksProgram(localStorage.getItem('magius-works-language')); } catch {}
-  worksLanguage.value = PROGRAMS.works.locale;
+  let saved = null;
+  try { saved = localStorage.getItem('magius-works-language'); } catch {}
+  siteLocale = detectSiteLocale(saved, typeof navigator === 'undefined' ? null : navigator);
+  PROGRAMS.works = makeWorksProgram(siteLocale);
+  worksLanguage.value = siteLocale;
+  crt.setLocale?.(siteLocale);
   worksLanguage.addEventListener('change', () => {
-    PROGRAMS.works = makeWorksProgram(worksLanguage.value);
-    try { localStorage.setItem('magius-works-language', PROGRAMS.works.locale); } catch {}
+    siteLocale = detectSiteLocale(worksLanguage.value, null);
+    PROGRAMS.works = makeWorksProgram(siteLocale);
+    try { localStorage.setItem('magius-works-language', siteLocale); } catch {}
+    crt.setLocale?.(siteLocale);
     syncProgramButtons();
     buildSubMenu();
     renderCurrentContent();
@@ -149,16 +160,24 @@ function initWorksLanguage() {
 }
 
 function syncProgramButtons() {
-  const { text, locale } = PROGRAMS.works;
+  const locale = siteLocale;
+  const ui = SITE_UI[locale] || SITE_UI['zh-Hans'];
+  document.documentElement.lang = locale === 'zh-Hans' ? 'zh-CN' : locale;
   stage.classList.toggle('is-works', programId === 'works');
-  worksLanguage.hidden = programId !== 'works';
+  worksLanguage.hidden = false;
   worksLanguage.lang = locale;
-  worksLanguage.setAttribute('aria-label', text.languageLabel);
-  subMenu.lang = programId === 'works' ? locale : 'zh-CN';
+  worksLanguage.setAttribute('aria-label', ui.languageLabel);
+  subMenu.lang = locale === 'zh-Hans' ? 'zh-CN' : locale;
+  const bootLoading = boot?.querySelector('.boot__loading');
+  if (bootLoading) bootLoading.innerHTML = 'LOADING <i></i> ' + escapeHtml(ui.bootLoading);
+  if (pixelToggle) pixelToggle.title = ui.pixelTitle;
+  if (homeJump) homeJump.setAttribute('aria-label', ui.homeAria);
   programButtons.forEach(button => {
-    if (button.dataset.program === 'works') {
-      button.lang = locale;
-      button.querySelector('small').textContent = text.title;
+    const key = button.dataset.program;
+    const small = button.querySelector('small');
+    if (small && ui.folders?.[key]) {
+      button.lang = locale === 'zh-Hans' ? 'zh-CN' : locale;
+      small.textContent = ui.folders[key];
     }
     const selected = button.dataset.program === programId;
     button.classList.toggle('is-selected', selected);
@@ -176,10 +195,8 @@ function animateRedraw() {
 }
 
 function renderCurrentContent() {
-  // The original Bilibili pages are still in Chinese, even in a localized menu.
-  const legacyPage = findSubItem(programId, subId)?.parentGroup?.group === 'bilibili';
-  contentInner.lang = programId === 'works' && !legacyPage ? PROGRAMS.works.locale : 'zh-CN';
-  contentInner.innerHTML = renderContent(programId, subId, data);
+  contentInner.lang = siteLocale === 'zh-Hans' ? 'zh-CN' : siteLocale;
+  contentInner.innerHTML = renderContent(programId, subId, data, siteLocale);
   contentPanel.scrollTop = 0;
   animateRedraw();
   placeContentPanel(false);
@@ -352,9 +369,11 @@ function drawConnectors() {
 }
 
 function groupNote(group, expanded) {
-  const text = PROGRAMS[programId].text;
+  const view = typeof localizeSubItem === 'function' ? localizeSubItem(programId, group) : group;
+  const fallbackUi = typeof SITE_UI === 'object' && typeof siteLocale === 'string' ? SITE_UI[siteLocale] : null;
+  const text = PROGRAMS[programId].text || fallbackUi;
   const action = expanded ? (text?.collapse || '收起') : (text?.expand || '展开');
-  return group.note + ' · ' + action;
+  return view.note + ' · ' + action;
 }
 
 function buildSubMenu() {
@@ -375,7 +394,10 @@ function buildSubMenu() {
 
   subMenu.innerHTML = '';
 
+  const fallbackUi = typeof SITE_UI === 'object' && typeof siteLocale === 'string' ? SITE_UI[siteLocale] : null;
+
   list.forEach(item => {
+    const viewItem = typeof localizeSubItem === 'function' ? localizeSubItem(programId, item) : item;
     if (Array.isArray(item.children)) {
       const expanded = typeof expandedGroups !== 'undefined' && expandedGroups.has(item.id);
       const hasActiveChild = item.children.some(child => child.id === subId);
@@ -393,7 +415,7 @@ function buildSubMenu() {
       toggle.setAttribute('aria-expanded', String(expanded));
       toggle.setAttribute('aria-controls', 'sub-tree-' + item.id);
       toggle.innerHTML =
-        '<span class="sub-group__title"><b>&gt;' + escapeHtml(item.label) + '</b><small>' +
+        '<span class="sub-group__title"><b>&gt;' + escapeHtml(viewItem.label) + '</b><small>' +
         escapeHtml(groupNote(item, expanded)) + '</small></span>' +
         '<span class="sub-group__toggle" aria-hidden="true">' + (expanded ? '[-]' : '[+]') + '</span>';
 
@@ -413,16 +435,17 @@ function buildSubMenu() {
       tree.id = 'sub-tree-' + item.id;
       tree.className = 'sub-tree';
       tree.setAttribute('role', 'group');
-      tree.setAttribute('aria-label', item.label + ' ' + (PROGRAMS[programId].text?.menu || '子菜单'));
+      tree.setAttribute('aria-label', viewItem.label + ' ' + ((PROGRAMS[programId].text || fallbackUi)?.menu || '子菜单'));
       tree.hidden = !expanded;
 
       let currentSection = null;
       item.children.forEach(child => {
-        if (child.section && child.section !== currentSection) {
-          currentSection = child.section;
+        const viewChild = typeof localizeSubItem === 'function' ? localizeSubItem(programId, child) : child;
+        if (viewChild.section && viewChild.section !== currentSection) {
+          currentSection = viewChild.section;
           const divider = document.createElement('div');
           divider.className = 'sub-tree__divider';
-          divider.textContent = '// ' + child.section;
+          divider.textContent = '// ' + viewChild.section;
           tree.append(divider);
         }
 
@@ -438,9 +461,9 @@ function buildSubMenu() {
         childBtn.dataset.parentGroup = item.id;
         childBtn.setAttribute('aria-expanded', String(mobileMode.matches && child.id === mobileExpandedSub));
         childBtn.innerHTML =
-          '<span class="sub-child__head"><b>' + escapeHtml(child.label) + '</b>' +
-          (child.tag ? '<span class="sub-child__tag">' + escapeHtml(child.tag) + '</span>' : '') +
-          '</span><small>' + escapeHtml(child.note || '') + '</small>';
+          '<span class="sub-child__head"><b>' + escapeHtml(viewChild.label) + '</b>' +
+          (viewChild.tag ? '<span class="sub-child__tag">' + escapeHtml(viewChild.tag) + '</span>' : '') +
+          '</span><small>' + escapeHtml(viewChild.note || '') + '</small>';
 
         childBtn.addEventListener('pointerenter', () => {
           hoverSubId = child.id;
@@ -469,7 +492,7 @@ function buildSubMenu() {
     button.dataset.sub = item.id;
     button.setAttribute('aria-expanded', String(mobileMode.matches && item.id === mobileExpandedSub));
     button.innerHTML =
-      '<b>&gt;' + escapeHtml(item.label) + '</b><small>' + escapeHtml(item.note || '') + '</small>';
+      '<b>&gt;' + escapeHtml(viewItem.label) + '</b><small>' + escapeHtml(viewItem.note || '') + '</small>';
 
     button.addEventListener('pointerenter', () => {
       hoverSubId = item.id;

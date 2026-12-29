@@ -10,7 +10,7 @@ export const SUPPORT_CONFIG = {
 
   // REQUIRED FOR CREEM.IO LIVE APPROVAL:
   // Set this to the EXACT support email registered in your Creem.io dashboard.
-  supportEmail: '',
+  supportEmail: 'crynetsystemscell@gmail.com',
 
   // China Mainland rail (WeChat Pay / Alipay)
   afdianUrl: 'https://www.ifdian.net/a/madeinmagius',
@@ -78,31 +78,17 @@ export const SUPPORT_CONFIG = {
       },
     },
     rtx5070ti: {
-      name: 'NVAutoOC (RTX 50/40)',
+      name: 'NVAutoOC (RTX 30/40/50)',
       priceGlobal: '$9.99 USD',
       priceCn: '¥19 CNY',
       billing: 'one-time',
       creemUrl: '',
       afdianUrl: 'https://www.ifdian.net/a/madeinmagius',
       desc: {
-        'zh-CN': '34 KB 原生 NVML 显卡自动超频、休眠/TDR 掉驱动自愈与 0RPM 智能风扇守护',
-        'zh-TW': '34 KB 原生 NVML 顯卡自動超頻、休眠/TDR 自癒與 0RPM 智慧風扇守護',
-        'en': '34 KB zero-bloat NVML auto-overclock, sleep/TDR self-healing OC watchdog, and 0RPM smart fan daemon for NVIDIA RTX GPUs.',
-        'ja': '34 KB 超軽量 NVML GPU 自動OC・スリープ復帰自癒・0RPM スマートファン常駐ツール。',
-      },
-    },
-    winrust: {
-      name: 'WinRust',
-      priceGlobal: '$19.99 USD',
-      priceCn: '¥39 CNY',
-      billing: 'one-time',
-      creemUrl: '',
-      afdianUrl: 'https://www.ifdian.net/a/madeinmagius',
-      desc: {
-        'zh-CN': 'Rust 原生高性能 Windows 桌面 Shell 替代套件（任务栏、文件管理、NTFS 秒搜、任务管理）',
-        'zh-TW': 'Rust 原生高效能 Windows 桌面 Shell 替代套件',
-        'en': 'High-performance native Rust Windows shell suite: taskbar, file manager, instant NTFS search, task manager, and disk cleaner.',
-        'ja': 'Rust 製高速 Windows シェル代替スイート（タスクバー・ファイラー・NTFS 即時検索）。',
+        'zh-CN': '34 KB 原生 NVML 显卡 0RPM 智能静音风扇、休眠/TDR 掉驱动自愈与安全温控/可选架构保守超频（默认 0 MHz 安全模式）',
+        'zh-TW': '34 KB 原生 NVML 顯卡 0RPM 智慧靜音風扇、休眠/TDR 自癒與安全溫控守護',
+        'en': '34 KB zero-bloat NVML 0RPM smart fan controller, sleep/TDR self-healing watchdog, power-limit profiles & optional safe architecture-clamped OC for RTX 30/40/50.',
+        'ja': '34 KB 超軽量 NVML 0RPM スマートファン・スリープ復帰自癒・安全電力管理ツール（RTX 30/40/50 対応）。',
       },
     },
   },

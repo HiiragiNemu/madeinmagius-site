@@ -89,6 +89,7 @@ await cp('index.html','dist/index.html');
 await cp('assets','dist/assets',{ recursive:true });
 await cp('data','dist/data',{ recursive:true });
 await cp('updates','dist/updates',{ recursive:true });
+if (existsSync('support')) await cp('support','dist/support',{ recursive:true });
 if (existsSync('pixez')) await cp('pixez','dist/pixez',{ recursive:true });
 // Self-contained Nightdesk PWA. Reuse the site's identical, licensed pixel fonts.
 await cp('nightdesk','dist/nightdesk',{recursive:true,filter:path=>!path.endsWith('.gitattributes')});
@@ -131,6 +132,8 @@ await writeFile('dist/_headers',`/*
   ! Cache-Control
   Cache-Control: no-cache
 /data/*
+  Cache-Control: public, max-age=300
+/support/*
   Cache-Control: public, max-age=300
 `);
 await writeFile('dist/_routes.json',JSON.stringify({

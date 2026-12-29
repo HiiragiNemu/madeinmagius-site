@@ -324,6 +324,7 @@ function contactHtml(locale = 'zh-Hans') {
     '<a href="https://github.com/HiiragiNemu" target="_blank" rel="noreferrer">GITHUB</a>' +
     '<a href="https://pd.qq.com/qqweb/qunpro/share?_wv=3&amp;_wwv=128&amp;appChannel=share&amp;inviteCode=2oaXZG3lL1g&amp;attaContentID=e5616861ea2047e3820bf63bb854aa8e&amp;businessType=9&amp;from=181074&amp;biz=ka&amp;mainSourceId=share&amp;subSourceId=others&amp;b=9" target="_blank" rel="noopener noreferrer">' + escapeHtml(ui.qqGroup) + '</a>' +
     '<a href="https://www.ifdian.net/a/madeinmagius" target="_blank" rel="noreferrer">' + escapeHtml(ui.afdian) + '</a>' +
+    '<a href="./support/" target="_blank" rel="noopener noreferrer">' + escapeHtml(L(locale, '支持与授权中心', 'サポート・ライセンス', 'SUPPORT & LICENSES')) + '</a>' +
     '</div>';
 }
 

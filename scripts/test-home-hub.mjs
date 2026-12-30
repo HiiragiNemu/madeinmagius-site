@@ -46,8 +46,9 @@ assert.deepEqual(HOME_WEBSITES.map(s => new URL(s.url).hostname), [
   'magiaexedralive2dviewer.pages.dev',
 ]);
 const home = renderContent('home', 'welcome', {});
-assert.equal((home.match(/<article /g) || []).length, 4);
-assert.equal((home.match(/target="_blank" rel="noopener noreferrer"/g) || []).length, 4);
+assert.equal((home.match(/<article /g) || []).length, 5);
+assert.equal((home.match(/target="_blank" rel="noopener noreferrer"/g) || []).length, 5);
+assert.ok(home.includes('href="https://madeinmagius.com/"'));
 for (const site of HOME_WEBSITES) assert.ok(home.includes('href="'+site.url+'"'));
 assert.ok(!home.includes('MAGIUS LINK</h3>'));
 assert.ok(!home.includes('madeinmagius-site.pages.dev'));
